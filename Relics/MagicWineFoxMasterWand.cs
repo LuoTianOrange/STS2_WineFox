@@ -11,6 +11,8 @@ namespace STS2_WineFox.Relics
     {
         public override RelicAssetProfile AssetProfile => Icons(Const.Paths.MasterStaffIcon);
 
+        protected override int BaseSlotCapacity => MagicWineFoxSpellCmd.DefaultCapacity + 3;
+
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
             new("SlotCapacity", MagicWineFoxSpellCmd.DefaultCapacity + 3),

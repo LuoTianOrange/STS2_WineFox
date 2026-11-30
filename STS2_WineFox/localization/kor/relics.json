@@ -84,5 +84,9 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "마법 술폭여우가 예전에 연습용으로 쓰던 지팡이.",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "주문 배낭",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "[gold]주문 슬롯[/gold]을 1개 늘립니다.",
-  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "두루마리로 가득한 낡은 가방. 한 줄 더 꿰매면 지팡이 하나가 더 들어간다."
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "두루마리로 가득한 낡은 가방. 한 줄 더 꿰매면 지팡이 하나가 더 들어간다.",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.title": "주문 슬롯 확장",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.description": "획득한 추가 주문 슬롯: {Bonus}",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.flavor": "가방 옆주머니에 꽂아 두면 지팡이가 스스로 주문을 쌓는다.",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.reward": "주문 슬롯을 1개 추가로 늘립니다."
 }

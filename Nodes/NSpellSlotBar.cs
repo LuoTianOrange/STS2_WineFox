@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using MegaCrit.Sts2.Core.Assets;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -42,6 +42,9 @@ namespace STS2_WineFox.Nodes
 
         /// <summary>单个槽位的边长与间距（像素）。</summary>
         private const float SlotSpacing = 72f;
+
+        // 每排最多 10 个槽位，超过就换行：11–20 个排两排、21–30 个排三排，末排左对齐。
+        private const int SlotsPerRow = 10;
 
         /// <summary>边框铺满槽位的比例。</summary>
         private const float SlotOutlineFill = 1f;
@@ -371,29 +374,48 @@ namespace STS2_WineFox.Nodes
                 return;
 
             var slots = _power.Slots;
+            var columns = Math.Min(capacity, SlotsPerRow);
+            var rows = (capacity + columns - 1) / columns;
+            var centerX = ResolveCreatureLocalX();
             for (var i = 0; i < capacity; i++)
             {
                 var snapshot = i < slots.Count ? slots[i] : null;
-                AddChild(BuildSlot(snapshot, i));
+                AddChild(BuildSlot(snapshot, i, columns, rows, centerX));
             }
         }
 
-        private static Control BuildSlot(MagicWineFoxSpellSlotSnapshot? snapshot, int index)
+        private float ResolveCreatureLocalX()
+        {
+            if (_creatureNode == null || !IsInstanceValid(_creatureNode))
+                return 0f;
+
+            var local = GetGlobalTransform().AffineInverse() * _creatureNode.GlobalPosition;
+            return local.X;
+        }
+
+        private static Control BuildSlot(MagicWineFoxSpellSlotSnapshot? snapshot, int index, int columns, int rows,
+            float centerX)
         {
             var side = new Vector2(SlotSpacing, SlotSpacing);
             var box = new Control
             {
                 // 只用 Size 定位排布，不用 CustomMinimumSize——两者混用会让实际尺寸被最小尺寸顶掉，
                 // 出现间距按 SlotSpacing、尺寸却按别的值的错位。
-                Position = new(index * SlotSpacing, 0f),
+                // 横向以角色所在的中轴对齐：角色永远落在整排的中间，与排数、槽数无关。
+                // 纵向按排数整体上移，最后一排压在角色头顶原来那一格上。
+                Position = new(centerX - columns * SlotSpacing * 0.5f + index % columns * SlotSpacing,
+                    (index / columns - (rows - 1)) * SlotSpacing),
                 Size = side,
                 // 需要接收鼠标才能弹悬停提示；其余区域仍穿透。
                 MouseFilter = MouseFilterEnum.Stop,
             };
 
             // 绘制顺序 = 子节点顺序：先边框、后图标，图标才能显示在边框之上。
-            box.AddChild(BuildLayer(_outline ??= LoadTexture(Const.Paths.SpellSlotOutline),
-                SlotOutlineFill, Colors.White));
+            // 缓存的贴图会随上一场战斗的场景卸载一起被释放，复用前必须确认句柄仍有效。
+            if (_outline == null || !GodotObject.IsInstanceValid(_outline))
+                _outline = LoadTexture(Const.Paths.SpellSlotOutline);
+
+            box.AddChild(BuildLayer(_outline, SlotOutlineFill, Colors.White));
 
             // 空槽不贴图标层，只剩边框——避免显示任何占位图。
             // 图标一律用中性 Modulate，不做偏色：颜色相乘会污染图标本身的配色，
@@ -506,7 +528,7 @@ namespace STS2_WineFox.Nodes
 
             var rect = new TextureRect
             {
-                Texture = texture,
+                Texture = texture != null && GodotObject.IsInstanceValid(texture) ? texture : null,
                 Modulate = modulate,
                 MouseFilter = MouseFilterEnum.Ignore,
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -536,7 +558,11 @@ namespace STS2_WineFox.Nodes
             if (string.IsNullOrWhiteSpace(path))
                 return null;
 
-            return ResourceLoader.Exists(path) ? ResourceLoader.Load<Texture2D>(path) : null;
+            if (!ResourceLoader.Exists(path))
+                return null;
+
+            var texture = ResourceLoader.Load<Texture2D>(path);
+            return texture != null && GodotObject.IsInstanceValid(texture) ? texture : null;
         }
 
         /// <summary>

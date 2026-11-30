@@ -84,5 +84,9 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐以前练习用的法杖。",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "法术背包",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "增加1个[gold]法术槽[/gold]。",
-  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "装满卷轴的旧背包，多缝一层就能再塞一根法杖。"
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "装满卷轴的旧背包，多缝一层就能再塞一根法杖。",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.title": "法术槽扩容",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.description": "已获得的额外法术槽：{Bonus}",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.flavor": "把法杖插进背包侧袋，咒文便自己往上叠。",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.reward": "增加1个额外法术槽。"
 }

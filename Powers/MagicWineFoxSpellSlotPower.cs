@@ -31,7 +31,7 @@ namespace STS2_WineFox.Powers
     [RegisterPower]
     public class MagicWineFoxSpellSlotPower : WineFoxPower
     {
-        public const int HardSlotCap = 12;
+        public const int HardSlotCap = 30;
 
         private readonly List<PendingSpellModifierRequest> _pendingModifiers = [];
 

@@ -84,5 +84,9 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐がかつて練習に使っていた杖。",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "スペルバックパック",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "[gold]術スロット[/gold]を1つ増やす。",
-  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "巻物でいっぱいの古い鞄。縫い足せばもう一本の杖が入る。"
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "巻物でいっぱいの古い鞄。縫い足せばもう一本の杖が入る。",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.title": "術スロット拡張",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.description": "獲得済みの追加術スロット：{Bonus}",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.flavor": "鞄の脇に挿すと、杖は勝手に呪文を重ねていく。",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.reward": "追加の術スロットを1つ増やす。"
 }

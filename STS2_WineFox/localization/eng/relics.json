@@ -84,5 +84,9 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "The staff Magic Wine Fox used for practice.",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "Spell Backpack",
   "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "Gain 1 additional [gold]spell slot[/gold].",
-  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "An old satchel stuffed with scrolls; one more seam and it holds another wand."
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "An old satchel stuffed with scrolls; one more seam and it holds another wand.",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.title": "Spell Slot Expansion",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.description": "Extra spell slots gained: {Bonus}",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.flavor": "Wedged into the side pocket, the wand keeps stacking sigils on its own.",
+  "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.reward": "Gain 1 extra spell slot."
 }
