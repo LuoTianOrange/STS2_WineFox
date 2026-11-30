@@ -1,5 +1,6 @@
-using Godot;
+﻿using Godot;
 using STS2RitsuLib.Scaffolding.Characters;
+using STS2RitsuLib.Scaffolding.Content;
 
 namespace STS2_WineFox.Content.Descriptors
 {
@@ -85,7 +86,11 @@ namespace STS2_WineFox.Content.Descriptors
                     Const.Audio.CharacterTransition,
                     Const.Audio.Attack,
                     Const.Audio.Cast,
-                    Const.Audio.Death));
+                    Const.Audio.Death))
+                .WithVanillaRelicVisualOverrides(
+                [
+                    new("YUMMY_COOKIE", new RelicAssetProfile(Const.Paths.Cookie, null, Const.Paths.Cookie)),
+                ]);
         }
     }
 }

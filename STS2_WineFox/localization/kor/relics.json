@@ -1,4 +1,4 @@
-{
+﻿{
   "STS2_WINE_FOX_RELIC_HAND_CRANK.title": "손잡이 크랭크",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.description": "각 전투의 첫 턴 시작 시, [blue]{Stress}[/blue] [gold]응력[/gold]을 얻거나 [blue]{Wood}[/blue] [gold]나무판자[/gold]와 [blue]{Stone}[/blue] [gold]조약돌[/gold]을 얻는 것을 선택합니다.",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.flavor": "무엇이든 움직이기 전에 먼저 돌려라.",
@@ -81,5 +81,8 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_DAMAGE": "피해: {Damage}",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.title": "마스터 지팡이",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.description": "초기 슬롯: {SlotCapacity:diff()}.\n각 전투 시작 시 [gold]이중 해방[/gold]을 {PreloadSigils:diff()}장 얻습니다. 매 턴 첫 [gold]장전[/gold]의 비용이 {LoadDiscount:diff()} 감소합니다.",
-  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "마법 술폭여우가 예전에 연습용으로 쓰던 지팡이."
+  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "마법 술폭여우가 예전에 연습용으로 쓰던 지팡이.",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "주문 배낭",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "[gold]주문 슬롯[/gold]을 1개 늘립니다.",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "두루마리로 가득한 낡은 가방. 한 줄 더 꿰매면 지팡이 하나가 더 들어간다."
 }

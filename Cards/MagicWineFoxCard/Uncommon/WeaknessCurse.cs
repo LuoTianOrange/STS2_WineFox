@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Commands;
+﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -24,7 +24,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 AttackSpell = false,
                 SupportSpell = true,
                 AreaOfEffect = true,
-                UsesLimit = 3
+                LingerCount = 3
             };
 
         protected override IEnumerable<DynamicVar> CanonicalVars =>
@@ -33,6 +33,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardWeaknessCurse);
+
+        public override IEnumerable<CardKeyword> CanonicalKeywords =>
+            [.. base.CanonicalKeywords, WineFoxKeywords.LingerKeyword];
 
         public override string SpellIconPath => Const.Paths.SpellIconWeaknessCurse;
 
@@ -70,7 +73,6 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
         {
             await MagicWineFoxSpellCmd.Load(choiceContext, this, play);
-            await ConsumeUseAfterLoad(choiceContext);
         }
 
         protected override void OnUpgrade()

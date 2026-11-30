@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using STS2_WineFox.Character;
@@ -11,11 +11,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxSpellModifierCardPool))]
     public class PiercingBolt() : MagicWineFoxSpellCard(
-        1, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellModifierCard
+        0, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellModifierCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new("DamageReduction", 20m),
+            new("Percent", 80m),
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardPiercingBolt);
@@ -24,9 +24,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
-            var reduction = DynamicVars["DamageReduction"].BaseValue;
             modifiers.MarkTargetsAllEnemies();
-            modifiers.MultiplyDamage(1m - reduction / 100m);
+            modifiers.MarkOthersDamageRatio(DynamicVars["Percent"].BaseValue / 100m);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -36,6 +35,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
+            DynamicVars["Percent"].UpgradeValueBy(20m);
         }
     }
 }

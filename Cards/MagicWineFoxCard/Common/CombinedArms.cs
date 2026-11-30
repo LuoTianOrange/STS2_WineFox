@@ -1,5 +1,7 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
@@ -11,22 +13,25 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxSpellModifierCardPool))]
     public class CombinedArms() : MagicWineFoxSpellCard(
-        1, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellLookBehindModifierCard
+        0, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellModifierCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new("LookBehindDamage", 4m),
-            new("NextBlock", 6m),
+            new("Amount", 4m),
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardCombinedArms);
 
         public override string SpellIconPath => Const.Paths.SpellIconCombinedArms;
 
+        protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+        [
+            HoverTipFactory.FromPower<ThornsPower>(),
+        ];
+
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
-            modifiers.AddDamageBonus(DynamicVars["LookBehindDamage"].BaseValue);
-            modifiers.MarkNextBlockBonus(DynamicVars["NextBlock"].BaseValue);
+            modifiers.MarkShareGuard(DynamicVars["Amount"].BaseValue);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -36,8 +41,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
-            DynamicVars["LookBehindDamage"].UpgradeValueBy(2m);
-            DynamicVars["NextBlock"].UpgradeValueBy(2m);
+            DynamicVars["Amount"].UpgradeValueBy(2m);
         }
     }
 }

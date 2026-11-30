@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Entities.Creatures;
+﻿using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace STS2_WineFox.Mechanics
 {
@@ -46,6 +46,12 @@ namespace STS2_WineFox.Mechanics
         ///     对应穿刺魔弹的下一个法术对所有敌人造成伤害。
         /// </summary>
         public bool TargetsAllEnemies { get; private set; }
+
+        /// <summary>
+        ///     改为全体结算时，非主目标承受的伤害比例。0 表示所有目标承受同等伤害。
+        ///     对应穿刺魔弹：主目标全额，其他敌人按比例。
+        /// </summary>
+        public decimal OthersDamageRatio { get; private set; }
 
         public bool RandomTargets { get; private set; }
 
@@ -100,9 +106,19 @@ namespace STS2_WineFox.Mechanics
         public decimal DamageToPoisonRatio { get; private set; }
 
         /// <summary>
-        ///     下一个法术命中的敌人是否会把受到的伤害转嫁给其他敌人。
+        ///     下一个法术每次造成伤害时，给命中的敌人叠加的临时力量削减层数。0 表示不触发。
         /// </summary>
-        public bool ShareDamageOnHit { get; private set; }
+        public decimal StrengthDownOnHit { get; private set; }
+
+        /// <summary>
+        ///     下一个法术的攻防一体奖励：攻击牌转为格挡、技能牌转为临时荆棘。0 表示不触发。
+        /// </summary>
+        public decimal ShareGuardAmount { get; private set; }
+
+        /// <summary>
+        ///     本次释放复制出的副本身上的费用减免。
+        /// </summary>
+        public int CopyCostReduction { get; private set; }
 
         /// <summary>
         ///     本次释放额外增加的轮数。整轮生效，不随 <see cref="Reset" /> 清除。
@@ -275,6 +291,12 @@ namespace STS2_WineFox.Mechanics
             TargetsAllEnemies = true;
         }
 
+        /// <summary>登记全体结算时非主目标承受的伤害比例（0.8m 表示 80%）。</summary>
+        public void MarkOthersDamageRatio(decimal ratio)
+        {
+            OthersDamageRatio = ratio;
+        }
+
         public void MarkRandomTargets()
         {
             RandomTargets = true;
@@ -307,11 +329,14 @@ namespace STS2_WineFox.Mechanics
                 DamageToBlockRatio = DamageToBlockRatio,
                 DamageToBurnRatio = DamageToBurnRatio,
                 DamageToPoisonRatio = DamageToPoisonRatio,
-                ShareDamageOnHit = ShareDamageOnHit,
+                StrengthDownOnHit = StrengthDownOnHit,
+                ShareGuardAmount = ShareGuardAmount,
+                CopyCostReduction = CopyCostReduction,
                 CopyAfterCastCount = CopyAfterCastCount,
                 ExtraRounds = ExtraRounds,
                 DebuffAmplify = DebuffAmplify,
                 SecondaryCastRatio = SecondaryCastRatio,
+                OthersDamageRatio = OthersDamageRatio,
                 ModifierApplied = ModifierApplied,
                 WandModifierApplied = WandModifierApplied,
                 ForcedTarget = ForcedTarget,
@@ -369,10 +394,33 @@ namespace STS2_WineFox.Mechanics
             DamageToPoisonRatio = ratio;
         }
 
-        /// <summary>登记下一个法术的命中目标会转嫁伤害。</summary>
-        public void MarkShareDamageOnHit()
+        /// <summary>登记下一个法术命中时叠加的临时力量削减。</summary>
+        public void MarkStrengthDownOnHit(decimal amount)
         {
-            ShareDamageOnHit = true;
+            if (amount > 0m)
+                StrengthDownOnHit += amount;
+        }
+
+        /// <summary>登记攻防一体的护栏奖励。</summary>
+        public void MarkShareGuard(decimal amount)
+        {
+            if (amount > 0m)
+                ShareGuardAmount = amount;
+        }
+
+        /// <summary>取走攻防一体的护栏奖励。</summary>
+        public decimal TakeShareGuard()
+        {
+            var amount = ShareGuardAmount;
+            ShareGuardAmount = 0m;
+            return amount;
+        }
+
+        /// <summary>登记本次释放复制品的费用减免。</summary>
+        public void MarkCopyCostReduction(int amount)
+        {
+            if (amount > 0)
+                CopyCostReduction += amount;
         }
 
         /// <summary>登记本次释放后复制几张入手牌。</summary>
@@ -434,10 +482,13 @@ namespace STS2_WineFox.Mechanics
             DamageToBlockRatio = 0m;
             DamageToBurnRatio = 0m;
             DamageToPoisonRatio = 0m;
-            ShareDamageOnHit = false;
+            StrengthDownOnHit = 0m;
+            ShareGuardAmount = 0m;
+            CopyCostReduction = 0;
             CopyAfterCastCount = 0;
             DebuffAmplify = 1m;
             SecondaryCastRatio = 0m;
+            OthersDamageRatio = 0m;
             ModifierApplied = false;
         }
     }

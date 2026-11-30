@@ -76,11 +76,13 @@ namespace STS2_WineFox.Powers
         /// <summary>永久槽位容量，不受临时偏移影响。</summary>
         public int BaseSlotCapacity => Math.Max(0, Amount);
 
-        /// <summary>在场能力提供的临时偏移合计。</summary>
+        /// <summary>在场能力与遗物提供的临时偏移合计。</summary>
         private int SlotCapacityOffset =>
             Owner == null
                 ? 0
-                : Owner.Powers.OfType<ISpellSlotOffsetProvider>().Sum(provider => provider.SlotCapacityOffset);
+                : Owner.Powers.OfType<ISpellSlotOffsetProvider>().Sum(provider => provider.SlotCapacityOffset)
+                  + (Owner.Player?.Relics.OfType<ISpellSlotOffsetProvider>()
+                      .Sum(provider => provider.SlotCapacityOffset) ?? 0);
 
         public int SlotCapacity =>
             Math.Max(0, Math.Min(BaseSlotCapacity + SlotCapacityOffset, HardSlotCap));

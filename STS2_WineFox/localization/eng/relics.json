@@ -1,4 +1,4 @@
-{
+﻿{
   "STS2_WINE_FOX_RELIC_HAND_CRANK.title": "Hand Crank",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.description": "At the start of the first turn of each combat, choose to gain [blue]{Stress}[/blue] [gold]Stress[/gold], or gain [blue]{Wood}[/blue] [gold]Plank[/gold] and [blue]{Stone}[/blue] [gold]Cobblestone[/gold].",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.flavor": "Crank it up before anything else gets going.",
@@ -81,5 +81,8 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_DAMAGE": "Damage: {Damage}",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.title": "Master Staff",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.description": "Initial wand slots: {SlotCapacity:diff()}.\nAt the start of each combat, gain {PreloadSigils:diff()} [gold]Double Release[/gold]. Your first [gold]load[/gold] each turn costs {LoadDiscount:diff()} less.",
-  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "The staff Magic Wine Fox used for practice."
+  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "The staff Magic Wine Fox used for practice.",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "Spell Backpack",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "Gain 1 additional [gold]spell slot[/gold].",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "An old satchel stuffed with scrolls; one more seam and it holds another wand."
 }

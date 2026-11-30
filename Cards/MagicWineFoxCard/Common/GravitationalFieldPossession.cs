@@ -1,6 +1,8 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using MegaCrit.Sts2.Core.Models.Powers;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
@@ -12,15 +14,25 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxSpellModifierCardPool))]
     public class GravitationalFieldPossession() : MagicWineFoxSpellCard(
-        2, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellModifierCard
+        0, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellModifierCard
     {
+        protected override IEnumerable<DynamicVar> CanonicalVars =>
+        [
+            new("Amount", 2m),
+        ];
+
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardGravitationalFieldPossession);
 
         public override string SpellIconPath => Const.Paths.SpellIconGravitationalFieldPossession;
 
+        protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+        [
+            HoverTipFactory.FromPower<StrengthPower>(),
+        ];
+
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
-            modifiers.MarkShareDamageOnHit();
+            modifiers.MarkStrengthDownOnHit(DynamicVars["Amount"].BaseValue);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -30,7 +42,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
-            EnergyCost.UpgradeBy(-1);
+            DynamicVars["Amount"].UpgradeValueBy(1m);
         }
     }
 }

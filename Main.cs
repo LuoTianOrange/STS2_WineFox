@@ -144,6 +144,7 @@ namespace STS2_WineFox
             patcher.RegisterPatch<StressPotionGenerationPatch>();
             patcher.RegisterPatch<CardFrameVisibilityPatch>();
             patcher.RegisterPatch<SpellPlayParticipantsPatch>();
+            patcher.RegisterPatch<SpellHitCounterPatch>();
             patcher.RegisterPatch<EnergyIconTextSizePatch>();
             patcher.RegisterPatch<WineFoxStandeeRunStartPublishPatch>();
             WineFoxStandeeWire.ApplyDynamicPatches(patcher);

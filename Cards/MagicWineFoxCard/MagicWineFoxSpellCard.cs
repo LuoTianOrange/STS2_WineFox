@@ -406,6 +406,26 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             {
                 if (context.Owner?.Creature?.CombatState is { } combatState)
                 {
+                    var ratio = context.OthersDamageRatio;
+
+                    if (ratio > 0m)
+                    {
+                        var primary = ResolveSpellTarget(context);
+                        var full = context.DamageWithModifiers(baseDamage);
+
+                        foreach (var enemy in combatState.HittableEnemies.ToList())
+                        {
+                            var amount = ReferenceEquals(enemy, primary) ? full : full * ratio;
+
+                            commands.Add(await DamageCmd.Attack(amount)
+                                .FromCard(context.SourceCard, context.Play)
+                                .Targeting(enemy)
+                                .Execute(context.ChoiceContext));
+                        }
+
+                        return;
+                    }
+
                     commands.Add(await attack.TargetingAllOpponents(combatState)
                         .Execute(context.ChoiceContext));
                 }
@@ -433,10 +453,17 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             {
                 if (context.Owner?.Creature?.CombatState is { } combatState)
                 {
+                    var ratio = context.OthersDamageRatio;
+                    var primary = ratio > 0m ? ResolveSpellTarget(context) : null;
+
                     foreach (var enemy in combatState.HittableEnemies.ToList())
                     {
+                        var amount = primary == null || ReferenceEquals(enemy, primary)
+                            ? damage
+                            : damage * ratio;
+
                         await CreatureCmd.Damage(
-                            context.ChoiceContext, enemy, damage, props, context.SourceCard, context.Play);
+                            context.ChoiceContext, enemy, amount, props, context.SourceCard, context.Play);
                     }
                 }
 

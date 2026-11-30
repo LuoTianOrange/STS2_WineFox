@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Combat;
+﻿using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -792,7 +792,16 @@ namespace STS2_WineFox.Commands
             var hits = state.CastCount * Math.Max(0, traits.HitCount) * strikeMultiplier;
 
             if (state.TargetsAllEnemies || traits.AreaOfEffect)
+            {
+                // 穿刺魔弹这类「主目标全额、其余按比例」的全体结算，总伤害按比例折算。
+                if (state.TargetsAllEnemies && state.OthersDamageRatio > 0m && enemyCount > 1)
+                {
+                    var spread = 1m + (enemyCount - 1) * state.OthersDamageRatio;
+                    perHit = Math.Round(perHit * spread / enemyCount, 0, MidpointRounding.AwayFromZero);
+                }
+
                 hits *= enemyCount;
+            }
 
             return (perHit, hits);
         }
@@ -841,6 +850,16 @@ namespace STS2_WineFox.Commands
 
             var casts = state.CastCount;
 
+            // 攻防一体：下一个法术为攻击牌时给格挡，为技能牌时给临时荆棘。
+            if (state.TakeShareGuard() is var guard && guard > 0m && owner?.Creature is { } guardOwner)
+            {
+                if (snapshot.Card.Type == CardType.Attack)
+                    await CreatureCmd.GainBlock(guardOwner, guard, ValueProp.Move, snapshot.SourcePlay);
+                else
+                    await PowerCmd.Apply<CombinedArmsThornsPower>(
+                        choiceContext, guardOwner, guard, guardOwner, snapshot.Card);
+            }
+
             SpellPlayParticipants.Begin();
             try
             {
@@ -874,6 +893,8 @@ namespace STS2_WineFox.Commands
                     var debuffsBefore = state.DebuffAmplify > 1m && owner?.Creature?.CombatState is { } debuffState
                         ? SnapshotDebuffs(debuffState)
                         : null;
+
+                    SpellHitCounter.Begin(snapshot.Card, sourceCard ?? snapshot.SourceCard, owner?.Creature);
 
                     await spellCard.CastAsSpell(castContext);
 
@@ -925,6 +946,23 @@ namespace STS2_WineFox.Commands
                         }
                     }
 
+                    var hitCounts = SpellHitCounter.End();
+
+                    // 引力场附身：按本张法术打中每个敌人的次数叠加临时力量削减。
+                    if (state.StrengthDownOnHit > 0m && owner?.Creature is { } strengthOwner)
+                        foreach (var (hitTarget, hitCount) in hitCounts)
+                        {
+                            if (!hitTarget.IsAlive)
+                                continue;
+
+                            await PowerCmd.Apply<GravitationalStrengthDownPower>(
+                                choiceContext,
+                                hitTarget,
+                                state.StrengthDownOnHit * hitCount,
+                                strengthOwner,
+                                snapshot.Card);
+                        }
+
                     if (snapshot.Card is not MagicWineFoxSpellCard { Traits.CountsAsCast: false })
                         GetPower(casterPlayer)?.IncrementSpellsCast();
 
@@ -945,16 +983,6 @@ namespace STS2_WineFox.Commands
                             casterPlayer,
                             snapshot.Card,
                             attacked);
-
-                    if (state.ShareDamageOnHit && owner?.Creature is { } shareOwner)
-                        foreach (var enemy in attacked.Where(enemy => enemy.IsAlive &&
-                                                                      !enemy.HasPower<GravitationalFieldPossessionPower>()))
-                            await PowerCmd.Apply<GravitationalFieldPossessionPower>(
-                                choiceContext,
-                                enemy,
-                                1m,
-                                shareOwner,
-                                snapshot.Card);
 
                     if (state.BlockToSummonBonus is { } blockToSummon && state.ConvertedBlock > 0m)
                     {
@@ -1004,6 +1032,9 @@ namespace STS2_WineFox.Commands
                 {
                     var copy = snapshot.Card.CreateClone();
                     copy.AddKeyword(CardKeyword.Exhaust);
+
+                    if (state.CopyCostReduction > 0)
+                        copy.EnergyCost.AddThisCombat(-state.CopyCostReduction);
 
                     var instance = await CardPileCmd.AddGeneratedCardToCombat(
                         copy, PileType.Hand, copyOwner);

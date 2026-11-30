@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.4";
+        public const string Version = "1.3.5";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -208,6 +208,7 @@ namespace STS2_WineFox
             public const string DeployerRelicIcon = Root + "/relics/relic_deployer.png";
             public const string MaidBackpackRelicIcon = Root + "/relics/relic_maid_backpack.png";
             public const string SophisticatedBackpack = Root + "/relics/relic_sophisticated_backpack.png";
+            public const string SpellBackpackRelicIcon = Root + "/relics/relic_spell_backpack.png";
             public const string TotemofUndyingRelicIcon = Root + "/relics/relic_totem_of_undying.png";
             public const string CreativeMotorRelicIcon = Root + "/relics/relic_creative_motor.png";
             public const string OrangeTigerCakeRelicIcon = Root + "/relics/relic_orange_tiger_cake.png";

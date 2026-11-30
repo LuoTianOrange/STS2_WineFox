@@ -1,4 +1,4 @@
-{
+﻿{
   "STS2_WINE_FOX_RELIC_HAND_CRANK.title": "手摇曲柄",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.description": "在每场战斗开始时，选择获得[blue]{Stress}[/blue]层[gold]应力[/gold]，或获得[blue]{Wood}[/blue]个[gold]木板[/gold]和[blue]{Stone}[/blue]个[gold]圆石[/gold]。",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.flavor": "来自另一个世界的神秘遗物。据说只要看到它，就会想要不停地摇动它。",
@@ -81,5 +81,8 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_DAMAGE": "伤害：{Damage}",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.title": "大师法杖",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.description": "[sine][rainbow freq=0.3 sat=0.8 val=1]初始法术槽：{SlotCapacity:diff()}[/rainbow][/sine]。每场战斗开始时，获得{PreloadSigils:diff()}张[gold]双重释放[/gold]。每回合你的第一次[gold]装填[/gold]费用减{LoadDiscount:diff()}。",
-  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐以前练习用的法杖。"
+  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐以前练习用的法杖。",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "法术背包",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "增加1个[gold]法术槽[/gold]。",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "装满卷轴的旧背包，多缝一层就能再塞一根法杖。"
 }

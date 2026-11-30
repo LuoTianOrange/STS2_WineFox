@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -41,6 +41,9 @@ namespace STS2_WineFox.Mechanics
 
         /// <summary>本次释放是否吃到了法术修正。</summary>
         public bool IsAffectedByModifiers => Modifiers.AffectedByModifier;
+
+        /// <summary>全体结算时非主目标承受的伤害比例，0 表示同等伤害。</summary>
+        public decimal OthersDamageRatio => Modifiers.OthersDamageRatio;
 
         public bool TargetsAllEnemies =>
             Modifiers.TargetsAllEnemies || Traits is { AreaOfEffect: true };

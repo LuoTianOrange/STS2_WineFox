@@ -1,4 +1,4 @@
-{
+﻿{
   "STS2_WINE_FOX_RELIC_HAND_CRANK.title": "手回しクランク",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.description": "各戦闘の最初のターン開始時、[blue]{Stress}[/blue]の[gold]ストレス[/gold]を得るか、[blue]{Wood}[/blue]の[gold]木板[/gold]と[blue]{Stone}[/blue]の[gold]丸石[/gold]を得るか選ぶ。",
   "STS2_WINE_FOX_RELIC_HAND_CRANK.flavor": "何かが動き出す前に、まずは回せ。",
@@ -81,5 +81,8 @@
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_DAMAGE": "ダメージ：{Damage}",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.title": "マスタースタッフ",
   "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.description": "初期スロット：{SlotCapacity:diff()}。\n各戦闘開始時、[gold]二重解放[/gold]を{PreloadSigils:diff()}枚得る。毎ターン最初の[gold]装填[/gold]のコストが{LoadDiscount:diff()}減る。",
-  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐がかつて練習に使っていた杖。"
+  "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_MASTER_WAND.flavor": "魔法酒狐がかつて練習に使っていた杖。",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.title": "スペルバックパック",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.description": "[gold]術スロット[/gold]を1つ増やす。",
+  "STS2_WINE_FOX_RELIC_SPELL_BACKPACK.flavor": "巻物でいっぱいの古い鞄。縫い足せばもう一本の杖が入る。"
 }
