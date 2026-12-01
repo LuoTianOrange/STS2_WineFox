@@ -75,9 +75,15 @@ namespace STS2_WineFox.Patches
             var damageLine = new LocString("relics", "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_DAMAGE");
             damageLine.Add("Damage", preview.TotalDamage.ToString("0"));
 
-            // 标题放「伤害：xxx」，正文放分段后的图标行——于是伤害显示在顺序行上方。
+            var blockLine = new LocString("relics", "STS2_WINE_FOX_RELIC_MAGIC_WINE_FOX_WAND.ORDER_BLOCK");
+            blockLine.Add("Block", preview.TotalBlock.ToString("0"));
+
+            // 标题放「伤害：xxx　格挡：yyy」，正文放分段后的图标行——于是两行数值显示在顺序行上方。
             // 正文是 MegaRichTextLabel，用 Godot 的 [img] 标签绘制法术图标与箭头。
-            HoverTipHelper.AddTipToOwner(owner, damageLine.GetFormattedText(), BuildOrderRows(preview));
+            HoverTipHelper.AddTipToOwner(
+                owner,
+                damageLine.GetFormattedText() + "   " + blockLine.GetFormattedText(),
+                BuildOrderRows(preview));
         }
 
         /// <summary>

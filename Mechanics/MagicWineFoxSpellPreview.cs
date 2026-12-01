@@ -32,8 +32,9 @@ namespace STS2_WineFox.Mechanics
         MagicWineFoxSpellPreviewSegmentKind Kind,
         IReadOnlyList<MagicWineFoxSpellPreviewStep> Steps);
 
-    /// <summary>一次释放的预览结果：分段的执行顺序 + 预估总伤害。</summary>
+    /// <summary>一次释放的预览结果：分段的执行顺序 + 预估总伤害与总格挡。</summary>
     public sealed record MagicWineFoxSpellReleasePreview(
         IReadOnlyList<MagicWineFoxSpellPreviewSegment> Segments,
-        decimal TotalDamage);
+        decimal TotalDamage,
+        decimal TotalBlock = 0m);
 }

@@ -433,8 +433,12 @@ namespace STS2_WineFox.Commands
                 }
             }
 
+            var wrapModifiers = CollectWrapModifiers(spells);
+
             for (var round = 0; round < Math.Max(1, rounds) + Math.Max(0, modifiers.ExtraRounds); round++)
             {
+                var wrapPending = wrapModifiers.Count > 0;
+
                 for (var index = 0; index < spells.Count; index++)
                 {
                     var snapshot = spells[index];
@@ -467,6 +471,9 @@ namespace STS2_WineFox.Commands
 
                     if (snapshot.Card is IMagicWineFoxSpellModifierCard modifierEntry)
                     {
+                        if (wrapModifiers.Contains(snapshot))
+                            continue;
+
                         if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
                             not IMagicWineFoxSpellWandModifierCard)
                         {
@@ -485,6 +492,21 @@ namespace STS2_WineFox.Commands
                     {
                         modifiers.Reset();
                         continue;
+                    }
+
+                    if (wrapPending)
+                    {
+                        wrapPending = false;
+
+                        foreach (var wrapSnapshot in spells)
+                        {
+                            if (!wrapModifiers.Contains(wrapSnapshot))
+                                continue;
+
+                            modifiers.SetCurrentX(wrapSnapshot.XValue);
+                            (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                            modifiers.MarkModifierApplied();
+                        }
                     }
 
                     if (lookBehind.TryGetValue(index, out var attached))
@@ -513,6 +535,33 @@ namespace STS2_WineFox.Commands
             }
 
             return BuildLingeringPreserved(spells, cast);
+        }
+
+        private static HashSet<MagicWineFoxSpellSlotSnapshot> CollectWrapModifiers(
+            IReadOnlyList<MagicWineFoxSpellSlotSnapshot> spells)
+        {
+            var wrap = new HashSet<MagicWineFoxSpellSlotSnapshot>();
+            var lastSpell = -1;
+
+            for (var i = 0; i < spells.Count; i++)
+                if (spells[i].Card is IMagicWineFoxSpellCard and not IMagicWineFoxSpellModifierCard)
+                    lastSpell = i;
+
+            if (lastSpell < 0)
+                return wrap;
+
+            for (var i = lastSpell + 1; i < spells.Count; i++)
+            {
+                if (spells[i].Card is not IMagicWineFoxSpellModifierCard)
+                    continue;
+
+                if (spells[i].Card is IMagicWineFoxSpellLookBehindModifierCard or IMagicWineFoxSpellWandModifierCard)
+                    continue;
+
+                wrap.Add(spells[i]);
+            }
+
+            return wrap;
         }
 
         /// <summary>
@@ -562,6 +611,7 @@ namespace STS2_WineFox.Commands
             var lookBehind = CollectLookBehindModifiers(spells);
             var segments = new List<MagicWineFoxSpellPreviewSegment>();
             var forward = new List<MagicWineFoxSpellPreviewStep>();
+            var totalBlock = 0m;
             var pending = new List<CardModel>();
             var cast = new List<MagicWineFoxSpellSlotSnapshot>();
             var total = 0m;
@@ -588,11 +638,17 @@ namespace STS2_WineFox.Commands
                 }
             }
 
+            var previewWrapModifiers = CollectWrapModifiers(spells);
+            var wrapPending = previewWrapModifiers.Count > 0;
+
             for (var round = 0;
                  round < Math.Max(1, power.CastCount) && used < power.ReleaseBudget;
                  round++)
             for (var index = 0; index < spells.Count; index++)
             {
+                if (index == 0)
+                    wrapPending = previewWrapModifiers.Count > 0;
+
                 var snapshot = spells[index];
 
                 if (used >= power.ReleaseBudget)
@@ -620,6 +676,7 @@ namespace STS2_WineFox.Commands
                         var (replayDamage, replayHits) = EstimateDamage(
                             cast[rewind].Card, replayState, enemyCount, previewSpellCount);
                         total += replayDamage * replayHits;
+                        totalBlock += EstimateBlock(cast[rewind].Card, replayState);
 
                         replay.Add(new(
                             cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits));
@@ -643,11 +700,15 @@ namespace STS2_WineFox.Commands
                         segments.Add(new(
                             MagicWineFoxSpellPreviewSegmentKind.Kept, kept));
 
-                    return new(segments, total);
+                    return new(segments, total, totalBlock);
                 }
 
                 if (snapshot.Card is IMagicWineFoxSpellModifierCard modifierEntry)
                 {
+                    // 末尾环绕的修正符会在第一个法术之前统一补到 forward 里，这里跳过原位。
+                    if (previewWrapModifiers.Contains(snapshot))
+                        continue;
+
                     if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
                         not IMagicWineFoxSpellWandModifierCard)
                     {
@@ -667,6 +728,23 @@ namespace STS2_WineFox.Commands
                     continue;
                 }
 
+                if (wrapPending)
+                {
+                    wrapPending = false;
+
+                    foreach (var wrapSnapshot in spells)
+                    {
+                        if (!previewWrapModifiers.Contains(wrapSnapshot))
+                            continue;
+
+                        modifiers.SetCurrentX(wrapSnapshot.XValue);
+                        (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+
+                        forward.Add(new(
+                            wrapSnapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
+                    }
+                }
+
                 if (lookBehind.TryGetValue(index, out var attached))
                     foreach (var extra in attached)
                     {
@@ -683,6 +761,7 @@ namespace STS2_WineFox.Commands
 
                 var (damage, hits) = EstimateDamage(snapshot.Card, modifiers, enemyCount, previewSpellCount);
                 total += damage * hits;
+                totalBlock += EstimateBlock(snapshot.Card, modifiers);
 
                 forward.Add(new(
                     snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
@@ -697,7 +776,7 @@ namespace STS2_WineFox.Commands
                 segments.Add(new(
                     MagicWineFoxSpellPreviewSegmentKind.Forward, forward));
 
-            return new(segments, total);
+            return new(segments, total, totalBlock);
         }
 
         /// <summary>
@@ -754,6 +833,28 @@ namespace STS2_WineFox.Commands
                 else
                     spell.ClearPreviewBlock();
             }
+        }
+
+        private static decimal EstimateBlock(CardModel card, MagicWineFoxSpellModifierState state)
+        {
+            if (card is not MagicWineFoxSpellCard spell)
+                return 0m;
+
+            if (!spell.DynamicVars.TryGetValue("Block", out var blockVar))
+                return 0m;
+
+            var baseBlock = blockVar.BaseValue;
+            if (baseBlock <= 0m)
+                return 0m;
+
+            var perCast = Math.Max(
+                0m,
+                Math.Round(
+                    (baseBlock + state.DamageBonus + state.BlockBonus) * state.DamageMultiplier,
+                    0,
+                    MidpointRounding.AwayFromZero));
+
+            return perCast * state.CastCount;
         }
 
         private static (decimal Damage, int Hits) EstimateDamage(
@@ -1037,7 +1138,7 @@ namespace STS2_WineFox.Commands
                         copy.EnergyCost.AddThisCombat(-state.CopyCostReduction);
 
                     var instance = await CardPileCmd.AddGeneratedCardToCombat(
-                        copy, PileType.Hand, copyOwner);
+                        copy, PileType.Draw, copyOwner, CardPilePosition.Top);
                     CardCmd.PreviewCardPileAdd(instance);
                 }
         }

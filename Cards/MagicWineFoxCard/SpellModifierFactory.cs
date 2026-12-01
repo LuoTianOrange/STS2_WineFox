@@ -1,3 +1,4 @@
+using System.Linq;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -150,6 +151,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             return CardFactory
                 .GetDistinctForCombat(owner, pool, pool.Count, owner.RunState.Rng.CombatCardGeneration)
+                .OrderBy(card => card.Rarity)
+                .ThenBy(card => card.Id.Entry, StringComparer.Ordinal)
                 .ToList();
         }
 
