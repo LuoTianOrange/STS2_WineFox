@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -248,6 +248,8 @@ namespace STS2_WineFox.Commands
             power.ReleaseSpellCount = loaded.Count(snapshot =>
                 snapshot.Card is IMagicWineFoxSpellCard and not IMagicWineFoxSpellModifierCard);
 
+            SpellCastTrace.Step(
+                $"release start loaded={loaded.Count} budget={power.ReleaseBudget} rounds={power.CastCount}");
             var carried = new List<MagicWineFoxSpellSlotSnapshot>();
             if (!isTurnEnd)
                 carried.AddRange(loaded.Where(snapshot => snapshot.Card is SpellOverload));
@@ -290,6 +292,8 @@ namespace STS2_WineFox.Commands
             EnsureEchoLoaded(owner);
             RefreshWandCardValues(power);
 
+            SpellCastTrace.Step(
+                $"release end reloaded={carried.Count + preserved.Count} reloaded_ok={power.LoadedCount}");
             power.ReleaseSpellCount = 0;
             power.ReleaseOverloadCount = 0;
         }
@@ -435,8 +439,12 @@ namespace STS2_WineFox.Commands
 
             var wrapModifiers = CollectWrapModifiers(spells);
 
+            SpellCastTrace.Step(
+                $"chain spells={spells.Count} rounds={Math.Max(1, rounds)} extra_rounds={modifiers.ExtraRounds} " +
+                $"budget={releaseBudget} wrap={wrapModifiers.Count} look_behind={lookBehind.Count}");
             for (var round = 0; round < Math.Max(1, rounds) + Math.Max(0, modifiers.ExtraRounds); round++)
             {
+                SpellCastTrace.Step($"round {round} begin");
                 var wrapPending = wrapModifiers.Count > 0;
 
                 for (var index = 0; index < spells.Count; index++)
@@ -482,6 +490,7 @@ namespace STS2_WineFox.Commands
                             modifiers.MarkModifierApplied();
                         }
 
+                        SpellCastTrace.Step($"apply modifier {SpellCastTrace.Name(snapshot)}");
                         if (modifiers.DrawForModifierEntries && modifiers.DrawCount > 0m)
                             await CardPileCmd.Draw(choiceContext, modifiers.DrawCount, owner);
 
@@ -642,13 +651,11 @@ namespace STS2_WineFox.Commands
             var wrapPending = previewWrapModifiers.Count > 0;
 
             for (var round = 0;
-                 round < Math.Max(1, power.CastCount) && used < power.ReleaseBudget;
+                 round < Math.Max(1, power.CastCount) + Math.Max(0, modifiers.ExtraRounds)
+                 && used < power.ReleaseBudget;
                  round++)
             for (var index = 0; index < spells.Count; index++)
             {
-                if (index == 0)
-                    wrapPending = previewWrapModifiers.Count > 0;
-
                 var snapshot = spells[index];
 
                 if (used >= power.ReleaseBudget)
@@ -712,7 +719,9 @@ namespace STS2_WineFox.Commands
                     if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
                         not IMagicWineFoxSpellWandModifierCard)
                     {
+                        modifiers.SetCurrentX(snapshot.XValue);
                         modifierEntry.ApplyModifier(modifiers);
+                        modifiers.MarkModifierApplied();
                         pending.Add(snapshot.Card);
                     }
 
@@ -949,17 +958,14 @@ namespace STS2_WineFox.Commands
                 state,
                 snapshot.SourcePlay);
 
+            SpellCastTrace.Step(
+                $"cast {SpellCastTrace.Name(snapshot)} casts={state.CastCount} " +
+                $"has_target={(target != null)} affected={state.AffectedByModifier}");
             var casts = state.CastCount;
 
-            // 攻防一体：下一个法术为攻击牌时给格挡，为技能牌时给临时荆棘。
-            if (state.TakeShareGuard() is var guard && guard > 0m && owner?.Creature is { } guardOwner)
-            {
-                if (snapshot.Card.Type == CardType.Attack)
-                    await CreatureCmd.GainBlock(guardOwner, guard, ValueProp.Move, snapshot.SourcePlay);
-                else
-                    await PowerCmd.Apply<CombinedArmsThornsPower>(
-                        choiceContext, guardOwner, guard, guardOwner, snapshot.Card);
-            }
+            var listeners = state.CastListeners
+                .OrderBy(listener => listener.Order)
+                .ToList();
 
             SpellPlayParticipants.Begin();
             try
@@ -968,61 +974,18 @@ namespace STS2_WineFox.Commands
                 {
                     var castContext = context;
 
-                    if (context.RandomTargets && owner?.Creature?.CombatState is { } randomState)
+                    var frame = new MagicWineFoxSpellCastFrame(castContext, snapshot, state)
                     {
-                        castContext = new(
-                            choiceContext,
-                            owner,
-                            PickRandomEnemy(randomState),
-                            snapshot.Card,
-                            sourceCard,
-                            state,
-                            snapshot.SourcePlay);
-                    }
+                        CastCount = casts,
+                        CastIndex = i,
+                    };
 
-                    var attackCandidates = state.SummonOnKill > 0m
-                        ? CaptureAttackCandidates(castContext)
-                        : [];
+                    await InvokeCastListenersAsync(listeners, SpellCastStage.BeforeCast, frame);
 
-                    var trackedEnemies = (state.DamageToBlockRatio > 0m ||
-                                          state.DamageToBurnRatio > 0m ||
-                                          state.DamageToPoisonRatio > 0m) &&
-                                         owner?.Creature?.CombatState is { } trackingState
-                        ? trackingState.HittableEnemies.ToDictionary(enemy => enemy, enemy => enemy.CurrentHp)
-                        : null;
-
-                    var debuffsBefore = state.DebuffAmplify > 1m && owner?.Creature?.CombatState is { } debuffState
-                        ? SnapshotDebuffs(debuffState)
-                        : null;
 
                     SpellHitCounter.Begin(snapshot.Card, sourceCard ?? snapshot.SourceCard, owner?.Creature);
 
                     await spellCard.CastAsSpell(castContext);
-
-                    if (trackedEnemies != null && owner?.Creature is { } ratioOwner)
-                    {
-                        var dealt = trackedEnemies.Sum(pair => Math.Max(0, pair.Value - pair.Key.CurrentHp));
-
-                        var gained = Math.Floor(dealt * state.DamageToBlockRatio);
-
-                        if (gained > 0m)
-                            await CreatureCmd.GainBlock(ratioOwner, gained, ValueProp.Unpowered, null);
-
-                        await ApplyDamageTrailDebuffs(
-                            choiceContext,
-                            ratioOwner,
-                            trackedEnemies,
-                            state,
-                            snapshot.Card);
-                    }
-
-                    if (debuffsBefore != null && owner?.Creature is { } amplifyOwner)
-                        await AmplifyNewDebuffs(
-                            choiceContext,
-                            amplifyOwner,
-                            debuffsBefore,
-                            state.DebuffAmplify,
-                            snapshot.Card);
 
                     if (state.SecondaryCastRatio > 0m && owner is { } secondaryOwner &&
                         owner.Creature?.CombatState is { } secondaryState)
@@ -1049,75 +1012,20 @@ namespace STS2_WineFox.Commands
 
                     var hitCounts = SpellHitCounter.End();
 
-                    // 引力场附身：按本张法术打中每个敌人的次数叠加临时力量削减。
-                    if (state.StrengthDownOnHit > 0m && owner?.Creature is { } strengthOwner)
-                        foreach (var (hitTarget, hitCount) in hitCounts)
-                        {
-                            if (!hitTarget.IsAlive)
-                                continue;
-
-                            await PowerCmd.Apply<GravitationalStrengthDownPower>(
-                                choiceContext,
-                                hitTarget,
-                                state.StrengthDownOnHit * hitCount,
-                                strengthOwner,
-                                snapshot.Card);
-                        }
+                    frame.HitCounts = hitCounts;
+                    await InvokeCastListenersAsync(listeners, SpellCastStage.AfterCast, frame);
 
                     if (snapshot.Card is not MagicWineFoxSpellCard { Traits.CountsAsCast: false })
                         GetPower(casterPlayer)?.IncrementSpellsCast();
-
-                    // 法术余烬：攻击型法术被释放时给所有敌人叠灼烧。
-                    if (snapshot.Card is MagicWineFoxSpellCard { Traits.AttackSpell: true })
-                        await SpellAshesPower.ApplyToAllEnemies(choiceContext, casterPlayer, snapshot.Card);
 
                     // 「是否攻击到敌人」卡牌声明判定，
                     var attacked = snapshot.Card is MagicWineFoxSpellCard { Traits.AttackSpell: true }
                         ? ResolveAttackedEnemies(castContext).ToList()
                         : [];
 
-                    // 永恒旋律只在**真的攻击到敌人**的法术上触发（判据是 Traits.AttackSpell 声明，
-                    // 与 CardType 无关）：纯防御/自身法术没有 attacked 目标，自然不会削上限。
-                    if (attacked.Count > 0)
-                        await EternalMelodyPower.ApplyToSpellTargets(
-                            choiceContext,
-                            casterPlayer,
-                            snapshot.Card,
-                            attacked);
+                    frame.AttackedEnemies = attacked;
 
-                    if (state.BlockToSummonBonus is { } blockToSummon && state.ConvertedBlock > 0m)
-                    {
-                        await OstyCmd.Summon(
-                            choiceContext,
-                            casterPlayer,
-                            state.ConvertedBlock + blockToSummon,
-                            snapshot.Card);
-                    }
-
-                    if (state.SummonOnKill > 0m)
-                    {
-                        var kills = attackCandidates.Count(enemy => !enemy.IsAlive);
-
-                        for (var kill = 0; kill < kills; kill++)
-                        {
-                            await OstyCmd.Summon(
-                                choiceContext,
-                                casterPlayer,
-                                state.SummonOnKill,
-                                snapshot.Card);
-                        }
-                    }
-
-                    // 死灵召唤
-                    if (state.OstySweepAmount > 0m && owner?.Creature is { } ownerCreature)
-                    {
-                        await PowerCmd.Apply<NecromanticSummoningPower>(
-                            choiceContext,
-                            ownerCreature,
-                            state.OstySweepAmount,
-                            ownerCreature,
-                            snapshot.Card);
-                    }
+                    await NotifyReleaseObserversAsync(casterPlayer, frame, false);
 
                     if (state.DrawCount > 0m)
                         await CardPileCmd.Draw(choiceContext, state.DrawCount, casterPlayer);
@@ -1128,25 +1036,70 @@ namespace STS2_WineFox.Commands
                 await SpellPlayParticipants.FinishAsync(choiceContext, snapshot.SourcePlay);
             }
 
-            if (state.CopyAfterCastCount > 0 && owner is { } copyOwner)
-                for (var copyIndex = 0; copyIndex < state.CopyAfterCastCount; copyIndex++)
+            SpellCastTrace.Step($"cast done {SpellCastTrace.Name(snapshot)}");
+
+            var endFrame = new MagicWineFoxSpellCastFrame(context, snapshot, state)
+            {
+                CastCount = casts,
+                CastIndex = casts - 1,
+            };
+
+            await InvokeCastListenersAsync(listeners, SpellCastStage.AfterAllCasts, endFrame);
+            await InvokeCastListenersAsync(listeners, SpellCastStage.AfterRelease, endFrame);
+            await NotifyReleaseObserversAsync(owner, endFrame, true);
+        }
+
+        /// <summary>
+        ///     通知场上常驻的旁听者。它们不参与修正链排序，出错只记录日志。
+        /// </summary>
+        private static async Task NotifyReleaseObserversAsync(
+            Player? player,
+            MagicWineFoxSpellCastFrame frame,
+            bool afterRelease)
+        {
+            if (player?.Creature is not { } creature)
+                return;
+
+            foreach (var observer in creature.Powers.OfType<IMagicWineFoxSpellReleaseObserver>().ToList())
+                try
                 {
-                    var copy = snapshot.Card.CreateClone();
-                    copy.AddKeyword(CardKeyword.Exhaust);
-
-                    if (state.CopyCostReduction > 0)
-                        copy.EnergyCost.AddThisCombat(-state.CopyCostReduction);
-
-                    var instance = await CardPileCmd.AddGeneratedCardToCombat(
-                        copy, PileType.Draw, copyOwner, CardPilePosition.Top);
-                    CardCmd.PreviewCardPileAdd(instance);
+                    if (afterRelease)
+                        await observer.AfterSpellReleaseAsync(frame);
+                    else
+                        await observer.AfterSpellCastAsync(frame);
                 }
+                catch (Exception exception)
+                {
+                    Main.Logger.Error(
+                        $"[SpellCast] {observer.GetType().Name} 旁听阶段出错：{exception}");
+                }
+        }
+
+        /// <summary>
+        ///     按 Order 顺序把一次施放推进到指定时机。单个监听器出错只记录日志，不打断整次释放。
+        /// </summary>
+        private static async Task InvokeCastListenersAsync(
+            IReadOnlyList<IMagicWineFoxSpellCastListener> listeners,
+            SpellCastStage stage,
+            MagicWineFoxSpellCastFrame frame)
+        {
+            foreach (var listener in listeners)
+            {
+                try
+                {
+                    await listener.OnSpellCastAsync(stage, frame);
+                }
+                catch (Exception exception)
+                {
+                    Main.Logger.Error($"[SpellCast] {listener.GetType().Name} 在 {stage} 阶段出错：{exception}");
+                }
+            }
         }
 
         /// <summary>
         ///     记录敌人当前身上的负面效果层数，供「负面效果翻倍」类修正符在法术结算后补差。
         /// </summary>
-        private static Dictionary<Creature, Dictionary<PowerModel, int>> SnapshotDebuffs(
+        internal static Dictionary<Creature, Dictionary<PowerModel, int>> SnapshotDebuffs(
             ICombatState combatState)
         {
             var result = new Dictionary<Creature, Dictionary<PowerModel, int>>();
@@ -1162,7 +1115,7 @@ namespace STS2_WineFox.Commands
         /// <summary>
         ///     把法术新施加的负面效果层数按倍率补足差额。
         /// </summary>
-        private static async Task AmplifyNewDebuffs(
+        internal static async Task AmplifyNewDebuffs(
             PlayerChoiceContext choiceContext,
             Creature applier,
             Dictionary<Creature, Dictionary<PowerModel, int>> before,
@@ -1201,7 +1154,7 @@ namespace STS2_WineFox.Commands
         /// <summary>
         ///     把本次法术造成的伤害按比例转为灼烧/中毒层数。
         /// </summary>
-        private static async Task ApplyDamageTrailDebuffs(
+        internal static async Task ApplyDamageTrailDebuffs(
             PlayerChoiceContext choiceContext,
             Creature caster,
             Dictionary<Creature, int> tracked,
@@ -1300,17 +1253,6 @@ namespace STS2_WineFox.Commands
                 return null;
 
             return combatState.RunState.Rng.CombatTargets.NextItem(enemies);
-        }
-
-        private static List<Creature> CaptureAttackCandidates(MagicWineFoxSpellCastContext context)
-        {
-            if (context.SourceCard is not MagicWineFoxSpellCard { Traits.AttackSpell: true })
-                return [];
-
-            if (context.TargetsAllEnemies)
-                return context.Owner?.Creature?.CombatState?.HittableEnemies.ToList() ?? [];
-
-            return context.Target is { } target ? [target] : [];
         }
 
         private static IEnumerable<Creature> ResolveAttackedEnemies(MagicWineFoxSpellCastContext context)

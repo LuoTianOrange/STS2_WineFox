@@ -97,9 +97,6 @@ namespace STS2_WineFox
             public const string SpellIconHarmonizingPotion = Root + "/ui/spell_icons/spell_harmonizing_potion.png";
             public const string SpellIconHatTrick = Root + "/ui/spell_icons/spell_hat_trick.png";
 
-            public const string SpellIconNecromanticSummoning =
-                Root + "/ui/spell_icons/spell_necromantic_summoning.png";
-
             public const string SpellIconArcaneBomb = Root + "/ui/spell_icons/spell_arcane_bomb.png";
             public const string SpellIconEnergyRay = Root + "/ui/spell_icons/spell_energy_ray.png";
             public const string SpellIconCursedOrb = Root + "/ui/spell_icons/spell_cursed_orb.png";
@@ -292,7 +289,6 @@ namespace STS2_WineFox
             public const string CraftingStoragePowerIcon = Root + "/powers/crafting_storage_power.png";
             public const string CollaborativeMiningPowerIcon = Root + "/powers/collaborative_mining_power.png";
             public const string BurningIcon = Root + "/powers/burning_power.png";
-            public const string NecromanticSummoningPowerIcon = Root + "/powers/necromantic_summoning_power.png";
             public const string ChargePowerIcon = Root + "/powers/charge_power.png";
 
             public const string GravitationalSingularityPowerIcon =
@@ -457,7 +453,6 @@ namespace STS2_WineFox
             public const string CardChainReaction = Root + "/cards/magic_winefox/magic_common/card_chain_reaction.png";
             public const string CardMushroomIllusion = Root + "/cards/magic_winefox/magic_common/card_mushroom_illusion.png";
             public const string CardHatTrick = Root + "/cards/magic_winefox/magic_common/card_hat_trick.png";
-            public const string CardNecromanticSummoning = Root + "/cards/magic_winefox/magic_common/card_necromantic_summoning.png";
             public const string CardQuickReload = Root + "/cards/magic_winefox/magic_common/card_quick_reload.png";
             public const string CardArcaneBomb = Root + "/cards/magic_winefox/magic_common/card_arcane_bomb.png";
             public const string CardSearingJolt = Root + "/cards/magic_winefox/magic_common/card_searing_jolt.png";

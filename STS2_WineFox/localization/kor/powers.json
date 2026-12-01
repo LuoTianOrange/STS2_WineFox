@@ -1,4 +1,4 @@
-{
+﻿{
   "STS2_WINE_FOX_POWER_WOOD_POWER.title": "목재 판자",
   "STS2_WINE_FOX_POWER_WOOD_POWER.description": "가공된 [gold]목재 판자[/gold]입니다. 제작에 사용할 수 있습니다.",
   "STS2_WINE_FOX_POWER_WOOD_POWER.smartDescription": "가공된 [gold]목재 판자[/gold]입니다. 제작에 사용할 수 있습니다.",
@@ -191,9 +191,6 @@
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.title": "영원한 선율",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "주문을 해방할 때마다 그것이 공격한 적이 최대 HP를 {Amount} 잃고, 최대 HP가 현재 HP까지 낮아집니다.",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "주문을 해방할 때마다 그 주문이 공격한 적이 최대 HP를 [blue]{Amount}[/blue] 잃습니다.",
-  "STS2_WINE_FOX_POWER_NECROMANTIC_SUMMONING_POWER.title": "사령 소환",
-  "STS2_WINE_FOX_POWER_NECROMANTIC_SUMMONING_POWER.description": "매 턴 종료 시 오스티가 생존해 있으면 모든 적에게 {OstyDamage:diff()}의 피해를 줍니다.",
-  "STS2_WINE_FOX_POWER_NECROMANTIC_SUMMONING_POWER.smartDescription": "매 턴 종료 시 오스티가 생존해 있으면 모든 적에게 [blue]{OstyDamage:diff()}[/blue]의 피해를 줍니다.",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.title": "중력 특이점",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.description": "이 적이 피해를 받을 때마다 다른 적도 같은 피해를 받습니다.",
   "STS2_WINE_FOX_POWER_REPRODUCTION_POWER.title": "재현",

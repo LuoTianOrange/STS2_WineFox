@@ -46,5 +46,8 @@
   "winefox.magicWinefox.section.links.title": "More settings",
   "winefox.magicWinefox.cardArt.subpage.title": "Card Art",
   "winefox.magicWinefox.cardArt.subpage.description": "Switch MagicWineFox card portraits between the full-art version and the flat-color version.",
-  "winefox.magicWinefox.button.open": "Open"
+  "winefox.magicWinefox.button.open": "Open",
+  "winefox.settings.section.debug.title": "Debug",
+  "winefox.settings.castTrace.label": "Spell cast trace log",
+  "winefox.settings.castTrace.description": "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play."
 }

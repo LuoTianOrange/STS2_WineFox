@@ -13,6 +13,7 @@ namespace STS2_WineFox.Settings
         private const string HudOffsetXId = "material_hud_offset_x";
         private const string HudOffsetYId = "material_hud_offset_y";
         private const string ResetHudOffsetId = "material_hud_offset_reset";
+        private const string CastTraceId = "cast_trace";
         private const int HudOffsetLimit = 300;
         private const ModSettingsHostSurface LockedSurfaces =
             ModSettingsHostSurface.RunPause | ModSettingsHostSurface.CombatPause;
@@ -126,7 +127,15 @@ namespace STS2_WineFox.Settings
                             host.RequestRefresh();
                         },
                         description: T("winefox.standee.hud.reset.description",
-                            "Sets both offsets back to 0, restoring the default material HUD position."))));
+                            "Sets both offsets back to 0, restoring the default material HUD position.")))
+                .AddSection("debug", section => section
+                    .WithTitle(T("winefox.settings.section.debug.title", "Debug"))
+                    .AddToggle(
+                        CastTraceId,
+                        T("winefox.settings.castTrace.label", "Spell cast trace log"),
+                        CastTraceBinding(),
+                        T("winefox.settings.castTrace.description",
+                            "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play."))));
 
             _registered = true;
         }
@@ -188,6 +197,16 @@ namespace STS2_WineFox.Settings
                     if (!_suppressSettingsPublish)
                         WineFoxRuntimeSettings.PublishHostSettings("settings_changed");
                 });
+        }
+
+        private static ModSettingsValueBinding<WineFoxModSettings, bool> CastTraceBinding()
+        {
+            return new(
+                Const.ModId,
+                WineFoxModSettingsStore.DataKey,
+                SaveScope.Global,
+                settings => settings.CastTraceEnabled,
+                (settings, value) => settings.CastTraceEnabled = value);
         }
 
         private static IModSettingsValueBinding<string> StandeeBinding()

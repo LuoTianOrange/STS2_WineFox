@@ -340,8 +340,6 @@
   "STS2_WINE_FOX_CARD_BLOOD_SACRIFICE.description": "[gold]Spell Modifier[/gold]. Lose 1 HP.\n[gold]Load[/gold]: for each point of HP you are missing, your next spell deals {Percent:diff()}% more damage.",
   "STS2_WINE_FOX_CARD_HAT_TRICK.title": "Hat Trick",
   "STS2_WINE_FOX_CARD_HAT_TRICK.description": "[gold]Load[/gold]: If only one spell is loaded in your wand, it is released {ExtraCasts:diff()} extra times.",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.title": "Necromantic Summoning",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.description": "[gold]Spell Modifier[/gold].\n[gold]Load[/gold]: the next spell's [gold]Block[/gold] becomes an equal amount{IfUpgraded:show: plus 4|} of Summon.",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.title": "Quick Reload",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.description": "Draw {Cards:diff()} spell card(s).",
   "STS2_WINE_FOX_CARD_GRAVITATIONAL_SINGULARITY.title": "Gravitational Singularity",

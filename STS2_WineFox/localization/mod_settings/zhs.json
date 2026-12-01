@@ -46,5 +46,8 @@
   "winefox.magicWinefox.section.links.title": "其他设置",
   "winefox.magicWinefox.cardArt.subpage.title": "卡牌画风",
   "winefox.magicWinefox.cardArt.subpage.description": "切换魔法酒狐卡牌的插画风格：完整版或扁平版。",
-  "winefox.magicWinefox.button.open": "打开"
+  "winefox.magicWinefox.button.open": "打开",
+  "winefox.settings.section.debug.title": "调试",
+  "winefox.settings.castTrace.label": "法术施放轨迹日志",
+  "winefox.settings.castTrace.description": "把每次法术释放与每次施放写入 godot.log，用于排查法术链在哪里中断。正常游玩时保持关闭。"
 }

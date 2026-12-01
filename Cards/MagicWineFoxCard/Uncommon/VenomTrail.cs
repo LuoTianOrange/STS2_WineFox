@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Entities.Cards;
+﻿using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -32,6 +32,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.MarkDamageToPoison(DynamicVars["Ratio"].BaseValue / 100m);
+            modifiers.RegisterCastListener(new DamageTrailCastListener());
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

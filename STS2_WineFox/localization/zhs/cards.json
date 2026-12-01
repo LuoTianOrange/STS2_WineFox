@@ -340,8 +340,6 @@
   "STS2_WINE_FOX_CARD_BLOOD_SACRIFICE.description": "失去1点生命值。\n[gold]装填[/gold]：你每缺少一点生命值，你的下个法术伤害增加{Percent:diff()}%。",
   "STS2_WINE_FOX_CARD_HAT_TRICK.title": "帽子戏法",
   "STS2_WINE_FOX_CARD_HAT_TRICK.description": "[gold]装填[/gold]: 如果法术槽内只装填了一个法术，使其额外[gold]释放[/gold]{ExtraCasts:diff()}次。",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.title": "死灵召唤",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.description": "[gold]装填[/gold]：下一个法术的[gold]格挡[/gold]改为等量{IfUpgraded:show:+4|}的召唤。",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.title": "快速装填",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.description": "抽取{Cards:diff()}张法术牌。",
   "STS2_WINE_FOX_CARD_GRAVITATIONAL_SINGULARITY.title": "引力奇点",

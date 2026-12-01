@@ -25,6 +25,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.MarkDamageToBlock(DynamicVars["Ratio"].BaseValue / 100m);
+            modifiers.RegisterCastListener(new DamageTrailCastListener());
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

@@ -1,41 +1,34 @@
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Creatures;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
+using STS2_WineFox.Mechanics;
 
 namespace STS2_WineFox.Powers
 {
     [RegisterPower]
-    public class EternalMelodyPower : WineFoxPower
+    public class EternalMelodyPower : WineFoxPower, IMagicWineFoxSpellReleaseObserver
     {
         public override PowerType Type => PowerType.Buff;
         public override PowerStackType StackType => PowerStackType.Counter;
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.EternalMelodyPowerIcon);
 
-        internal static async Task ApplyToSpellTargets(
-            PlayerChoiceContext choiceContext,
-            Player owner,
-            CardModel spell,
-            IEnumerable<Creature> attacked)
+        public async Task AfterSpellCastAsync(MagicWineFoxSpellCastFrame frame)
         {
-            var power = owner.Creature?.Powers.OfType<EternalMelodyPower>().FirstOrDefault();
-            if (power == null)
-                return;
-
-            var loss = power.Amount > 0m ? power.Amount : 4m;
+            var loss = Amount > 0m ? Amount : 4m;
             if (loss <= 0m)
                 return;
 
-            var targets = attacked.Where(enemy => enemy.IsAlive).Distinct().ToList();
+            var targets = frame.AttackedEnemies
+                .Where(enemy => enemy.IsAlive)
+                .Distinct()
+                .ToList();
             if (targets.Count == 0)
                 return;
 
-            power.Flash();
+            Flash();
 
             foreach (var enemy in targets)
             {
@@ -43,7 +36,6 @@ namespace STS2_WineFox.Powers
                     continue;
 
                 await CreatureCmd.SetMaxAndCurrentHp(enemy, enemy.CurrentHp);
-
                 await CreatureCmd.SetCurrentHp(enemy, Math.Max(0m, enemy.CurrentHp - loss));
 
                 if (!enemy.IsAlive)

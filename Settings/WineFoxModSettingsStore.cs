@@ -18,6 +18,8 @@ namespace STS2_WineFox.Settings
 
         public static bool FlatCardArtEnabled => Current.FlatCardArtEnabled;
 
+        public static bool CastTraceEnabled => Current.CastTraceEnabled;
+
         public static string StandeeVariant => WineFoxStandeeVariants.Normalize(Current.StandeeVariant);
 
         public static bool UsesOldStandee => WineFoxStandeeVariants.IsOld(StandeeVariant);
@@ -35,6 +37,15 @@ namespace STS2_WineFox.Settings
                 settings.MaterialHudOffsetX = x;
                 settings.MaterialHudOffsetY = y;
             });
+
+            store.Save(DataKey);
+        }
+
+        public static void SetCastTraceEnabled(bool enabled)
+        {
+            var store = RitsuLibFramework.GetDataStore(Const.ModId);
+
+            store.Modify<WineFoxModSettings>(DataKey, settings => settings.CastTraceEnabled = enabled);
 
             store.Save(DataKey);
         }

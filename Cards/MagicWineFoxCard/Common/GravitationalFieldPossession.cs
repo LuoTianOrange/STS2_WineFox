@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -33,6 +33,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.MarkStrengthDownOnHit(DynamicVars["Amount"].BaseValue);
+            modifiers.RegisterCastListener(new GravitationalStrengthDownCastListener());
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

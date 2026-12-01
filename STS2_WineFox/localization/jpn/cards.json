@@ -340,8 +340,6 @@
   "STS2_WINE_FOX_CARD_BLOOD_SACRIFICE.description": "[gold]スペル修正[/gold]。1HPを失う。\n[gold]装填[/gold]：失っているHP1ごとに、次のスペルのダメージが{Percent:diff()}%増加する。",
   "STS2_WINE_FOX_CARD_HAT_TRICK.title": "ハットトリック",
   "STS2_WINE_FOX_CARD_HAT_TRICK.description": "[gold]装填[/gold]: 杖に術が1つだけ装填されている場合、それを追加で{ExtraCasts:diff()}回解放する。",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.title": "死霊召喚",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.description": "[gold]スペル修正[/gold]。\n[gold]装填[/gold]：次のスペルの[gold]ブロック[/gold]を同量{IfUpgraded:show:+4|}の召喚に変える。",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.title": "高速装填",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.description": "術カードを{Cards:diff()}枚引く。",
   "STS2_WINE_FOX_CARD_GRAVITATIONAL_SINGULARITY.title": "重力特異点",

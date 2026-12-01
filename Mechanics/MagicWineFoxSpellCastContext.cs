@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
@@ -26,7 +26,9 @@ namespace STS2_WineFox.Mechanics
     {
         public PlayerChoiceContext ChoiceContext { get; } = choiceContext;
         public Player Owner { get; } = owner;
-        public Creature? Target { get; } = target;
+
+        /// <summary>本次施放的目标。随机目标由卡牌在结算前确定并写回。</summary>
+        public Creature? Target { get; internal set; } = target;
         public CardModel SourceCard { get; } = sourceCard;
         public CardModel? CastSourceCard { get; } = castSourceCard;
         public MagicWineFoxSpellModifierState Modifiers { get; } = modifiers;
@@ -78,13 +80,8 @@ namespace STS2_WineFox.Mechanics
             var raw = (baseBlock + Modifiers.DamageBonus + Modifiers.BlockBonus)
                       * Modifiers.DamageMultiplier;
             var afterModifiers = Math.Max(0m, Math.Round(raw, 0, MidpointRounding.AwayFromZero));
-            var resolved = MagicBlock.Resolve(SourceCard, afterModifiers);
 
-            if (Modifiers.BlockToSummonBonus == null)
-                return resolved;
-
-            Modifiers.AddConvertedBlock(resolved);
-            return 0m;
+            return MagicBlock.Resolve(SourceCard, afterModifiers);
         }
     }
 }

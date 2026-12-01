@@ -16,5 +16,7 @@ namespace STS2_WineFox.Settings
         public int MaterialHudOffsetY { get; set; }
 
         public Dictionary<string, bool> FlatCardArtOverrides { get; set; } = [];
+
+        public bool CastTraceEnabled { get; set; }
     }
 }

@@ -46,5 +46,8 @@
   "winefox.magicWinefox.section.links.title": "その他の設定",
   "winefox.magicWinefox.cardArt.subpage.title": "カードイラスト",
   "winefox.magicWinefox.cardArt.subpage.description": "魔法酒狐カードのイラストを通常版とフラット版で切り替えます。",
-  "winefox.magicWinefox.button.open": "開く"
+  "winefox.magicWinefox.button.open": "開く",
+  "winefox.settings.section.debug.title": "デバッグ",
+  "winefox.settings.castTrace.label": "スペル発動トレースログ",
+  "winefox.settings.castTrace.description": "術の解放と発動のたびに godot.log へ1行書き出します。術の連鎖がどこで止まるかの調査用で、通常のプレイではオフのままにしてください。"
 }

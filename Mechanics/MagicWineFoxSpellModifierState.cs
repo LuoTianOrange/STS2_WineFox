@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 
 namespace STS2_WineFox.Mechanics
 {
@@ -23,6 +23,14 @@ namespace STS2_WineFox.Mechanics
         ///     </para>
         /// </summary>
         private decimal _nextBlockBonus;
+
+        private readonly List<IMagicWineFoxSpellCastListener> _castListeners = [];
+
+        /// <summary>
+        ///     本次施放要执行的监听器。由修正符在 <c>ApplyModifier</c> 里注册，
+        ///     随这次施放结束(<see cref="Reset" />)一起失效。
+        /// </summary>
+        public IReadOnlyList<IMagicWineFoxSpellCastListener> CastListeners => _castListeners;
 
         /// <summary>附加伤害。交给施放方自行决定是加到伤害上还是别的用途。</summary>
         public decimal DamageBonus { get; private set; }
@@ -83,9 +91,6 @@ namespace STS2_WineFox.Mechanics
         ///     修正符在 <see cref="ApplyModifier" /> 里读它来换算 2X 之类的数值。
         /// </summary>
         public int CurrentX { get; private set; }
-
-        /// <summary>下一个法术斩杀敌人时要召唤的数量(0 = 不触发)。</summary>
-        public decimal SummonOnKill { get; private set; }
 
         /// <summary>本轮生效的格挡加成，随 <see cref="Reset" /> 消费。</summary>
         public decimal BlockBonus { get; private set; }
@@ -171,18 +176,6 @@ namespace STS2_WineFox.Mechanics
         /// </summary>
         public decimal DamageCorrectionBonus { get; private set; }
 
-        /// <summary>
-        ///     下一个法术结算后要授予的奥斯提横扫层数(0 = 不授予)。
-        ///     该能力每回合结束时让奥斯提对所有敌人造成等量伤害。
-        /// </summary>
-        public decimal OstySweepAmount { get; private set; }
-
-        /// <summary>下一个法术的格挡改为召唤时的额外召唤量；null 表示不转换。</summary>
-        public decimal? BlockToSummonBonus { get; private set; }
-
-        /// <summary>本次施放中被子法术转换掉的格挡总量，用于结算等量召唤。</summary>
-        public decimal ConvertedBlock { get; private set; }
-
         /// <summary>本次施放实际执行几次：基础 1 次 + 额外次数。</summary>
         public int CastCount => 1 + Math.Max(0, ExtraCasts);
 
@@ -206,19 +199,6 @@ namespace STS2_WineFox.Mechanics
         {
             if (amount > 0m)
                 _nextBlockBonus += amount;
-        }
-
-        /// <summary>登记下一个法术把格挡改为等量召唤，并在等量基础上追加召唤量。</summary>
-        public void MarkBlockToSummon(decimal bonus)
-        {
-            BlockToSummonBonus = Math.Max(0m, bonus) + (BlockToSummonBonus ?? 0m);
-        }
-
-        /// <summary>累计本次施放中被转换掉的格挡。</summary>
-        public void AddConvertedBlock(decimal amount)
-        {
-            if (amount > 0m)
-                ConvertedBlock += amount;
         }
 
         /// <summary>登记下一个法术的伤害转格挡比例，多次登记取较高者。</summary>
@@ -248,20 +228,6 @@ namespace STS2_WineFox.Mechanics
             var amount = DamageCorrectionBonus;
             DamageCorrectionBonus = 0m;
             return amount;
-        }
-
-        /// <summary>登记斩杀下一个法术的目标时召唤 N。</summary>
-        public void MarkSummonOnKill(decimal amount)
-        {
-            if (amount > 0m)
-                SummonOnKill += amount;
-        }
-
-        /// <summary>登记下一个法术结算后，授予奥斯提横扫 N 层。</summary>
-        public void MarkOstySweepOnResolve(decimal amount)
-        {
-            if (amount > 0m)
-                OstySweepAmount += amount;
         }
 
         public void AddDamageBonus(decimal amount)
@@ -311,7 +277,7 @@ namespace STS2_WineFox.Mechanics
         /// </summary>
         public MagicWineFoxSpellModifierState Copy()
         {
-            return new()
+            var copy = new MagicWineFoxSpellModifierState
             {
                 DamageBonus = DamageBonus,
                 ExtraCasts = ExtraCasts,
@@ -320,12 +286,9 @@ namespace STS2_WineFox.Mechanics
                 TargetsAllEnemies = TargetsAllEnemies,
                 RandomTargets = RandomTargets,
                 ExtraDamageStrikes = ExtraDamageStrikes,
-                SummonOnKill = SummonOnKill,
-                OstySweepAmount = OstySweepAmount,
                 DrawCount = DrawCount,
                 DrawForModifierEntries = DrawForModifierEntries,
                 BlockBonus = BlockBonus,
-                BlockToSummonBonus = BlockToSummonBonus,
                 DamageToBlockRatio = DamageToBlockRatio,
                 DamageToBurnRatio = DamageToBurnRatio,
                 DamageToPoisonRatio = DamageToPoisonRatio,
@@ -343,6 +306,10 @@ namespace STS2_WineFox.Mechanics
                 WandModifierCount = WandModifierCount,
                 DamageCorrectionBonus = DamageCorrectionBonus,
             };
+
+            copy._castListeners.AddRange(_castListeners);
+
+            return copy;
         }
 
         /// <summary>登记本次释放时法杖内的修正符总数。</summary>
@@ -467,13 +434,9 @@ namespace STS2_WineFox.Mechanics
             ExtraCasts = 0;
             ExtraCastsAreBudgetFree = false;
             DamageMultiplier = 1m;
-            BlockToSummonBonus = null;
-            ConvertedBlock = 0m;
             TargetsAllEnemies = false;
             RandomTargets = false;
             ExtraDamageStrikes = 0;
-            SummonOnKill = 0m;
-            OstySweepAmount = 0m;
 
             // 尚未转正的格挡加成在这里转正，供紧随其后的那张法术消费。
             BlockBonus = _nextBlockBonus;
@@ -490,6 +453,14 @@ namespace STS2_WineFox.Mechanics
             SecondaryCastRatio = 0m;
             OthersDamageRatio = 0m;
             ModifierApplied = false;
+            _castListeners.Clear();
+        }
+
+        /// <summary>登记一个只属于这次施放的监听器。同一实例重复登记只保留一次。</summary>
+        public void RegisterCastListener(IMagicWineFoxSpellCastListener listener)
+        {
+            if (!_castListeners.Contains(listener))
+                _castListeners.Add(listener);
         }
     }
 }

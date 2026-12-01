@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Entities.Cards;
+using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models.Powers;
@@ -32,6 +32,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.MarkShareGuard(DynamicVars["Amount"].BaseValue);
+            modifiers.RegisterCastListener(new CombinedArmsCastListener());
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

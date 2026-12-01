@@ -1,10 +1,10 @@
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
-using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
+using STS2_WineFox.Cards.MagicWineFoxCard;
+using STS2_WineFox.Mechanics;
 
 namespace STS2_WineFox.Powers
 {
@@ -12,7 +12,7 @@ namespace STS2_WineFox.Powers
     ///     法术余烬：法杖中的攻击型法术被释放时，给所有敌人叠加灼烧。
     /// </summary>
     [RegisterPower]
-    public class SpellAshesPower : WineFoxPower
+    public class SpellAshesPower : WineFoxPower, IMagicWineFoxSpellReleaseObserver
     {
         public override PowerType Type => PowerType.Buff;
 
@@ -21,19 +21,15 @@ namespace STS2_WineFox.Powers
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.SpellAshesPowerIcon);
         public decimal BurnPerCast => Amount;
 
-        public static async Task ApplyToAllEnemies(
-            PlayerChoiceContext choiceContext,
-            Player owner,
-            CardModel? sourceCard)
+        public async Task AfterSpellCastAsync(MagicWineFoxSpellCastFrame frame)
         {
-            if (owner.Creature is not { } creature)
+            if (frame.Snapshot.Card is not MagicWineFoxSpellCard { Traits.AttackSpell: true })
                 return;
 
-            var ashes = creature.Powers.OfType<SpellAshesPower>().FirstOrDefault();
-            if (ashes == null || ashes.BurnPerCast <= 0m)
+            if (BurnPerCast <= 0m)
                 return;
 
-            if (creature.CombatState is not { } combatState)
+            if (Owner is not { } owner || owner.CombatState is not { } combatState)
                 return;
 
             foreach (var enemy in combatState.HittableEnemies.ToList())
@@ -42,11 +38,11 @@ namespace STS2_WineFox.Powers
                     continue;
 
                 await PowerCmd.Apply<BurningPower>(
-                    choiceContext,
+                    frame.Context.ChoiceContext,
                     enemy,
-                    ashes.BurnPerCast,
-                    creature,
-                    sourceCard);
+                    BurnPerCast,
+                    owner,
+                    frame.Snapshot.Card);
             }
         }
     }

@@ -46,5 +46,8 @@
   "winefox.magicWinefox.section.links.title": "기타 설정",
   "winefox.magicWinefox.cardArt.subpage.title": "카드 일러스트",
   "winefox.magicWinefox.cardArt.subpage.description": "마법주호 카드 일러스트를 일반판과 플랫판 사이에서 전환합니다.",
-  "winefox.magicWinefox.button.open": "열기"
+  "winefox.magicWinefox.button.open": "열기",
+  "winefox.settings.section.debug.title": "디버그",
+  "winefox.settings.castTrace.label": "주문 시전 추적 로그",
+  "winefox.settings.castTrace.description": "주문 방출과 시전마다 godot.log에 한 줄을 기록합니다. 주문 연쇄가 어디서 끊기는지 확인할 때 사용하고, 평소 플레이에서는 꺼 두세요."
 }

@@ -340,8 +340,6 @@
   "STS2_WINE_FOX_CARD_BLOOD_SACRIFICE.description": "[gold]주문 수정[/gold]. 체력을 1 잃습니다.\n[gold]장전[/gold]: 잃은 체력 1마다 다음 주문의 피해가 {Percent:diff()}% 증가합니다.",
   "STS2_WINE_FOX_CARD_HAT_TRICK.title": "해트트릭",
   "STS2_WINE_FOX_CARD_HAT_TRICK.description": "[gold]장전[/gold]: 지팡이에 주문이 하나만 장전되어 있으면, 그 주문을 {ExtraCasts:diff()}회 추가로 해방합니다.",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.title": "사령 소환",
-  "STS2_WINE_FOX_CARD_NECROMANTIC_SUMMONING.description": "[gold]주문 수정[/gold].\n[gold]장전[/gold]: 다음 주문의 [gold]방어도[/gold]를 같은 양{IfUpgraded:show:+4|}의 소환으로 바꿉니다.",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.title": "속사 장전",
   "STS2_WINE_FOX_CARD_QUICK_RELOAD.description": "주문 카드를 {Cards:diff()}장 뽑습니다.",
   "STS2_WINE_FOX_CARD_GRAVITATIONAL_SINGULARITY.title": "중력 특이점",

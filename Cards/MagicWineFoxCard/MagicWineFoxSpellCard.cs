@@ -393,6 +393,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             decimal baseDamage,
             List<AttackCommand> commands)
         {
+            // 目标在卡牌侧确定：随机目标只在这里抽一次，随后统一写回上下文，
+            // 让伤害结算、命中统计与旁听者看到的是同一个目标。
+            context.Target = context.RandomTargets
+                ? PickRandomEnemy(context.Owner)
+                : ResolveSpellTarget(context);
+
             if (context.IgnoresBlock)
             {
                 await DealUnblockableDamage(context, context.DamageWithModifiers(baseDamage));
@@ -433,9 +439,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 return;
             }
 
-            var target = context.RandomTargets
-                ? PickRandomEnemy(context.Owner)
-                : ResolveSpellTarget(context);
+            var target = context.Target;
 
             if (target != null)
             {

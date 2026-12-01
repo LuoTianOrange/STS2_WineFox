@@ -31,6 +31,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.MultiplyDebuffs(1m + DynamicVars["Amplify"].BaseValue);
+            modifiers.RegisterCastListener(new DebuffAmplifyCastListener());
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

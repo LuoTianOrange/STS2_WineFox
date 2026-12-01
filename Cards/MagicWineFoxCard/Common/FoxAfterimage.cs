@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -40,6 +40,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
             modifiers.AddCopyAfterCast((int)DynamicVars["Copies"].BaseValue);
+            modifiers.RegisterCastListener(new AfterimageCastListener());
 
             if (IsUpgraded)
                 modifiers.MarkCopyCostReduction(1);
