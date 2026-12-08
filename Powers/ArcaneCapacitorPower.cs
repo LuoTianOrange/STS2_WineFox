@@ -41,7 +41,7 @@ namespace STS2_WineFox.Powers
             }
         }
 
-        private int ConsumeCap => Math.Max(ConsumeCapPerCopy, (int)Amount * ConsumeCapPerCopy);
+        private int ConsumeCap => Math.Max(ConsumeCapPerCopy, Amount * ConsumeCapPerCopy);
 
         private decimal BlockPerCharge =>
             PerChargeBlock > 0 ? PerChargeBlock : DynamicVars["Gain"].BaseValue;

@@ -18,7 +18,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new PowerVar<PoisonPower>(3m),
+            new PowerVar<PoisonPower>(4m),
         ];
 
         protected override IEnumerable<IHoverTip> AdditionalHoverTips =>

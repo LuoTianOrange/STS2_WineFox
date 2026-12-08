@@ -1,4 +1,4 @@
-﻿using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -214,7 +214,7 @@ namespace STS2_WineFox.Commands
             // 复现：若它打出时法杖为空、正等待认领，则认领这张刚装填的法术。
             owner?.Creature?.Powers.OfType<ReproductionPower>().FirstOrDefault()?.TryBind(snapshot);
 
-            if (power.CanDiscountFirstLoad)
+            if (power.CanDiscountFirstLoad && !play.IsAutoPlay)
                 power.ConsumeFirstLoadDiscount();
 
             // 奥术电容：装填攻击型法术时累积蓄能。
@@ -279,10 +279,12 @@ namespace STS2_WineFox.Commands
 
             var spells = loaded;
 
+            var castCount = power.ResolveCastCountForRelease();
+
             var preserved = spells.Count > 0
                 ? await ResolveSpellChain(
                     choiceContext, owner, fallbackTarget, sourceCard, spells,
-                    power.ReleaseBudget, power.CastCount)
+                    power.SlotCapacity * castCount, castCount)
                 : [];
 
             if (owner.Creature is { } refluxSource &&
@@ -659,24 +661,34 @@ namespace STS2_WineFox.Commands
             var simulatedCasts = new Dictionary<CardModel, int>();
             var previewWrapModifiers = CollectWrapModifiers(spells);
             var wrapPending = previewWrapModifiers.Count > 0;
+            var stopRound = false;
+
+            var previewCastCount = power.PreviewCastCount;
+            var previewBudget = power.SlotCapacity * Math.Max(1, previewCastCount);
 
             for (var round = 0;
-                 round < Math.Max(1, power.CastCount) + Math.Max(0, modifiers.ExtraRounds)
-                 && used < power.ReleaseBudget;
+                 round < Math.Max(1, previewCastCount) + Math.Max(0, modifiers.ExtraRounds)
+                 && used < previewBudget;
                  round++)
+            {
             for (var index = 0; index < spells.Count; index++)
             {
                 var snapshot = spells[index];
 
-                if (used >= power.ReleaseBudget)
+                var recordSteps = round == 0;
+
+                if (used >= previewBudget)
                     break;
 
                 if (snapshot.Card is IMagicWineFoxSpellReverseModifierCard)
                 {
-                    forward.Add(new(
-                        snapshot.Card, MagicWineFoxSpellPreviewKind.Reverse, 0m, 0));
-                    segments.Add(new(
-                        MagicWineFoxSpellPreviewSegmentKind.Forward, forward));
+                    if (recordSteps)
+                    {
+                        forward.Add(new(
+                            snapshot.Card, MagicWineFoxSpellPreviewKind.Reverse, 0m, 0));
+                        segments.Add(new(
+                            MagicWineFoxSpellPreviewSegmentKind.Forward, forward));
+                    }
 
                     var replay = new List<MagicWineFoxSpellPreviewStep>();
 
@@ -706,23 +718,29 @@ namespace STS2_WineFox.Commands
                         replayState = CreateReplayState(modifiers);
                     }
 
-                    if (replay.Count > 0)
-                        segments.Add(new(
-                            MagicWineFoxSpellPreviewSegmentKind.Replay, replay));
-
-                    var kept = new List<MagicWineFoxSpellPreviewStep>();
-
-                    for (var rest = index + 1; rest < spells.Count; rest++)
+                    if (recordSteps)
                     {
-                        kept.Add(new(
-                            spells[rest].Card, MagicWineFoxSpellPreviewKind.Kept, 0m, 0));
+                        if (replay.Count > 0)
+                            segments.Add(new(
+                                MagicWineFoxSpellPreviewSegmentKind.Replay, replay));
+
+                        var kept = new List<MagicWineFoxSpellPreviewStep>();
+
+                        for (var rest = index + 1; rest < spells.Count; rest++)
+                        {
+                            kept.Add(new(
+                                spells[rest].Card, MagicWineFoxSpellPreviewKind.Kept, 0m, 0));
+                        }
+
+                        if (kept.Count > 0)
+                            segments.Add(new(
+                                MagicWineFoxSpellPreviewSegmentKind.Kept, kept));
+
+                        return new(segments, total, totalBlock);
                     }
 
-                    if (kept.Count > 0)
-                        segments.Add(new(
-                            MagicWineFoxSpellPreviewSegmentKind.Kept, kept));
-
-                    return new(segments, total, totalBlock);
+                    stopRound = true;
+                    break;
                 }
 
                 if (snapshot.Card is IMagicWineFoxSpellModifierCard modifierEntry)
@@ -793,8 +811,9 @@ namespace STS2_WineFox.Commands
                 total += damage * hits;
                 totalBlock += EstimateBlock(snapshot.Card, modifiers);
 
-                forward.Add(new(
-                    snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
+                if (recordSteps)
+                    forward.Add(new(
+                        snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
 
                 if (origin != null)
                     simulatedCasts[origin] = extraCasts + 1;
@@ -803,6 +822,10 @@ namespace STS2_WineFox.Commands
                 cast.Add(snapshot);
                 used += modifiers.BudgetCost;
                 modifiers.Reset();
+            }
+
+            if (stopRound)
+                break;
             }
 
             if (forward.Count > 0)
@@ -972,7 +995,13 @@ namespace STS2_WineFox.Commands
             if (owner?.Creature is not { } casterCreature)
                 return;
 
-            if (casterCreature.Powers.OfType<SourceOfChaosPower>().Any())
+            var chaosTraits = (snapshot.Card as MagicWineFoxSpellCard)?.Traits ?? SpellTraits.Default;
+
+            if (casterCreature.Powers.OfType<SourceOfChaosPower>().Any() &&
+                chaosTraits.AttackSpell &&
+                !chaosTraits.TargetSelf &&
+                !chaosTraits.SupportSpell &&
+                !chaosTraits.AreaOfEffect)
                 state.MarkRandomTargets();
 
             var context = new MagicWineFoxSpellCastContext(
@@ -1147,10 +1176,10 @@ namespace STS2_WineFox.Commands
             PlayerChoiceContext choiceContext,
             Creature applier,
             Dictionary<Creature, Dictionary<PowerModel, int>> before,
-            decimal factor,
+            decimal extraLayers,
             CardModel? sourceCard)
         {
-            if (factor <= 1m)
+            if (extraLayers <= 0m)
                 return;
 
             foreach (var (enemy, snapshot) in before)
@@ -1163,16 +1192,11 @@ namespace STS2_WineFox.Commands
                     if (delta <= 0m)
                         continue;
 
-                    var extra = Math.Floor(delta * (factor - 1m));
-
-                    if (extra <= 0m)
-                        continue;
-
                     await PowerCmd.Apply(
                         choiceContext,
                         power,
                         enemy,
-                        extra,
+                        extraLayers,
                         applier,
                         sourceCard);
                 }

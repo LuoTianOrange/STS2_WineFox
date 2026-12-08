@@ -41,7 +41,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (context.Owner?.Creature is not { } caster)
                 return;
 
-            var target = context.Target ?? caster;
+            var target = context.Play?.IsAutoPlay == true
+                ? caster
+                : context.Target ?? caster;
+
+            if (target.Player == null)
+                target = caster;
 
             await PowerCmd.Apply<RegenPower>(
                 context.ChoiceContext,

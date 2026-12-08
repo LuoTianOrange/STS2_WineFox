@@ -341,6 +341,7 @@ namespace STS2_WineFox.Powers
         {
             FirstLoadDiscountUsed = false;
             SpellsCastThisTurn = 0;
+            ClearPendingCastBonus();
 
             if (_pendingModifiers.Count > 0 && player.Creature == Owner && Owner.Player is { } owner)
             {
@@ -369,6 +370,39 @@ namespace STS2_WineFox.Powers
         public void IncrementSpellsCast()
         {
             SpellsCastThisTurn++;
+        }
+
+        private int _pendingCastBonus;
+
+        /// <summary>登记本回合下一次释放的额外轮数。回合开始时清空，不跨回合累积。</summary>
+        public void AddPendingCastBonus(int amount)
+        {
+            if (amount <= 0)
+                return;
+
+            _pendingCastBonus += amount;
+        }
+
+        /// <summary>取走并清空本回合的一次性释放轮数加成。</summary>
+        public int ConsumePendingCastBonus()
+        {
+            var bonus = _pendingCastBonus;
+            _pendingCastBonus = 0;
+            return bonus;
+        }
+
+        public void ClearPendingCastBonus()
+        {
+            _pendingCastBonus = 0;
+        }
+
+        /// <summary>计入一次性加成后，本次释放的轮数（钳制在 1..4）。</summary>
+        public int PreviewCastCount => Math.Clamp(CastCount + _pendingCastBonus, 1, 4);
+
+        /// <summary>计入一次性加成后，本次释放的轮数（钳制在 1..4）。</summary>
+        public int ResolveCastCountForRelease()
+        {
+            return Math.Clamp(CastCount + ConsumePendingCastBonus(), 1, 4);
         }
 
         /// <summary>

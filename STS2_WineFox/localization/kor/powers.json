@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_POWER_WOOD_POWER.title": "목재 판자",
   "STS2_WINE_FOX_POWER_WOOD_POWER.description": "가공된 [gold]목재 판자[/gold]입니다. 제작에 사용할 수 있습니다.",
   "STS2_WINE_FOX_POWER_WOOD_POWER.smartDescription": "가공된 [gold]목재 판자[/gold]입니다. 제작에 사용할 수 있습니다.",
@@ -210,8 +210,8 @@
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.description": "매 턴 처음으로 지팡이가 가득 차면 자동으로 지팡이를 방출합니다.",
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.smartDescription": "매 턴 처음으로 지팡이가 가득 차면 자동으로 지팡이를 방출합니다.",
   "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.title": "양자 고정",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "이번 턴 동안 자신의 주문은 방어할 수 없다.",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "이번 턴 동안 자신의 주문은 방어할 수 없다.",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "이번 턴 동안 이 적이 받는 공격 피해가 2배가 됩니다.",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "이번 턴 동안 이 적이 받는 [gold]공격[/gold] 피해가 2배가 됩니다",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.title": "해체",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.description": "이번 턴 주문 슬롯을 1개 잃습니다.",
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.title": "보존",
@@ -288,5 +288,8 @@
   "STS2_WINE_FOX_POWER_INVITE_THE_FLAME_POWER.smartDescription": "피해를 받을 때마다 무작위 적 1명에게 [blue]{Amount}[/blue]의 [gold]연소[/gold]를 부여합니다.",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.title": "마이다스의 손길",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.description": "전투 중 일시적으로 추가된 카드는 [gold]업그레이드[/gold]됩니다.",
-  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "전투 중 일시적으로 추가된 카드는 [gold]업그레이드[/gold]됩니다."
+  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "전투 중 일시적으로 추가된 카드는 [gold]업그레이드[/gold]됩니다.",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.title": "룬 탁본",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.description": "턴 시작 시 주문 수정을 {Amount}장 얻습니다.",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "턴 시작 시 [gold]주문 수정[/gold]을 [blue]{Amount}[/blue]장 얻습니다"
 }

@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_POWER_WOOD_POWER.title": "木板",
   "STS2_WINE_FOX_POWER_WOOD_POWER.description": "一块处理过的[gold]木板[/gold]，可用于合成。",
   "STS2_WINE_FOX_POWER_WOOD_POWER.smartDescription": "一块处理过的[gold]木板[/gold]，可用于合成。",
@@ -211,8 +211,8 @@
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.description": "你每回合第一次填满法术槽时，自动[gold]释放[/gold]。",
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.smartDescription": "你每回合第一次填满法术槽时，自动[gold]释放[/gold]。",
   "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.title": "量子锁定",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "本回合你的法术无法被格挡。",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "本回合你的法术无法被格挡。",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "本回合内该敌人受到的攻击伤害翻倍。",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "本回合内该敌人受到的[gold]攻击[/gold]伤害翻倍",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.title": "解构",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.description": "本回合减少1个法术槽。",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.smartDescription": "本回合减少[blue]{Amount}[/blue]个法术槽。",
@@ -288,5 +288,8 @@
   "STS2_WINE_FOX_POWER_INVITE_THE_FLAME_POWER.smartDescription": "当你受到伤害时，给予随机敌人[blue]{Amount}[/blue]层[gold]烧伤[/gold]。",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.title": "点石成金",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.description": "战斗中临时加入的牌将被[gold]升级[/gold]。",
-  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "战斗中临时加入的牌将被[gold]升级[/gold]。"
+  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "战斗中临时加入的牌将被[gold]升级[/gold]。",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.title": "符文拓印",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.description": "回合开始时获得{Amount}张法术修正。",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "回合开始时获得[blue]{Amount}[/blue]张[gold]法术修正[/gold]"
 }

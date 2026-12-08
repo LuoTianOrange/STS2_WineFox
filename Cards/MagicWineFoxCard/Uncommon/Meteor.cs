@@ -1,14 +1,17 @@
+using Godot;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -22,6 +25,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         [
             new DamageVar(10m, ValueProp.Move),
             new("Burn", 3m),
+            ModCardVars.Computed("Times", 1m,
+                card => 1m + Math.Max(0, (card as Meteor)?.ExtraBurnApplications ?? 0)),
         ];
 
         [SavedProperty] public int ExtraBurnApplications { get; set; }
@@ -64,8 +69,28 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             if (origin != null)
                 origin.ExtraBurnApplications = applications;
-            else
-                ExtraBurnApplications = applications;
+
+            ExtraBurnApplications = applications;
+            RefreshCardText(origin);
+        }
+
+        private void RefreshCardText(Meteor? origin)
+        {
+            if (Engine.GetMainLoop() is not SceneTree tree)
+                return;
+
+            RefreshNode(tree.Root);
+
+            void RefreshNode(Node node)
+            {
+                if (node is NCard view && view.Model is Meteor meteor && (ReferenceEquals(meteor, this) ||
+                                                                        (origin != null &&
+                                                                         ReferenceEquals(meteor, origin))))
+                    view.UpdateVisuals(view.DisplayingPile, CardPreviewMode.Normal);
+
+                foreach (var child in node.GetChildren())
+                    RefreshNode(child);
+            }
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

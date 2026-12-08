@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_POWER_WOOD_POWER.title": "Plank",
   "STS2_WINE_FOX_POWER_WOOD_POWER.description": "A piece of processed [gold]Plank[/gold], usable in crafting.",
   "STS2_WINE_FOX_POWER_WOOD_POWER.smartDescription": "A piece of processed [gold]Plank[/gold], usable in crafting.",
@@ -210,8 +210,8 @@
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.description": "The first time you fill your staff each turn, release it automatically.",
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.smartDescription": "The first time you fill your staff each turn, release it automatically.",
   "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.title": "Quantum Lock",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "Your spells cannot be blocked this turn.",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "Your spells cannot be blocked this turn.",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "This enemy takes double attack damage this turn.",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "This enemy takes double [gold]attack[/gold] damage this turn",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.title": "Deconstructed",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.description": "Lose 1 spell slot this turn.",
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.title": "Preserved",
@@ -288,5 +288,8 @@
   "STS2_WINE_FOX_POWER_INVITE_THE_FLAME_POWER.smartDescription": "Whenever you take damage, apply [blue]{Amount}[/blue] [gold]Burning[/gold] to a random enemy.",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.title": "Midas Touch",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.description": "Cards temporarily added during combat are [gold]Upgraded[/gold].",
-  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "Cards temporarily added during combat are [gold]Upgraded[/gold]."
+  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "Cards temporarily added during combat are [gold]Upgraded[/gold].",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.title": "Rune Rubbing",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.description": "At the start of your turn, gain {Amount} Spell Modifier.",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Spell Modifier[/gold]"
 }

@@ -69,7 +69,7 @@ namespace STS2_WineFox.Mechanics
 
         public int WandModifierCount => Modifiers.WandModifierCount;
 
-        public bool IgnoresBlock => QuantumLockPower.IsActiveFor(Owner?.Creature);
+        public bool IgnoresBlock => false;
 
         public decimal DamageWithModifiers(decimal baseDamage)
         {

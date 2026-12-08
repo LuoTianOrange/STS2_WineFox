@@ -85,6 +85,7 @@ namespace STS2_WineFox
                 Root + "/ui/spell_icons/spell_gravitational_field_possession.png";
             public const string SpellIconHeavyScattering = Root + "/ui/spell_icons/spell_heavy_scattering.png";
             public const string SpellIconCatalyst = Root + "/ui/spell_icons/spell_catalyst.png";
+            public const string SpellIconFlameCorrection = Root + "/ui/spell_icons/spell_flame_correction.png";
             public const string SpellIconDoubleScatteringRelease =
                 Root + "/ui/spell_icons/spell_double_scattering_release.png";
             public const string SpellIconRechargeableSpear = Root + "/ui/spell_icons/spell_rechargeable_spear.png";
@@ -137,6 +138,7 @@ namespace STS2_WineFox
             public const string SpellIconAuraOfChaos = Root + "/ui/spell_icons/spell_aura_of_chaos.png";
             public const string SpellIconWeaknessCurse = Root + "/ui/spell_icons/spell_weakness_curse.png";
             public const string SpellIconMeteor = Root + "/ui/spell_icons/spell_meteor.png";
+            public const string SpellIconChainsaw = Root + "/ui/spell_icons/spell_chainsaw.png";
 
             public const string SpellAttrTypeIcon = Root + "/ui/spell_attrs/attr_type.png";
             public const string SpellAttrCostIcon = Root + "/ui/spell_attrs/attr_cost.png";
@@ -296,6 +298,7 @@ namespace STS2_WineFox
                 Root + "/powers/gravitational_singularity_power.png";
 
             public const string QuantumLockPowerIcon = Root + "/powers/quantum_lock_power.png";
+            public const string RuneRubbingPowerIcon = Root + "/powers/rune_rubbing_power.png";
             public const string MidasTouchPowerIcon = Root + "/powers/midas_touch_power.png";
 
             //Card
@@ -511,6 +514,7 @@ namespace STS2_WineFox
             public const string CardGravitationalFieldPossession = Root + "/cards/magic_winefox/magic_common/card_gravitational_field_possession.png";
             public const string CardHeavyScattering = Root + "/cards/magic_winefox/magic_common/card_heavy_scattering.png";
             public const string CardCatalyst = Root + "/cards/magic_winefox/magic_common/card_catalyst.png";
+            public const string CardFlameCorrection = Root + "/cards/magic_winefox/magic_common/card_flame_correction.png";
             public const string CardDoubleScatteringRelease = Root + "/cards/magic_winefox/magic_common/card_double_scattering_release.png";
             public const string CardNuclearWeapon = Root + "/cards/magic_winefox/magic_common/card_nuclear_weapon.png";
             public const string CardPiercingBolt = Root + "/cards/magic_winefox/magic_common/card_piercing_bolt.png";
@@ -529,6 +533,7 @@ namespace STS2_WineFox
             public const string CardBattery = Root + "/cards/magic_winefox/magic_common/card_battery.png";
             public const string CardMidasTouch = Root + "/cards/magic_winefox/magic_common/card_midas_touch.png";
             public const string CardMeteor = Root + "/cards/magic_winefox/magic_common/card_meteor.png";
+            public const string CardChainsaw = Root + "/cards/magic_winefox/magic_common/card_chainsaw.png";
 
             //Enchantments
             public const string EnchantmentFireAspectIcon = Root + "/enchantments/fire_aspect_icon.png";

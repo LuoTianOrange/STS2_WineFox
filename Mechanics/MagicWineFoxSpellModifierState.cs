@@ -131,9 +131,9 @@ namespace STS2_WineFox.Mechanics
         public int ExtraRounds { get; private set; }
 
         /// <summary>
-        ///     下一个法术新施加的负面效果层数倍率。1 表示不放大。
+        ///     下一个法术新施加的负面效果额外增加的层数。0 表示不增加。
         /// </summary>
-        public decimal DebuffAmplify { get; private set; } = 1m;
+        public decimal DebuffBonus { get; private set; }
 
         /// <summary>
         ///     下一个法术对随机第二目标再释放一次时的伤害比例。0 表示不触发。
@@ -302,7 +302,7 @@ namespace STS2_WineFox.Mechanics
                 CopyCostReduction = CopyCostReduction,
                 CopyAfterCastCount = CopyAfterCastCount,
                 ExtraRounds = ExtraRounds,
-                DebuffAmplify = DebuffAmplify,
+                DebuffBonus = DebuffBonus,
                 SecondaryCastRatio = SecondaryCastRatio,
                 OthersDamageRatio = OthersDamageRatio,
                 ModifierApplied = ModifierApplied,
@@ -408,10 +408,10 @@ namespace STS2_WineFox.Mechanics
             ExtraRounds += rounds;
         }
 
-        /// <summary>登记下一个法术新施加的负面效果放大倍率。</summary>
-        public void MultiplyDebuffs(decimal factor)
+        /// <summary>登记下一个法术新施加的负面效果额外层数。</summary>
+        public void AddDebuffBonus(decimal layers)
         {
-            DebuffAmplify *= factor;
+            DebuffBonus += layers;
         }
 
         /// <summary>登记下一个法术对随机第二目标再释放一次。</summary>
@@ -454,7 +454,7 @@ namespace STS2_WineFox.Mechanics
             ShareGuardAmount = 0m;
             CopyCostReduction = 0;
             CopyAfterCastCount = 0;
-            DebuffAmplify = 1m;
+            DebuffBonus = 0m;
             SecondaryCastRatio = 0m;
             OthersDamageRatio = 0m;
             ModifierApplied = false;

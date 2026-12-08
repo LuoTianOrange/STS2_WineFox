@@ -19,13 +19,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     public class EnergyRay() : MagicWineFoxSpellCard(
-        0, CardType.Attack, CardRarity.Common, TargetType.None), IMagicWineFoxSpellCard
+        1, CardType.Attack, CardRarity.Common, TargetType.None), IMagicWineFoxSpellCard
     {
-        private const decimal ChargeAmount = 3m;
-
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
             new DamageVar(8m, ValueProp.Move),
+            new("Charge", 3m),
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardEnergyRay);
@@ -82,7 +81,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             await DealExtraDamageStrikes(context, DynamicVars.Damage.BaseValue);
 
-            await ChargePower.Gain(context.ChoiceContext, owner.Creature, ChargeAmount, context.SourceCard);
+            await ChargePower.Gain(
+                context.ChoiceContext,
+                owner.Creature,
+                DynamicVars["Charge"].BaseValue,
+                context.SourceCard);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -93,6 +96,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         protected override void OnUpgrade()
         {
             DynamicVars.Damage.UpgradeValueBy(3m);
+            DynamicVars["Charge"].UpgradeValueBy(2m);
         }
     }
 }

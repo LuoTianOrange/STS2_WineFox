@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_POWER_WOOD_POWER.title": "木板",
   "STS2_WINE_FOX_POWER_WOOD_POWER.description": "加工済みの[gold]木板[/gold]。合成に使用できる。",
   "STS2_WINE_FOX_POWER_WOOD_POWER.smartDescription": "加工済みの[gold]木板[/gold]。合成に使用できる。",
@@ -210,8 +210,8 @@
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.description": "毎ターン最初に杖が満杯になった時、自動で杖を解放する。",
   "STS2_WINE_FOX_POWER_SPELL_EXPERIMENT_POWER.smartDescription": "毎ターン最初に杖が満杯になった時、自動で杖を解放する。",
   "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.title": "量子ロック",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "このターン、自分の呪文はブロックされない。",
-  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "このターン、自分の呪文はブロックされない。",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.description": "このターン、この敵が受ける攻撃ダメージは2倍になる。",
+  "STS2_WINE_FOX_POWER_QUANTUM_LOCK_POWER.smartDescription": "このターン、この敵が受ける[gold]攻撃[/gold]ダメージは2倍になる",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.title": "解構",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.description": "このターン術スロットを1つ失う。",
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.title": "保存",
@@ -288,5 +288,8 @@
   "STS2_WINE_FOX_POWER_INVITE_THE_FLAME_POWER.smartDescription": "ダメージを受けるたび、ランダムな敵1体に[blue]{Amount}[/blue]の[gold]燃焼[/gold]を付与する。",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.title": "点石成金",
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.description": "戦闘中に一時的に加わったカードは[gold]アップグレード[/gold]される。",
-  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "戦闘中に一時的に加わったカードは[gold]アップグレード[/gold]される。"
+  "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "戦闘中に一時的に加わったカードは[gold]アップグレード[/gold]される。",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.title": "ルーン拓本",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.description": "ターン開始時、スペル修正を{Amount}枚得る。",
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "ターン開始時、[blue]{Amount}[/blue]枚の[gold]スペル修正[/gold]を得る"
 }

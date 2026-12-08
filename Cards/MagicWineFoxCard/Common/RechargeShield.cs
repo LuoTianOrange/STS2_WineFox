@@ -18,7 +18,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new BlockVar(9m, ValueProp.Move)
+            new BlockVar(8m, ValueProp.Move)
         ];
 
         public override bool GainsBlock => true;
@@ -67,7 +67,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
-            DynamicVars.Block.UpgradeValueBy(2m);
+            DynamicVars.Block.UpgradeValueBy(3m);
         }
     }
 }

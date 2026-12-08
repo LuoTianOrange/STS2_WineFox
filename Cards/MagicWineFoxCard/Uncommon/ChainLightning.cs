@@ -21,13 +21,16 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new DamageVar(10m, ValueProp.Move),
+            new DamageVar(12m, ValueProp.Move),
+            new("Decay", 4m),
             new PowerVar<VulnerablePower>(1m),
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardChainLightning);
 
         public override string SpellIconPath => Const.Paths.SpellIconChainLightning;
+
+        public override decimal PreviewDamage => DynamicVars.Damage.BaseValue;
 
         protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
             [HoverTipFactory.FromPower<VulnerablePower>()];
@@ -38,26 +41,42 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 ownerCreature.CombatState is not { } combatState)
                 return;
 
-            var repeats = 1 + Math.Max(0, MagicWineFoxSpellCmd.CountLoadedOverloads(context.Owner));
-            var rng = context.Owner.RunState.Rng.CombatTargets;
+            var targets = new List<Creature>();
 
-            for (var i = 0; i < repeats; i++)
+            if (ResolveSpellTarget(context) is { IsAlive: true } primary)
+                targets.Add(primary);
+
+            foreach (var enemy in combatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList())
             {
-                var enemies = combatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList();
-                if (enemies.Count == 0)
-                    return;
+                if (!targets.Contains(enemy))
+                    targets.Add(enemy);
+            }
 
-                var target = enemies[rng.NextInt(enemies.Count)];
+            var damage = DynamicVars.Damage.BaseValue;
+            var decay = DynamicVars["Decay"].BaseValue;
+            var vulnerable = DynamicVars.Vulnerable.BaseValue;
 
-                await DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
+            for (var index = 0; index < targets.Count; index++)
+            {
+                var amount = damage - decay * index;
+
+                if (amount <= 0m)
+                    break;
+
+                var target = targets[index];
+
+                await DamageCmd.Attack(context.DamageWithModifiers(amount))
                     .FromCard(context.SourceCard, context.Play)
                     .Targeting(target)
                     .Execute(context.ChoiceContext);
 
+                if (!target.IsAlive)
+                    continue;
+
                 await PowerCmd.Apply<VulnerablePower>(
                     new ThrowingPlayerChoiceContext(),
                     target,
-                    DynamicVars.Vulnerable.BaseValue,
+                    vulnerable,
                     ownerCreature,
                     context.SourceCard);
             }
@@ -70,7 +89,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
-            DynamicVars.Damage.UpgradeValueBy(2m);
+            DynamicVars.Damage.UpgradeValueBy(3m);
             DynamicVars.Vulnerable.UpgradeValueBy(1m);
         }
     }

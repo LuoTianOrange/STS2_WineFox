@@ -11,7 +11,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxSpellModifierCardPool))]
     public class Catalyst() : MagicWineFoxSpellCard(
-        0, CardType.Skill, CardRarity.Rare, TargetType.None), IMagicWineFoxSpellLookBehindModifierCard
+        0, CardType.Skill, CardRarity.Uncommon, TargetType.None), IMagicWineFoxSpellModifierCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
@@ -30,7 +30,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public void ApplyModifier(MagicWineFoxSpellModifierState modifiers)
         {
-            modifiers.MultiplyDebuffs(1m + DynamicVars["Amplify"].BaseValue);
+            modifiers.AddDebuffBonus(DynamicVars["Amplify"].BaseValue);
             modifiers.RegisterCastListener(new DebuffAmplifyCastListener());
         }
 

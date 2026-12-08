@@ -16,7 +16,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     public class ChannelLightning() : WineFoxCardBase(
         0, CardType.Skill, CardRarity.Rare, TargetType.None)
     {
-        private int RequiredOverloads => IsUpgraded ? 3 : 4;
+        private int RequiredOverloads => IsUpgraded ? 2 : 3;
 
         public override IEnumerable<CardKeyword> CanonicalKeywords =>
             [.. base.CanonicalKeywords, CardKeyword.Retain];

@@ -17,7 +17,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new DamageVar(12m, ValueProp.Move)
+            new DamageVar(10m, ValueProp.Move)
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardRechargeableSpear);
@@ -58,7 +58,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
-            DynamicVars.Damage.UpgradeValueBy(3m);
+            DynamicVars.Damage.UpgradeValueBy(4m);
         }
     }
 }

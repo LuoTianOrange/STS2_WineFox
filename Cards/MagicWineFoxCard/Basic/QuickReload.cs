@@ -30,6 +30,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             await MagicWineFoxSpellCmd.DrawSpellsIntoHand(
                 choiceContext, owner, (int)DynamicVars.Cards.BaseValue, true);
+
+            await SpellModifierFactory.ChooseOneOfRandomToHand(
+                choiceContext, owner, CardRarity.Common, exactRarity: CardRarity.Common);
         }
 
         protected override void OnUpgrade()

@@ -4,7 +4,7 @@ using STS2_WineFox.Commands;
 namespace STS2_WineFox.Mechanics
 {
     /// <summary>
-    ///     催化剂：本张法术新施加的负面效果按倍率补足差额。
+    ///     催化剂：本张法术新施加的负面效果额外增加层数。
     /// </summary>
     public class DebuffAmplifyCastListener : IMagicWineFoxSpellCastListener
     {
@@ -12,9 +12,9 @@ namespace STS2_WineFox.Mechanics
 
         public async Task OnSpellCastAsync(SpellCastStage stage, MagicWineFoxSpellCastFrame frame)
         {
-            var factor = frame.State.DebuffAmplify;
+            var bonus = frame.State.DebuffBonus;
 
-            if (factor <= 1m)
+            if (bonus <= 0m)
                 return;
 
             if (stage == SpellCastStage.BeforeCast)
@@ -38,7 +38,7 @@ namespace STS2_WineFox.Mechanics
                 frame.Context.ChoiceContext,
                 creature,
                 frame.DebuffsBefore,
-                factor,
+                bonus,
                 frame.Snapshot.Card);
         }
     }

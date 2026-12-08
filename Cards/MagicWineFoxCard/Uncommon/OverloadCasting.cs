@@ -2,16 +2,16 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
+using STS2_WineFox.Cards.WineFoxCard;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
-using STS2_WineFox.Cards.WineFoxCard;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
-namespace STS2_WineFox.Cards.MagicWineFoxCard
+namespace STS2_WineFox.Cards.MagicWineFoxCard.Uncommon
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
-    public class OverloadCasting() : WineFoxCardBase(0, CardType.Skill, CardRarity.Common, TargetType.None)
+    public class OverloadCasting() : WineFoxCardBase(0, CardType.Skill, CardRarity.Uncommon, TargetType.None)
     {
         protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [

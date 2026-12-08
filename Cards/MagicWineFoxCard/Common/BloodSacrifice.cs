@@ -17,7 +17,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new("Percent", 3m),
+            new("Percent", 2m),
         ];
 
         public override IEnumerable<CardKeyword> CanonicalKeywords =>

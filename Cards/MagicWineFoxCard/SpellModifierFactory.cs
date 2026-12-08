@@ -16,18 +16,20 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         private const int MaxChooseACardOptions = 3;
 
-        public static CardModel? CreateRandom(Player owner, CardRarity maxRarity = CardRarity.Rare)
+        public static CardModel? CreateRandom(
+            Player owner, CardRarity maxRarity = CardRarity.Rare, CardRarity? exactRarity = null)
         {
-            return GetDistinct(owner, 1, maxRarity).FirstOrDefault();
+            return GetDistinct(owner, 1, maxRarity, exactRarity).FirstOrDefault();
         }
 
         public static async Task<CardModel?> GrantRandomToHand(
             PlayerChoiceContext choiceContext,
             Player owner,
             CardModel? sourceCard = null,
-            CardRarity maxRarity = CardRarity.Rare)
+            CardRarity maxRarity = CardRarity.Rare,
+            CardRarity? exactRarity = null)
         {
-            var modifier = CreateRandom(owner, maxRarity);
+            var modifier = CreateRandom(owner, maxRarity, exactRarity);
             if (modifier == null)
                 return null;
 
