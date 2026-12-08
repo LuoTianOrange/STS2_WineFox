@@ -39,7 +39,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             await SpellReturnPower.RegisterAsync(
                 context.ChoiceContext,
                 creature,
-                context.SourceCard,
+                context.OriginalCard ?? context.SourceCard,
                 context.CastSourceCard);
         }
 

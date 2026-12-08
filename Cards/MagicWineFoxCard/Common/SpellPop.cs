@@ -25,8 +25,14 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             var power = MagicWineFoxSpellCmd.GetPower(owner);
             if (power?.DrainOldest() is { } oldest)
             {
-                await CardPileCmd.Add(oldest.Card, PileType.Hand);
-                oldest.Card.GetOrCreateCapability<TemporaryRetainCapability>();
+                // 槽里那份是装填时的克隆，原卡还在弃牌堆里躺着。
+                // 这里要把原卡挪回手牌，而不是把克隆当成新牌塞进来。
+                var card = oldest.SourceCard is { } source && !ReferenceEquals(source, oldest.Card)
+                    ? source
+                    : oldest.Card;
+
+                await CardPileCmd.Add(card, PileType.Hand);
+                card.GetOrCreateCapability<TemporaryRetainCapability>();
             }
 
             await SpellModifierFactory.ChooseOneOfRandomToHand(

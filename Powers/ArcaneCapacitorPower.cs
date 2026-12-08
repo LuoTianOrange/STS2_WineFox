@@ -48,7 +48,7 @@ namespace STS2_WineFox.Powers
 
         public void Configure(bool upgraded)
         {
-            PerChargeBlock += upgraded ? 3 : 2;
+            PerChargeBlock = Math.Max(PerChargeBlock, upgraded ? 3 : 2);
             SyncDisplay();
         }
 
@@ -65,7 +65,7 @@ namespace STS2_WineFox.Powers
             if (Owner is not { } owner)
                 return Task.CompletedTask;
 
-            return ChargePower.Gain(choiceContext, owner, 1m, card);
+            return ChargePower.Gain(choiceContext, owner, Amount, card);
         }
 
         public override async Task AfterSideTurnEnd(

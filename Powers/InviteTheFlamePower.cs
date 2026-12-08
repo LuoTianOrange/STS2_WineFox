@@ -33,6 +33,12 @@ namespace STS2_WineFox.Powers
             if (result.UnblockedDamage <= 0)
                 return;
 
+            if (dealer == Owner)
+                return;
+
+            if (dealer == null && cardSource?.Owner?.Creature == Owner)
+                return;
+
             if (Amount <= 0m)
                 return;
 

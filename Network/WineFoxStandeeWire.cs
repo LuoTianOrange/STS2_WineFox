@@ -53,12 +53,6 @@ internal static class WineFoxStandeeWire
                 static _ => WineFoxStandeeSync.EncodeLocal(),
                 static (version, payload) => WineFoxStandeeSync.ApplyPayload(version, payload));
 
-            RitsuNetMessageTailExtensions.RegisterBytes<LobbyBeginRunMessage>(
-                ExtensionId,
-                ExtensionVersion,
-                static _ => WineFoxStandeeSync.EncodeAll(),
-                static (version, payload) => WineFoxStandeeSync.ApplyPayload(version, payload));
-
             _registered = true;
         }
     }
@@ -79,8 +73,6 @@ internal static class WineFoxStandeeWire
                     typeof(JoinResponseTail), serializeDefinition),
                 CreateSerializePatch("winefox_standee_player_joined_tail", typeof(PlayerJoinedMessage),
                     typeof(PlayerJoinedTail), serializeDefinition),
-                CreateSerializePatch("winefox_standee_begin_run_tail", typeof(LobbyBeginRunMessage),
-                    typeof(BeginRunTail), serializeDefinition),
             ],
             rollbackOnCriticalFailure: false);
     }
@@ -141,15 +133,6 @@ internal static class WineFoxStandeeWire
     internal static class JoinResponseTail
     {
         internal static void Postfix(NetMessageBus __instance, ulong senderId, ClientLobbyJoinResponseMessage message,
-            ref int length, ref byte[] __result)
-        {
-            FinishTail(__instance, senderId, message, ref length, ref __result);
-        }
-    }
-
-    internal static class BeginRunTail
-    {
-        internal static void Postfix(NetMessageBus __instance, ulong senderId, LobbyBeginRunMessage message,
             ref int length, ref byte[] __result)
         {
             FinishTail(__instance, senderId, message, ref length, ref __result);

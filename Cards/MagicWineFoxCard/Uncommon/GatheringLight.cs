@@ -1,6 +1,8 @@
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
@@ -25,7 +27,19 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public override string SpellIconPath => Const.Paths.SpellIconGatheringLight;
 
-        public override decimal PreviewDamage => DynamicVars.Damage.BaseValue;
+        [SavedProperty]
+        public int CastsThisCombat { get; set; }
+
+        public override decimal PreviewDamage =>
+            DynamicVars.Damage.BaseValue + DynamicVars["BonusPerCast"].BaseValue * CastsThisCombat;
+
+        public override decimal PreviewDamageFor(CardModel? source, int extraCasts)
+        {
+            var bonus = DynamicVars["BonusPerCast"].BaseValue;
+            var casts = (source as GatheringLight)?.CastsThisCombat ?? CastsThisCombat;
+
+            return DynamicVars.Damage.BaseValue + bonus * (casts + extraCasts);
+        }
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
         {
@@ -36,18 +50,19 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (targets.Count == 0)
                 return;
 
-            var bonus = DynamicVars["BonusPerCast"].BaseValue;
-
             if (owner.Creature is { } caster && targets[0] is { } beamTarget)
                 GatheringLightVfx.Play(caster, beamTarget);
 
-            await DealSpellDamage(context, DynamicVars.Damage.BaseValue);
+            var bonus = DynamicVars["BonusPerCast"].BaseValue;
+            var origin = context.OriginalCard as GatheringLight;
+            var casts = origin?.CastsThisCombat ?? CastsThisCombat;
 
-            var newBase = DynamicVars.Damage.BaseValue + bonus;
-            DynamicVars.Damage.BaseValue = newBase;
+            await DealSpellDamage(context, DynamicVars.Damage.BaseValue + bonus * casts);
 
-            foreach (var card in owner.PlayerCombatState.AllCards.OfType<GatheringLight>())
-                card.DynamicVars.Damage.BaseValue = newBase;
+            if (origin != null)
+                origin.CastsThisCombat = casts + 1;
+            else
+                CastsThisCombat = casts + 1;
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

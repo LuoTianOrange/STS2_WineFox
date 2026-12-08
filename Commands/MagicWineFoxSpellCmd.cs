@@ -1,4 +1,4 @@
-using MegaCrit.Sts2.Core.Combat;
+﻿using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -242,6 +242,10 @@ namespace STS2_WineFox.Commands
         {
             var power = GetPower(owner);
             if (power == null) return;
+
+            // 战斗已经收尾时不再释放，否则后续攻击会在没有战斗状态时抛异常。
+            if (CombatManager.Instance.ShouldSkipCombatEffect)
+                return;
 
             var loaded = power.DrainLoadedSpells();
 
@@ -532,6 +536,10 @@ namespace STS2_WineFox.Commands
 
                     history.Add(snapshot);
 
+                    // 本次释放途中敌人已被清空时，剩下的法术不再结算。
+                    if (CombatManager.Instance.ShouldSkipCombatEffect)
+                        break;
+
                     await CastSpellEntry(choiceContext, owner, sourceCard, fallbackTarget, snapshot, modifiers);
                     cast.Add(snapshot);
 
@@ -647,6 +655,8 @@ namespace STS2_WineFox.Commands
                 }
             }
 
+            // 同一张原卡在一次释放里可能被施放多次，预览要按顺序模拟它的成长计数。
+            var simulatedCasts = new Dictionary<CardModel, int>();
             var previewWrapModifiers = CollectWrapModifiers(spells);
             var wrapPending = previewWrapModifiers.Count > 0;
 
@@ -680,8 +690,13 @@ namespace STS2_WineFox.Commands
 
                     for (var rewind = cast.Count - 1; rewind >= 0; rewind--)
                     {
+                        var replayOrigin = cast[rewind].SourceCard;
                         var (replayDamage, replayHits) = EstimateDamage(
-                            cast[rewind].Card, replayState, enemyCount, previewSpellCount);
+                            cast[rewind].Card, replayState, enemyCount, previewSpellCount,
+                            replayOrigin,
+                            replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
+                                ? replayUsed
+                                : 0);
                         total += replayDamage * replayHits;
                         totalBlock += EstimateBlock(cast[rewind].Card, replayState);
 
@@ -768,12 +783,21 @@ namespace STS2_WineFox.Commands
                 if (correction > 0m)
                     modifiers.AddDamageBonus(correction);
 
-                var (damage, hits) = EstimateDamage(snapshot.Card, modifiers, enemyCount, previewSpellCount);
+                var origin = snapshot.SourceCard;
+                var extraCasts = origin != null && simulatedCasts.TryGetValue(origin, out var alreadyUsed)
+                    ? alreadyUsed
+                    : 0;
+
+                var (damage, hits) = EstimateDamage(
+                    snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts);
                 total += damage * hits;
                 totalBlock += EstimateBlock(snapshot.Card, modifiers);
 
                 forward.Add(new(
                     snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
+
+                if (origin != null)
+                    simulatedCasts[origin] = extraCasts + 1;
 
                 pending.Clear();
                 cast.Add(snapshot);
@@ -870,10 +894,12 @@ namespace STS2_WineFox.Commands
             CardModel card,
             MagicWineFoxSpellModifierState state,
             int enemyCount,
-            int spellCount = 0)
+            int spellCount = 0,
+            CardModel? sourceCard = null,
+            int extraCasts = 0)
         {
             var baseDamage = card is MagicWineFoxSpellCard spell
-                ? spell.PreviewDamage + spell.PreviewExtraDamage(spellCount)
+                ? spell.PreviewDamageFor(sourceCard, extraCasts) + spell.PreviewExtraDamage(spellCount)
                 : 0m;
             if (baseDamage <= 0m)
                 return (0m, 0);
@@ -956,7 +982,8 @@ namespace STS2_WineFox.Commands
                 snapshot.Card,
                 sourceCard,
                 state,
-                snapshot.SourcePlay);
+                snapshot.SourcePlay,
+                snapshot.SourceCard);
 
             SpellCastTrace.Step(
                 $"cast {SpellCastTrace.Name(snapshot)} casts={state.CastCount} " +
@@ -1001,7 +1028,8 @@ namespace STS2_WineFox.Commands
                                 snapshot.Card,
                                 sourceCard,
                                 state,
-                                snapshot.SourcePlay)
+                                snapshot.SourcePlay,
+                                snapshot.SourceCard)
                             {
                                 DamageScale = state.SecondaryCastRatio
                             };

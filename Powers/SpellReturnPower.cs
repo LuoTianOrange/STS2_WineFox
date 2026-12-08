@@ -64,6 +64,14 @@ namespace STS2_WineFox.Powers
 
             foreach (var card in pending)
             {
+                // 原卡还在战斗牌堆里时直接搬回手牌，避免凭空多出一张副本。
+                if (card.Pile != null)
+                {
+                    card.EnergyCost.AddThisCombat(-1);
+                    CardCmd.PreviewCardPileAdd(await CardPileCmd.Add(card, PileType.Hand));
+                    continue;
+                }
+
                 var copy = card.CreateClone();
                 copy.EnergyCost.AddThisCombat(-1);
 

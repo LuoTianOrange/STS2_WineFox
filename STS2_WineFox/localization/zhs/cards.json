@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.title": "打击",
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.description": "造成{Damage:diff()}点伤害。",
   "STS2_WINE_FOX_CARD_WINE_FOX_DEFEND.title": "防御",
@@ -471,5 +471,7 @@
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "菌菇幻像",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.description": "选择手中1张牌，将其[gold]变化[/gold]。如果该牌在你的牌组里，则永久变化。",
   "STS2_WINE_FOX_CARD_MIDAS_TOUCH.title": "点石成金",
-  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "你在战斗中临时加入的牌将被[gold]升级[/gold]。"
+  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "你在战斗中临时加入的牌将被[gold]升级[/gold]。",
+  "STS2_WINE_FOX_CARD_METEOR.title": "陨石术",
+  "STS2_WINE_FOX_CARD_METEOR.description": "[gold]装填[/gold]: 造成{Damage:diff()}点伤害，给予{Burn:diff()}层[gold]烧伤[/gold]1次。本场战斗中每释放过一次本法术，给予的烧伤次数+1。"
 }

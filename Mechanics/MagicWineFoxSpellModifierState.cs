@@ -251,6 +251,11 @@ namespace STS2_WineFox.Mechanics
             DamageMultiplier *= factor;
         }
 
+        public void AddDamageMultiplierBonus(decimal amount)
+        {
+            DamageMultiplier += amount;
+        }
+
         /// <summary>把下一个法术的目标改为全体敌人。</summary>
         public void MarkTargetsAllEnemies()
         {
@@ -372,7 +377,7 @@ namespace STS2_WineFox.Mechanics
         public void MarkShareGuard(decimal amount)
         {
             if (amount > 0m)
-                ShareGuardAmount = amount;
+                ShareGuardAmount += amount;
         }
 
         /// <summary>取走攻防一体的护栏奖励。</summary>

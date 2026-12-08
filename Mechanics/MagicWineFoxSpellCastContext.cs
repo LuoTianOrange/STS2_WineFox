@@ -22,7 +22,8 @@ namespace STS2_WineFox.Mechanics
         CardModel sourceCard,
         CardModel? castSourceCard,
         MagicWineFoxSpellModifierState modifiers,
-        CardPlay? play = null)
+        CardPlay? play = null,
+        CardModel? originalCard = null)
     {
         public PlayerChoiceContext ChoiceContext { get; } = choiceContext;
         public Player Owner { get; } = owner;
@@ -31,6 +32,9 @@ namespace STS2_WineFox.Mechanics
         public Creature? Target { get; internal set; } = target;
         public CardModel SourceCard { get; } = sourceCard;
         public CardModel? CastSourceCard { get; } = castSourceCard;
+
+        public CardModel? OriginalCard { get; } = originalCard;
+
         public MagicWineFoxSpellModifierState Modifiers { get; } = modifiers;
 
         /// <summary>装填这次法术时的打出记录；为 null 时按「非卡牌来源」结算。</summary>

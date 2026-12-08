@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.title": "ストライク",
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.description": "{Damage:diff()}ダメージを与える。",
   "STS2_WINE_FOX_CARD_WINE_FOX_DEFEND.title": "防御",
@@ -471,5 +471,7 @@
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "キノコの幻像",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.description": "手札から1枚選び、[gold]変化[/gold]させる。そのカードがデッキにある場合、デッキ内のカードも永久に変化する。",
   "STS2_WINE_FOX_CARD_MIDAS_TOUCH.title": "点石成金",
-  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "戦闘中に一時的に加わったカードは[gold]アップグレード[/gold]される。"
+  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "戦闘中に一時的に加わったカードは[gold]アップグレード[/gold]される。",
+  "STS2_WINE_FOX_CARD_METEOR.title": "隕石術",
+  "STS2_WINE_FOX_CARD_METEOR.description": "[gold]装填[/gold]：{Damage:diff()}ダメージを与え、{Burn:diff()}の[gold]燃焼[/gold]を1回与える。この戦闘中にこの呪文を解放するたび、与える回数が+1される。"
 }

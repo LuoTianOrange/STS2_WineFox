@@ -387,6 +387,11 @@ namespace STS2_WineFox.Powers
             if (side != Owner.Side)
                 return;
 
+            // 最后一个敌人已被打死时，回合结束钩子仍会跑到这里，但战斗状态已经收尾，
+            // 此时再发起攻击会抛 No combat state。
+            if (CombatManager.Instance.ShouldSkipCombatEffect)
+                return;
+
             // 能力的 Owner 是 Creature，这里用 .Player 取玩家（遗物的 Owner 直接就是 Player）。
             if (Owner.Player is not { } player)
                 return;

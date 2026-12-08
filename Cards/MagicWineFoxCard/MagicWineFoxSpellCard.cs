@@ -1,10 +1,11 @@
-using MegaCrit.Sts2.Core.Commands;
+﻿using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Commands;
@@ -232,6 +233,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             return 0m;
         }
 
+        public virtual decimal PreviewDamageFor(CardModel? source, int extraCasts)
+        {
+            return PreviewDamage;
+        }
+
         /// <summary>记录计入修正符后的单次伤害。</summary>
         public void ApplyPreviewDamage(decimal value)
         {
@@ -393,6 +399,10 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             decimal baseDamage,
             List<AttackCommand> commands)
         {
+            // 战斗已经收尾（敌人全灭）时不再结算，避免攻击指令在没有战斗状态时抛异常。
+            if (context.Owner?.Creature?.CombatState is null)
+                return;
+
             // 目标在卡牌侧确定：随机目标只在这里抽一次，随后统一写回上下文，
             // 让伤害结算、命中统计与旁听者看到的是同一个目标。
             context.Target = context.RandomTargets

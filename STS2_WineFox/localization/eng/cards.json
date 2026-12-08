@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.title": "Strike",
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.description": "Deal {Damage:diff()} damage.",
   "STS2_WINE_FOX_CARD_WINE_FOX_DEFEND.title": "Defend",
@@ -471,5 +471,7 @@
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "Mushroom Illusion",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.description": "Choose 1 card in your [gold]hand[/gold] and [gold]transform[/gold] it. If that card is in your deck, transform it there permanently as well.",
   "STS2_WINE_FOX_CARD_MIDAS_TOUCH.title": "Midas Touch",
-  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "Cards temporarily added during combat are [gold]Upgraded[/gold]."
+  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "Cards temporarily added during combat are [gold]Upgraded[/gold].",
+  "STS2_WINE_FOX_CARD_METEOR.title": "Meteor",
+  "STS2_WINE_FOX_CARD_METEOR.description": "[gold]Load[/gold]: Deal {Damage:diff()} damage and apply {Burn:diff()} [gold]Burning[/gold] 1 time. Each time this spell is cast this combat, apply it 1 more time."
 }

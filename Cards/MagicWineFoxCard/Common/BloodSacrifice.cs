@@ -40,7 +40,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (missing <= 0m)
                 return;
 
-            modifiers.MultiplyDamage(1m + missing * DynamicVars["Percent"].BaseValue / 100m);
+            modifiers.AddDamageMultiplierBonus(missing * DynamicVars["Percent"].BaseValue / 100m);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -52,9 +52,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 choiceContext,
                 ownerCreature,
                 1m,
-                ValueProp.Unblockable | ValueProp.Unpowered,
-                null,
-                null);
+                ValueProp.Unblockable | ValueProp.Unpowered | ValueProp.Move,
+                this,
+                play);
 
             await MagicWineFoxSpellCmd.Load(choiceContext, this, play, true);
         }

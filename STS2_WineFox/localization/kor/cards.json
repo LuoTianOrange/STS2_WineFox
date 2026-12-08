@@ -1,4 +1,4 @@
-﻿{
+{
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.title": "타격",
   "STS2_WINE_FOX_CARD_WINE_FOX_STRIKE.description": "{Damage:diff()} 피해를 줍니다.",
   "STS2_WINE_FOX_CARD_WINE_FOX_DEFEND.title": "수비",
@@ -471,5 +471,7 @@
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "버섯 환영",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.description": "[gold]패[/gold]에서 카드 1장을 선택해 [gold]변화[/gold]시킵니다. 그 카드가 덱에 있다면 덱에 있는 카드도 영구히 변화합니다.",
   "STS2_WINE_FOX_CARD_MIDAS_TOUCH.title": "마이다스의 손길",
-  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "전투 중 임시로 추가된 카드는 [gold]강화[/gold]됩니다."
+  "STS2_WINE_FOX_CARD_MIDAS_TOUCH.description": "전투 중 임시로 추가된 카드는 [gold]강화[/gold]됩니다.",
+  "STS2_WINE_FOX_CARD_METEOR.title": "운석술",
+  "STS2_WINE_FOX_CARD_METEOR.description": "[gold]장전[/gold]: {Damage:diff()}의 피해를 주고 [gold]화상[/gold]을 {Burn:diff()}만큼 1회 부여합니다. 이번 전투에서 이 주문을 방출할 때마다 부여 횟수가 1회 증가합니다."
 }

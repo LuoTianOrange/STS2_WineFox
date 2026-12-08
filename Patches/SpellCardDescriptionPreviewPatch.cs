@@ -82,6 +82,10 @@ namespace STS2_WineFox.Patches
 
             if (spell.PreviewDamageOverride is { } value)
                 damage = spell.BeginDisplayOverride(value);
+            else if (spell.PreviewDamage > 0m)
+                // 有些法术的伤害随战斗进程推导（如【汇聚之光】按本场释放次数加成），
+                // 卡面必须跟着走，否则手里那张永远显示基础值。
+                damage = spell.BeginDisplayOverride(spell.PreviewDamage);
 
             // 只有带格挡变量的法术才做格挡覆盖：否则 DynamicVars["Block"] 会抛异常。
             if (spell.HasBlockVar && spell.PreviewBlockOverride is { } blockValue)

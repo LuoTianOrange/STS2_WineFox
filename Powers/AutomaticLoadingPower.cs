@@ -20,11 +20,11 @@ namespace STS2_WineFox.Powers
     {
         public override PowerType Type => PowerType.Buff;
 
-        public override PowerStackType StackType => PowerStackType.Single;
+        public override PowerStackType StackType => PowerStackType.Counter;
 
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.AutomaticLoadingPowerIcon);
 
-        private CardModel? _pendingSpell;
+        private readonly List<CardModel> _pendingSpells = [];
 
         public override Task BeforeSideTurnEndEarly(
             PlayerChoiceContext choiceContext,
@@ -37,8 +37,13 @@ namespace STS2_WineFox.Powers
             if (Owner.Player is not { } player)
                 return Task.CompletedTask;
 
-            _pendingSpell = PileType.Hand.GetPile(player).Cards.LastOrDefault(card =>
-                card is MagicWineFoxSpellCard { IsLoadable: true } and not IMagicWineFoxSpellModifierCard);
+            _pendingSpells.Clear();
+
+            var count = (int)Amount;
+            if (count > 0)
+                _pendingSpells.AddRange(PileType.Hand.GetPile(player).Cards
+                    .Where(card => card is MagicWineFoxSpellCard { IsLoadable: true } and not IMagicWineFoxSpellModifierCard)
+                    .TakeLast(count));
 
             return Task.CompletedTask;
         }
@@ -54,30 +59,38 @@ namespace STS2_WineFox.Powers
             if (Owner.Player is not { } player)
                 return;
 
-            var spell = _pendingSpell;
-            _pendingSpell = null;
-
-            if (spell == null)
+            if (_pendingSpells.Count == 0)
                 return;
+
+            var spells = _pendingSpells.ToList();
+            _pendingSpells.Clear();
 
             var slots = await MagicWineFoxSpellCmd.EnsurePower(player, choiceContext);
             if (slots == null)
                 return;
 
-            var snapshot = new MagicWineFoxSpellSlotSnapshot(
-                spell.CreateClone(),
-                null,
-                false,
-                0,
-                spell);
+            var loaded = false;
 
-            if (!slots.TryLoad(snapshot))
-                return;
+            foreach (var spell in spells)
+            {
+                var snapshot = new MagicWineFoxSpellSlotSnapshot(
+                    spell.CreateClone(),
+                    null,
+                    false,
+                    0,
+                    spell);
 
-            Flash();
+                if (!slots.TryLoad(snapshot))
+                    break;
 
-            if (!PileType.Discard.GetPile(player).Cards.Contains(spell))
-                await CardPileCmd.Add(spell, PileType.Discard);
+                loaded = true;
+
+                if (!PileType.Discard.GetPile(player).Cards.Contains(spell))
+                    await CardPileCmd.Add(spell, PileType.Discard);
+            }
+
+            if (loaded)
+                Flash();
         }
     }
 }
