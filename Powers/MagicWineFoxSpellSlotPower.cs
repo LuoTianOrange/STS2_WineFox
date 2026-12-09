@@ -341,6 +341,7 @@ namespace STS2_WineFox.Powers
         {
             FirstLoadDiscountUsed = false;
             SpellsCastThisTurn = 0;
+            ModifiersPlayedThisTurn = 0;
             ClearPendingCastBonus();
 
             if (_pendingModifiers.Count > 0 && player.Creature == Owner && Owner.Player is { } owner)
@@ -370,6 +371,23 @@ namespace STS2_WineFox.Powers
         public void IncrementSpellsCast()
         {
             SpellsCastThisTurn++;
+        }
+
+        /// <summary>本回合已打出的法术修正张数。</summary>
+        public int ModifiersPlayedThisTurn { get; private set; }
+
+        public override Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+        {
+            if (Owner?.Player is not { } player)
+                return Task.CompletedTask;
+
+            if (cardPlay.Card?.Owner != player)
+                return Task.CompletedTask;
+
+            if (cardPlay.Card is IMagicWineFoxSpellModifierCard)
+                ModifiersPlayedThisTurn++;
+
+            return Task.CompletedTask;
         }
 
         private int _pendingCastBonus;

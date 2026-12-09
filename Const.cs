@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.5.5";
+        public const string Version = "1.3.5.6";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -86,6 +86,7 @@ namespace STS2_WineFox
             public const string SpellIconHeavyScattering = Root + "/ui/spell_icons/spell_heavy_scattering.png";
             public const string SpellIconCatalyst = Root + "/ui/spell_icons/spell_catalyst.png";
             public const string SpellIconFlameCorrection = Root + "/ui/spell_icons/spell_flame_correction.png";
+            public const string SpellIconFrozenBall = Root + "/ui/spell_icons/spell_frozen_ball.png";
             public const string SpellIconDoubleScatteringRelease =
                 Root + "/ui/spell_icons/spell_double_scattering_release.png";
             public const string SpellIconRechargeableSpear = Root + "/ui/spell_icons/spell_rechargeable_spear.png";
@@ -299,6 +300,7 @@ namespace STS2_WineFox
 
             public const string QuantumLockPowerIcon = Root + "/powers/quantum_lock_power.png";
             public const string RuneRubbingPowerIcon = Root + "/powers/rune_rubbing_power.png";
+            public const string BrainstormPowerIcon = Root + "/powers/brainstorm_power.png";
             public const string MidasTouchPowerIcon = Root + "/powers/midas_touch_power.png";
 
             //Card
@@ -515,6 +517,9 @@ namespace STS2_WineFox
             public const string CardHeavyScattering = Root + "/cards/magic_winefox/magic_common/card_heavy_scattering.png";
             public const string CardCatalyst = Root + "/cards/magic_winefox/magic_common/card_catalyst.png";
             public const string CardFlameCorrection = Root + "/cards/magic_winefox/magic_common/card_flame_correction.png";
+            public const string CardFrozenBall = Root + "/cards/magic_winefox/magic_common/card_frozen_ball.png";
+            public const string CardBrainstorm = Root + "/cards/magic_winefox/magic_common/card_brainstorm.png";
+            public const string CardManaAttunement = Root + "/cards/magic_winefox/magic_common/card_mana_attunement.png";
             public const string CardDoubleScatteringRelease = Root + "/cards/magic_winefox/magic_common/card_double_scattering_release.png";
             public const string CardNuclearWeapon = Root + "/cards/magic_winefox/magic_common/card_nuclear_weapon.png";
             public const string CardPiercingBolt = Root + "/cards/magic_winefox/magic_common/card_piercing_bolt.png";

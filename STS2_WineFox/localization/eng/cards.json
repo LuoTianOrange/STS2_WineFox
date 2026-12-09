@@ -454,7 +454,7 @@
   "STS2_WINE_FOX_CARD_MANA_REGULATION.title": "Mana Regulation",
   "STS2_WINE_FOX_CARD_MANA_REGULATION.description": "Exhaust all [gold]Ethereal[/gold] cards in your hand. For each one exhausted, gain {Block:diff()} [gold]Block[/gold] and draw a card.",
   "STS2_WINE_FOX_CARD_HARMONIZING_POTION.title": "Harmonizing Potion",
-  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]Load[/gold]: add a [gold]Wish[/gold] into your [gold]hand[/gold].",
+  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]Load[/gold] {IfUpgraded:show:4|3}: add a [gold]Wish[/gold] into your [gold]hand[/gold].",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.title": "Channel Lightning",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.description": "Remove all [gold]Overload[/gold] from your spell slots. If {IfUpgraded:show:2|3} or more were removed, add a [gold]Thunderbolt Staff[/gold] to your hand.",
   "STS2_WINE_FOX_CARD_THUNDERBOLT_STAFF.title": "Thunderbolt Staff",
@@ -477,5 +477,11 @@
   "STS2_WINE_FOX_CARD_CHAINSAW.title": "Chainsaw",
   "STS2_WINE_FOX_CARD_CHAINSAW.description": "[gold]Load[/gold]: Deal {Damage:diff()} damage {Slices:diff()} times. The next [gold]Release[/gold] this turn has +1 round.",
   "STS2_WINE_FOX_CARD_FLAME_CORRECTION.title": "Flame Correction",
-  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]Load[/gold]: apply [gold]Burning[/gold] equal to the number of spells in your staff plus {Bonus:diff()}."
+  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]Load[/gold]: apply [gold]Burning[/gold] equal to the number of spells in your staff{IfUpgraded:show: plus 2|}.",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.title": "Frozen Ball",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.description": "[gold]Load[/gold]: Deal {Damage:diff()} damage and apply {WeakPower:diff()} [gold]Weak[/gold]. Remove the target's [gold]Burning[/gold], dealing {PerBurn:diff()} more damage for each stack removed.",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.title": "Brainstorm",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.description": "The first {Times:diff()} time(s) you play a [gold]Spell Modifier[/gold] each turn, draw 1 card.",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "Mana Attunement",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "Gain {Energy:energyIcons()}. If you played a [gold]Spell Modifier[/gold] this turn, discard this card instead of [gold]Exhausting[/gold] it."
 }

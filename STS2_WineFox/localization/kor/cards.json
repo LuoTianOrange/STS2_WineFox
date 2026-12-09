@@ -454,7 +454,7 @@
   "STS2_WINE_FOX_CARD_MANA_REGULATION.title": "마나 조절",
   "STS2_WINE_FOX_CARD_MANA_REGULATION.description": "패에 있는 모든 [gold]에테르[/gold] 카드를 소멸시킵니다. 1장 소멸시킬 때마다 [gold]방어도[/gold]를 {Block:diff()} 얻고 카드를 1장 뽑습니다.",
   "STS2_WINE_FOX_CARD_HARMONIZING_POTION.title": "조화의 비약",
-  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]장전[/gold]: [gold]소원[/gold]을 1장 [gold]패[/gold]에 추가합니다.",
+  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]장전[/gold] {IfUpgraded:show:4|3}: [gold]소원[/gold]을 1장 [gold]손패[/gold]에 추가합니다.",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.title": "번개 주입",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.description": "주문 슬롯의 모든 [gold]과부하[/gold]를 제거합니다. {IfUpgraded:show:2|3}장 이상 제거했다면 [gold]천둥 지팡이[/gold]를 1장 손패에 추가합니다.",
   "STS2_WINE_FOX_CARD_THUNDERBOLT_STAFF.title": "천둥 지팡이",
@@ -477,5 +477,11 @@
   "STS2_WINE_FOX_CARD_CHAINSAW.title": "전기톱",
   "STS2_WINE_FOX_CARD_CHAINSAW.description": "[gold]장전[/gold]: {Damage:diff()}의 피해를 {Slices:diff()}회 줍니다. 이번 턴 다음 [gold]방출[/gold]의 횟수 +1.",
   "STS2_WINE_FOX_CARD_FLAME_CORRECTION.title": "화염 수정",
-  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]장전[/gold]: 지팡이에 장전된 주문 수 +{Bonus:diff()}만큼 [gold]화상[/gold]을 부여합니다."
+  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]장전[/gold]: 지팡이에 장착된 주문 수{IfUpgraded:show:+2|}만큼 [gold]화상[/gold]을 부여합니다.",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.title": "얼음 공",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.description": "[gold]장전[/gold]: {Damage:diff()}의 피해를 주고 [gold]약화[/gold]를 {WeakPower:diff()} 부여합니다. 대상의 [gold]화상[/gold]을 제거하고, 제거한 1중첩마다 피해 +{PerBurn:diff()}.",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.title": "브레인스토밍",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.description": "매 턴 [gold]주문 수정[/gold]을 {Times:diff()}번까지 사용할 때마다 카드를 1장 뽑습니다.",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "마나 동조",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "{Energy:energyIcons()}를 얻습니다. 이번 턴에 [gold]주문 수정[/gold]을 사용했다면 이 카드는 버려지고, 그렇지 않으면 [gold]소멸[/gold]합니다."
 }

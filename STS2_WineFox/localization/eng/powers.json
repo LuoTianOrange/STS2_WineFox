@@ -291,5 +291,8 @@
   "STS2_WINE_FOX_POWER_MIDAS_TOUCH_POWER.smartDescription": "Cards temporarily added during combat are [gold]Upgraded[/gold].",
   "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.title": "Rune Rubbing",
   "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.description": "At the start of your turn, gain {Amount} Spell Modifier.",
-  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Spell Modifier[/gold]"
+  "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "At the start of your turn, gain [blue]{Amount}[/blue] [gold]Spell Modifier[/gold]",
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.title": "Brainstorm",
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "The first {Amount} time(s) you play a Spell Modifier each turn, draw a card.",
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "The first [blue]{Amount}[/blue] time(s) you play a [gold]Spell Modifier[/gold] each turn, draw 1 card"
 }

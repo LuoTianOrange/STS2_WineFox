@@ -454,7 +454,7 @@
   "STS2_WINE_FOX_CARD_MANA_REGULATION.title": "マナ調整",
   "STS2_WINE_FOX_CARD_MANA_REGULATION.description": "手札の[gold]エーテル[/gold]カードを全て消滅させる。1枚消滅させるごとに{Block:diff()}の[gold]ブロック[/gold]を得てカードを1枚引く。",
   "STS2_WINE_FOX_CARD_HARMONIZING_POTION.title": "調和の秘薬",
-  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]装填[/gold]：[gold]願い[/gold]を1枚[gold]手札[/gold]に加える。",
+  "STS2_WINE_FOX_CARD_HARMONIZING_POTION.description": "[gold]装填[/gold]{IfUpgraded:show:4|3}：[gold]願い[/gold]を1枚[gold]手札[/gold]に加える。",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.title": "雷電灌注",
   "STS2_WINE_FOX_CARD_CHANNEL_LIGHTNING.description": "スペルスロット内の[gold]オーバーロード[/gold]をすべて取り除く。{IfUpgraded:show:2|3}枚以上取り除いたなら、[gold]雷電の杖[/gold]を1枚手札に加える。",
   "STS2_WINE_FOX_CARD_THUNDERBOLT_STAFF.title": "雷電の杖",
@@ -477,5 +477,11 @@
   "STS2_WINE_FOX_CARD_CHAINSAW.title": "チェーンソー",
   "STS2_WINE_FOX_CARD_CHAINSAW.description": "[gold]装填[/gold]: {Damage:diff()}ダメージを{Slices:diff()}回与える。このターンの次の[gold]解放[/gold]の回数+1。",
   "STS2_WINE_FOX_CARD_FLAME_CORRECTION.title": "火炎修正",
-  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]装填[/gold]：法杖内の呪文数+{Bonus:diff()}に等しい[gold]燃焼[/gold]を与える。"
+  "STS2_WINE_FOX_CARD_FLAME_CORRECTION.description": "[gold]装填[/gold]：法杖内の呪文数{IfUpgraded:show:+2|}に等しい[gold]燃焼[/gold]を与える。",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.title": "氷球",
+  "STS2_WINE_FOX_CARD_FROZEN_BALL.description": "[gold]装填[/gold]：{Damage:diff()}ダメージを与え、[gold]弱体[/gold]を{WeakPower:diff()}与える。対象の[gold]燃焼[/gold]を取り除き、取り除いた1層ごとにダメージ+{PerBurn:diff()}。",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.title": "ブレインストーム",
+  "STS2_WINE_FOX_CARD_BRAINSTORM.description": "毎ターン[gold]スペル修正[/gold]を{Times:diff()}回まで使うたび、カードを1枚引く。",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "マナ同調",
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "{Energy:energyIcons()}を得る。このターンに[gold]スペル修正[/gold]を使っていればこのカードは捨て札へ、そうでなければ[gold]消滅[/gold]する。"
 }
