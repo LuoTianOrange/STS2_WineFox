@@ -57,7 +57,7 @@
 
     <ItemGroup>
         <ProjectReference Include="$(RitsuLibDir)\STS2-RitsuLib.csproj" Condition="'$(UseNuGetRitsuLib)' != 'true'"/>
-        <PackageReference Include="STS2.RitsuLib" Version="0.6.16" Condition="'$(UseNuGetRitsuLib)' == 'true'"/>
+        <PackageReference Include="STS2.RitsuLib" Version="0.6.18" Condition="'$(UseNuGetRitsuLib)' == 'true'"/>
     </ItemGroup>
 
     <Target Name="BuildRitsuLibMod" BeforeTargets="BeforeBuild" Condition="'$(BuildRitsuLibMod)' != 'false' and '$(RitsuLibDir)' != '' and Exists('$(RitsuLibDir)STS2-RitsuLib.csproj')">

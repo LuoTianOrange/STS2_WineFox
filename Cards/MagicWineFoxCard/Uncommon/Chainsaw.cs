@@ -5,7 +5,6 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
-using STS2_WineFox.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -17,7 +16,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new DamageVar(2m, ValueProp.Move),
+            new DamageVar(1m, ValueProp.Move),
             new("Slices", 5m),
         ];
 

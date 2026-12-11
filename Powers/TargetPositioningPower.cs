@@ -24,7 +24,8 @@ namespace STS2_WineFox.Powers
             decimal amount,
             ValueProp props,
             Creature? dealer,
-            CardModel? cardSource)
+            CardModel? cardSource,
+            DamagePreviewTiming timing)
         {
             return target == Owner ? amount + 1m : amount;
         }

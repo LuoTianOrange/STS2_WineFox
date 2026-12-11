@@ -17,7 +17,7 @@ namespace STS2_WineFox.Powers
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.EnchantedGoldenApple);
 
         public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props,
-            Creature? dealer, CardModel? cardSource)
+            Creature? dealer, CardModel? cardSource, DamagePreviewTiming timing)
         {
             if (target != Owner)
                 return amount;
