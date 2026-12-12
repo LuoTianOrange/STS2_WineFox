@@ -435,7 +435,7 @@
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.title": "充能护盾",
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.description": "[gold]装填[/gold]: 获得{Block:diff()}点[gold]格挡[/gold]。如果此法术被[gold]法术修正[/gold]影响，在下回合开始时重新[gold]装填[/gold]此法术。",
   "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.title": "战术核弹",
-  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：对所有敌人造成{Damage:diff()}点伤害X次并给予{Burn:diff()}层[gold]烧伤[/gold]X次。",
+  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：对所有敌人造成{Damage:diff()}×X点伤害并给予{Burn:diff()}×X层[gold]烧伤[/gold]。释放时将X张[gold]眩晕[/gold]洗入[gold]抽牌堆[/gold]。",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.title": "魔力汲取",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.description": "造成{Damage:diff()}点伤害。将一张[gold]法力恢复{IfUpgraded:show:+|}[/gold]置入手牌。",
   "STS2_WINE_FOX_CARD_EMERGENCY_PROCEDURE.title": "应急术式",
@@ -483,5 +483,7 @@
   "STS2_WINE_FOX_CARD_BRAINSTORM.title": "头脑风暴",
   "STS2_WINE_FOX_CARD_BRAINSTORM.description": "每回合前{Times:diff()}次打出[gold]法术修正[/gold]时，抽1张牌。",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "魔力同调",
-  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "获得{Energy:energyIcons()}。若本回合内打出过[gold]法术修正[/gold]，则丢弃此牌；否则[gold]消耗[/gold]此牌。"
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "获得{Energy:energyIcons()}。若本回合内打出过[gold]法术修正[/gold]，则丢弃此牌；否则[gold]消耗[/gold]此牌。",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "魔力静滞",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "在本回合移除目标可移除的所有正面效果。"
 }

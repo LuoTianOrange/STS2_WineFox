@@ -294,5 +294,8 @@
   "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "回合开始时获得[blue]{Amount}[/blue]张[gold]法术修正[/gold]",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.title": "头脑风暴",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "每回合前{Amount}次打出法术修正时抽一张牌。",
-  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "每回合前[blue]{Amount}[/blue]次打出[gold]法术修正[/gold]时抽1张牌"
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "每回合前[blue]{Amount}[/blue]次打出[gold]法术修正[/gold]时抽1张牌",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力静滞",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。"
 }

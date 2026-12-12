@@ -294,5 +294,8 @@
   "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "ターン開始時、[blue]{Amount}[/blue]枚の[gold]スペル修正[/gold]を得る",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.title": "ブレインストーム",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "毎ターン{Amount}回までスペル修正を使うたびカードを1枚引く。",
-  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "毎ターン[blue]{Amount}[/blue]回まで[gold]スペル修正[/gold]を使うたびカードを1枚引く"
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "毎ターン[blue]{Amount}[/blue]回まで[gold]スペル修正[/gold]を使うたびカードを1枚引く",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力停滞",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。"
 }

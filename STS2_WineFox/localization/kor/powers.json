@@ -294,5 +294,8 @@
   "STS2_WINE_FOX_POWER_RUNE_RUBBING_POWER.smartDescription": "턴 시작 시 [gold]주문 수정[/gold]을 [blue]{Amount}[/blue]장 얻습니다",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.title": "브레인스토밍",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "매 턴 주문 수정을 {Amount}번까지 사용할 때마다 카드를 1장 뽑습니다.",
-  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "매 턴 [gold]주문 수정[/gold]을 [blue]{Amount}[/blue]번까지 사용할 때마다 카드를 1장 뽑습니다"
+  "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "매 턴 [gold]주문 수정[/gold]을 [blue]{Amount}[/blue]번까지 사용할 때마다 카드를 1장 뽑습니다",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "비전 정지",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "플레이어의 다음 턴 시작 시 이전에 잃은 모든 이로운 효과를 다시 얻습니다.",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "플레이어의 다음 턴 시작 시 이전에 잃은 모든 이로운 효과를 다시 얻습니다."
 }

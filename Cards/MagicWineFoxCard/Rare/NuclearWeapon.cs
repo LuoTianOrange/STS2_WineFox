@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
@@ -22,7 +23,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new DamageVar(12m, ValueProp.Move),
+            new DamageVar(8m, ValueProp.Move),
             new("Burn", 2m),
         ];
 
@@ -37,6 +38,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [
             HoverTipFactory.FromPower<BurningPower>(),
+            HoverTipFactory.FromCard<Dazed>(),
         ];
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
@@ -49,9 +51,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (owner?.Creature == null)
                 return;
 
-            var hits = Math.Max(1, x) + Math.Max(0, context.ExtraDamageStrikes);
+            var hits = 1 + Math.Max(0, context.ExtraDamageStrikes);
 
-            var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
+            var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue * x))
                 .FromCard(context.SourceCard, context.Play)
                 .WithHitCount(hits);
 
@@ -73,6 +75,14 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                     burn,
                     owner.Creature,
                     context.SourceCard);
+            }
+
+            for (var i = 0; i < x; i++)
+            {
+                var dazed = combatState.CreateCard<Dazed>(owner);
+                var dazedInstance = await CardPileCmd.AddGeneratedCardToCombat(
+                    dazed, PileType.Draw, owner, CardPilePosition.Random);
+                CardCmd.PreviewCardPileAdd(dazedInstance);
             }
         }
 

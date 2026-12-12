@@ -435,7 +435,7 @@
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.title": "充能盾",
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.description": "[gold]装填[/gold]：{Block:diff()}の[gold]ブロック[/gold]を得る。この呪文が[gold]スペル修正[/gold]の影響を受けているなら、次のターン開始時に再[gold]装填[/gold]する。",
   "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.title": "戦術核弾頭",
-  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：すべての敵に{Damage:diff()}のダメージをX回与え、{Burn:diff()}の[gold]燃焼[/gold]をX回付与する。",
+  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：すべての敵に{Damage:diff()}×Xのダメージを与え、{Burn:diff()}×Xの[gold]燃焼[/gold]を付与する。解放時、[gold]めまい[/gold]X枚を[gold]山札[/gold]に混ぜる。",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.title": "マナ吸収",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.description": "{Damage:diff()}のダメージを与える。[gold]マナ回復{IfUpgraded:show:+|}[/gold]を1枚手札に加える。",
   "STS2_WINE_FOX_CARD_EMERGENCY_PROCEDURE.title": "応急術式",
@@ -483,5 +483,7 @@
   "STS2_WINE_FOX_CARD_BRAINSTORM.title": "ブレインストーム",
   "STS2_WINE_FOX_CARD_BRAINSTORM.description": "毎ターン[gold]スペル修正[/gold]を{Times:diff()}回まで使うたび、カードを1枚引く。",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "マナ同調",
-  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "{Energy:energyIcons()}を得る。このターンに[gold]スペル修正[/gold]を使っていればこのカードは捨て札へ、そうでなければ[gold]消滅[/gold]する。"
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "{Energy:energyIcons()}を得る。このターンに[gold]スペル修正[/gold]を使っていればこのカードは捨て札へ、そうでなければ[gold]消滅[/gold]する。",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "魔力停滞",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "このターン、対象の解除可能なバフをすべて取り除く。"
 }

@@ -435,7 +435,7 @@
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.title": "Recharge Shield",
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.description": "[gold]Load[/gold]: gain {Block:diff()} [gold]Block[/gold]. If this spell is affected by a [gold]Spell Modifier[/gold], [gold]load[/gold] it again at the start of next turn.",
   "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.title": "Tactical Nuke",
-  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]Load[/gold]: deal {Damage:diff()} damage to ALL enemies X times and apply {Burn:diff()} [gold]Burning[/gold] X times.",
+  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]Load[/gold]: deal {Damage:diff()}×X damage to ALL enemies and apply {Burn:diff()}×X [gold]Burning[/gold]. When released, shuffle X [gold]Dazed[/gold] into your [gold]draw pile[/gold].",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.title": "Mana Absorption",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.description": "Deal {Damage:diff()} damage. Put a [gold]Mana Regeneration{IfUpgraded:show:+|}[/gold] into your hand.",
   "STS2_WINE_FOX_CARD_EMERGENCY_PROCEDURE.title": "Emergency Procedure",
@@ -483,5 +483,7 @@
   "STS2_WINE_FOX_CARD_BRAINSTORM.title": "Brainstorm",
   "STS2_WINE_FOX_CARD_BRAINSTORM.description": "The first {Times:diff()} time(s) you play a [gold]Spell Modifier[/gold] each turn, draw 1 card.",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "Mana Attunement",
-  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "Gain {Energy:energyIcons()}. If you played a [gold]Spell Modifier[/gold] this turn, discard this card instead of [gold]Exhausting[/gold] it."
+  "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "Gain {Energy:energyIcons()}. If you played a [gold]Spell Modifier[/gold] this turn, discard this card instead of [gold]Exhausting[/gold] it.",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "Arcane Stasis",
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "Remove all removable buffs from the target this turn."
 }

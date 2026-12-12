@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/card_frozen_ball.png-e99d74fddd9f3d71eed647af
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
