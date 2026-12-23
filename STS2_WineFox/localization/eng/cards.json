@@ -351,7 +351,7 @@
   "STS2_WINE_FOX_CARD_EMBER_BURST.title": "Ember Burst",
   "STS2_WINE_FOX_CARD_EMBER_BURST.description": "Deal {Damage:diff()} damage to all enemies and apply {Burn:diff()} Burning.",
   "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.title": "Compression Casting",
-  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "This turn, reduce your spell slots by {SlotLoss:diff()}. Spells in your wand gain +4 damage and block.",
+  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "This turn, reduce your spell slots by {SlotLoss:diff()}. Spells in your wand gain +4 damage and [gold]Block[/gold].",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.title": "Spell Ashes",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.description": "Whenever an attack spell in your spell slots is cast, apply {Burn:diff()} [gold]Burning[/gold] to all enemies.",
   "STS2_WINE_FOX_CARD_CHAIN_LIGHTNING.title": "Chain Lightning",
@@ -485,5 +485,9 @@
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "Mana Attunement",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "Gain {Energy:energyIcons()}. If you played a [gold]Spell Modifier[/gold] this turn, discard this card instead of [gold]Exhausting[/gold] it.",
   "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "Arcane Stasis",
-  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "Remove all removable buffs from the target this turn."
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "Remove all removable buffs from the target this turn.",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.title": "Arcane Finale",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.description": "Increase your staff's base [gold]Release[/gold] rounds by {CastCount:diff()}. At the start of each turn, lose {SlotLoss:diff()} [gold]Spell Slot[/gold] (minimum 1).",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "Mana Ignition",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold]."
 }

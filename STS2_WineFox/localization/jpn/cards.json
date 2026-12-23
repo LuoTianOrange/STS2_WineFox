@@ -351,7 +351,7 @@
   "STS2_WINE_FOX_CARD_EMBER_BURST.title": "残燼爆裂",
   "STS2_WINE_FOX_CARD_EMBER_BURST.description": "すべての敵に{Damage:diff()}ダメージを与え、{Burn:diff()}の燃焼を付与する。",
   "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.title": "圧縮詠唱",
-  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "このターン、呪文スロットが{SlotLoss:diff()}減る。法杖内の呪文のダメージと防御+4。",
+  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "このターン、呪文スロットが{SlotLoss:diff()}減る。法杖内の呪文のダメージと[gold]ブロック[/gold]+4。",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.title": "呪文の残燼",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.description": "呪文スロット内の攻撃呪文が解放されるたび、すべての敵に{Burn:diff()}の[gold]燃焼[/gold]を付与する。",
   "STS2_WINE_FOX_CARD_CHAIN_LIGHTNING.title": "連鎖稲妻",
@@ -485,5 +485,9 @@
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "マナ同調",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "{Energy:energyIcons()}を得る。このターンに[gold]スペル修正[/gold]を使っていればこのカードは捨て札へ、そうでなければ[gold]消滅[/gold]する。",
   "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "魔力停滞",
-  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "このターン、対象の解除可能なバフをすべて取り除く。"
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "このターン、対象の解除可能なバフをすべて取り除く。",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.title": "秘法の終章",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.description": "法杖の基礎[gold]解放[/gold]回数+{CastCount:diff()}。毎ターン開始時、[gold]術スロット[/gold]を{SlotLoss:diff()}つ失う（最小1）。",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "魔力起動",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。"
 }

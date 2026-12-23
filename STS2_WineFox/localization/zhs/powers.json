@@ -202,8 +202,8 @@
   "STS2_WINE_FOX_POWER_LOAN_POWER.description": "下回合开始时少抽{Amount}张牌，随后本效果消失。",
   "STS2_WINE_FOX_POWER_LOAN_POWER.smartDescription": "下回合开始时少抽[blue]{Amount}[/blue]张牌。",
   "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.title": "压缩施法",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "这回合法术槽内的法术伤害与防御+4。",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "法术槽内的法术伤害与防御+[blue]4[/blue]。",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "这回合法术槽内的法术伤害与[gold]格挡[/gold]+4。",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "法术槽内的法术伤害与[gold]格挡[/gold]+[blue]4[/blue]。",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.title": "法术余烬",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.description": "法术槽中的攻击型法术被释放时，给予所有敌人{Amount}层烧伤。",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.smartDescription": "法术槽中的攻击型法术被释放时，给予所有敌人[blue]{Amount}[/blue]层烧伤。",
@@ -297,5 +297,8 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "每回合前[blue]{Amount}[/blue]次打出[gold]法术修正[/gold]时抽1张牌",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力静滞",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。"
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法终章",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "你的法杖基础释放轮数+1。每回合开始时，失去1个法术槽（最低降至1）。",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "你的法杖基础[gold]释放轮数[/gold]+[blue]{CastCount}[/blue]。每回合开始时，失去[blue]{Amount}[/blue]个[gold]法术槽[/gold]（最低降至1）。"
 }

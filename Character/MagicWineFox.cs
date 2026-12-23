@@ -9,7 +9,7 @@ namespace STS2_WineFox.Character
 {
     [RegisterCharacter]
     // [RevealAscensionAfterEpoch(typeof(WineFoxVictoryEpoch))]
-    public class MagicWineFox : ModCharacterTemplate<MagicWineFoxCardPool, MagicWineFoxRelicPool, WineFoxPotionPool>
+    public class MagicWineFox : ModCharacterTemplate<MagicWineFoxCardPool, MagicWineFoxRelicPool, MagicWineFoxPotionPool>
     {
         public static readonly Color Color = new("b66bff");
 

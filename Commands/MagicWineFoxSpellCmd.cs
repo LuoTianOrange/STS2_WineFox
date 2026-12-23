@@ -629,13 +629,11 @@ namespace STS2_WineFox.Commands
             var used = 0;
             var lookBehind = CollectLookBehindModifiers(spells);
             var segments = new List<MagicWineFoxSpellPreviewSegment>();
-            var forward = new List<MagicWineFoxSpellPreviewStep>();
             var totalBlock = 0m;
             var pending = new List<CardModel>();
             var cast = new List<MagicWineFoxSpellSlotSnapshot>();
             var total = 0m;
 
-            // 全体修正时，每次伤害会打到所有可命中敌人，总伤害需乘以敌人数。
             var enemyCount = Math.Max(1, power.Owner?.CombatState?.HittableEnemies.Count ?? 1);
 
             var previewSpellCount = spells.Count(snapshot => snapshot.Card is IMagicWineFoxSpellCard
@@ -657,11 +655,8 @@ namespace STS2_WineFox.Commands
                 }
             }
 
-            // 同一张原卡在一次释放里可能被施放多次，预览要按顺序模拟它的成长计数。
             var simulatedCasts = new Dictionary<CardModel, int>();
             var previewWrapModifiers = CollectWrapModifiers(spells);
-            var wrapPending = previewWrapModifiers.Count > 0;
-            var stopRound = false;
 
             var previewCastCount = power.PreviewCastCount;
             var previewBudget = power.SlotCapacity * Math.Max(1, previewCastCount);
@@ -671,55 +666,55 @@ namespace STS2_WineFox.Commands
                  && used < previewBudget;
                  round++)
             {
-            for (var index = 0; index < spells.Count; index++)
-            {
-                var snapshot = spells[index];
-
-                var recordSteps = round == 0;
-
-                if (used >= previewBudget)
+                if (previewSpellCount == 0 && round > 0)
                     break;
 
-                if (snapshot.Card is IMagicWineFoxSpellReverseModifierCard)
+                var roundSteps = new List<MagicWineFoxSpellPreviewStep>();
+                var wrapPending = previewWrapModifiers.Count > 0;
+                pending.Clear();
+
+                for (var index = 0; index < spells.Count; index++)
                 {
-                    if (recordSteps)
+                    var snapshot = spells[index];
+
+                    if (used >= previewBudget)
+                        break;
+
+                    if (snapshot.Card is IMagicWineFoxSpellReverseModifierCard)
                     {
-                        forward.Add(new(
+                        roundSteps.Add(new(
                             snapshot.Card, MagicWineFoxSpellPreviewKind.Reverse, 0m, 0));
                         segments.Add(new(
-                            MagicWineFoxSpellPreviewSegmentKind.Forward, forward));
-                    }
+                            MagicWineFoxSpellPreviewSegmentKind.Forward, roundSteps));
 
-                    var replay = new List<MagicWineFoxSpellPreviewStep>();
+                        var replay = new List<MagicWineFoxSpellPreviewStep>();
 
-                    for (var back = pending.Count - 1; back >= 0; back--)
-                    {
-                        replay.Add(new(
-                            pending[back], MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
-                    }
+                        for (var back = pending.Count - 1; back >= 0; back--)
+                        {
+                            replay.Add(new(
+                                pending[back], MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
+                        }
 
-                    var replayState = modifiers.Copy();
+                        var replayState = modifiers.Copy();
 
-                    for (var rewind = cast.Count - 1; rewind >= 0; rewind--)
-                    {
-                        var replayOrigin = cast[rewind].SourceCard;
-                        var (replayDamage, replayHits) = EstimateDamage(
-                            cast[rewind].Card, replayState, enemyCount, previewSpellCount,
-                            replayOrigin,
-                            replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
-                                ? replayUsed
-                                : 0);
-                        total += replayDamage * replayHits;
-                        totalBlock += EstimateBlock(cast[rewind].Card, replayState);
+                        for (var rewind = cast.Count - 1; rewind >= 0; rewind--)
+                        {
+                            var replayOrigin = cast[rewind].SourceCard;
+                            var (replayDamage, replayHits) = EstimateDamage(
+                                cast[rewind].Card, replayState, enemyCount, previewSpellCount,
+                                replayOrigin,
+                                replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
+                                    ? replayUsed
+                                    : 0);
+                            total += replayDamage * replayHits;
+                            totalBlock += EstimateBlock(cast[rewind].Card, replayState);
 
-                        replay.Add(new(
-                            cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits));
+                            replay.Add(new(
+                                cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits));
 
-                        replayState = CreateReplayState(modifiers);
-                    }
+                            replayState = CreateReplayState(modifiers);
+                        }
 
-                    if (recordSteps)
-                    {
                         if (replay.Count > 0)
                             segments.Add(new(
                                 MagicWineFoxSpellPreviewSegmentKind.Replay, replay));
@@ -739,98 +734,92 @@ namespace STS2_WineFox.Commands
                         return new(segments, total, totalBlock);
                     }
 
-                    stopRound = true;
-                    break;
-                }
-
-                if (snapshot.Card is IMagicWineFoxSpellModifierCard modifierEntry)
-                {
-                    // 末尾环绕的修正符会在第一个法术之前统一补到 forward 里，这里跳过原位。
-                    if (previewWrapModifiers.Contains(snapshot))
+                    if (snapshot.Card is SpellOverload)
                         continue;
 
-                    if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
-                        not IMagicWineFoxSpellWandModifierCard)
+                    if (snapshot.Card is IMagicWineFoxSpellModifierCard modifierEntry)
                     {
-                        modifiers.SetCurrentX(snapshot.XValue);
-                        modifierEntry.ApplyModifier(modifiers);
-                        modifiers.MarkModifierApplied();
-                        pending.Add(snapshot.Card);
-                    }
-
-                    forward.Add(new(
-                        snapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
-
-                    continue;
-                }
-
-                if (snapshot.Card is not IMagicWineFoxSpellCard)
-                {
-                    modifiers.Reset();
-                    continue;
-                }
-
-                if (wrapPending)
-                {
-                    wrapPending = false;
-
-                    foreach (var wrapSnapshot in spells)
-                    {
-                        if (!previewWrapModifiers.Contains(wrapSnapshot))
+                        if (previewWrapModifiers.Contains(snapshot))
                             continue;
 
-                        modifiers.SetCurrentX(wrapSnapshot.XValue);
-                        (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                        if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
+                            not IMagicWineFoxSpellWandModifierCard)
+                        {
+                            modifiers.SetCurrentX(snapshot.XValue);
+                            modifierEntry.ApplyModifier(modifiers);
+                            modifiers.MarkModifierApplied();
+                            pending.Add(snapshot.Card);
+                        }
 
-                        forward.Add(new(
-                            wrapSnapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
+                        roundSteps.Add(new(
+                            snapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
+
+                        continue;
                     }
-                }
 
-                if (lookBehind.TryGetValue(index, out var attached))
-                    foreach (var extra in attached)
+                    if (snapshot.Card is not IMagicWineFoxSpellCard)
                     {
-                        modifiers.SetCurrentX(extra.XValue);
-                        (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                        modifiers.Reset();
+                        continue;
                     }
 
-                modifiers.SetCurrentX(snapshot.XValue);
+                    if (wrapPending)
+                    {
+                        wrapPending = false;
 
-                var correction = modifiers.ConsumeDamageCorrection();
+                        foreach (var wrapSnapshot in spells)
+                        {
+                            if (!previewWrapModifiers.Contains(wrapSnapshot))
+                                continue;
 
-                if (correction > 0m)
-                    modifiers.AddDamageBonus(correction);
+                            modifiers.SetCurrentX(wrapSnapshot.XValue);
+                            (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
 
-                var origin = snapshot.SourceCard;
-                var extraCasts = origin != null && simulatedCasts.TryGetValue(origin, out var alreadyUsed)
-                    ? alreadyUsed
-                    : 0;
+                            roundSteps.Add(new(
+                                wrapSnapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
+                        }
+                    }
 
-                var (damage, hits) = EstimateDamage(
-                    snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts);
-                total += damage * hits;
-                totalBlock += EstimateBlock(snapshot.Card, modifiers);
+                    if (lookBehind.TryGetValue(index, out var attached))
+                        foreach (var extra in attached)
+                        {
+                            modifiers.SetCurrentX(extra.XValue);
+                            (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                        }
 
-                if (recordSteps)
-                    forward.Add(new(
+                    modifiers.SetCurrentX(snapshot.XValue);
+
+                    var correction = modifiers.ConsumeDamageCorrection();
+
+                    if (correction > 0m)
+                        modifiers.AddDamageBonus(correction);
+
+                    var origin = snapshot.SourceCard;
+                    var extraCasts = origin != null && simulatedCasts.TryGetValue(origin, out var alreadyUsed)
+                        ? alreadyUsed
+                        : 0;
+
+                    var (damage, hits) = EstimateDamage(
+                        snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts);
+                    total += damage * hits;
+                    totalBlock += EstimateBlock(snapshot.Card, modifiers);
+
+                    roundSteps.Add(new(
                         snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
 
-                if (origin != null)
-                    simulatedCasts[origin] = extraCasts + 1;
+                    if (origin != null)
+                        simulatedCasts[origin] = extraCasts + 1;
 
-                pending.Clear();
-                cast.Add(snapshot);
-                used += modifiers.BudgetCost;
-                modifiers.Reset();
+                    pending.Clear();
+                    cast.Add(snapshot);
+                    used += modifiers.BudgetCost;
+                    modifiers.Reset();
+                }
+
+                if (roundSteps.Count > 0)
+                    segments.Add(new(
+                        MagicWineFoxSpellPreviewSegmentKind.Forward, roundSteps));
             }
-
-            if (stopRound)
-                break;
-            }
-
-            if (forward.Count > 0)
-                segments.Add(new(
-                    MagicWineFoxSpellPreviewSegmentKind.Forward, forward));
 
             return new(segments, total, totalBlock);
         }

@@ -32,7 +32,7 @@ namespace STS2_WineFox.Powers
             typeof(BackAttackRightPower),
         ];
 
-        private readonly List<SuspendedBuff> _suspended = [];
+        private List<SuspendedBuff> _suspended = [];
 
         public override PowerType Type => PowerType.Debuff;
 
@@ -65,6 +65,18 @@ namespace STS2_WineFox.Powers
             Flash();
         }
 
+        protected override void DeepCloneFields()
+        {
+            base.DeepCloneFields();
+            _suspended = [.. _suspended];
+        }
+
+        public override Task AfterRemoved(Creature oldOwner)
+        {
+            _suspended.Clear();
+            return base.AfterRemoved(oldOwner);
+        }
+
         public override async Task AfterSideTurnStart(
             CombatSide side,
             IReadOnlyList<Creature> participants,
@@ -73,8 +85,11 @@ namespace STS2_WineFox.Powers
             if (side != CombatSide.Player)
                 return;
 
-            if (Owner is not { IsAlive: true } owner)
+            if (Owner is not { IsAlive: true } owner || !ReferenceEquals(owner.CombatState, combatState))
+            {
+                _suspended.Clear();
                 return;
+            }
 
             var entries = _suspended.ToList();
             _suspended.Clear();

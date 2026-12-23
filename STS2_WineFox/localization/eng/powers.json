@@ -201,8 +201,8 @@
   "STS2_WINE_FOX_POWER_LOAN_POWER.description": "Draw {Amount} fewer cards at the start of your next turn.",
   "STS2_WINE_FOX_POWER_LOAN_POWER.smartDescription": "Draw [blue]{Amount}[/blue] fewer cards at the start of your next turn.",
   "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.title": "Compression Casting",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "Spells in your wand gain +4 damage and block this turn.",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "Spells in your wand gain +[blue]4[/blue] damage and block this turn.",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "Spells in your wand gain +4 damage and [gold]Block[/gold] this turn.",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "Spells in your wand gain +[blue]4[/blue] damage and [gold]Block[/gold] this turn.",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.title": "Spell Ashes",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.description": "When an attack spell in your spell slots is cast, apply {Amount} Burning to all enemies.",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.smartDescription": "When an attack spell in your spell slots is cast, apply [blue]{Amount}[/blue] Burning to all enemies.",
@@ -297,5 +297,8 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "The first [blue]{Amount}[/blue] time(s) you play a [gold]Spell Modifier[/gold] each turn, draw 1 card",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "Arcane Stasis",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "At the start of the player's next turn, regain all buffs previously lost to Arcane Stasis.",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "At the start of the player's next turn, regain all buffs previously lost to Arcane Stasis."
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "At the start of the player's next turn, regain all buffs previously lost to Arcane Stasis.",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "Arcane Finale",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "Increase your staff's base Release rounds by 1. At the start of each turn, lose 1 Spell Slot (minimum 1).",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "Increase your staff's base [gold]Release[/gold] rounds by [blue]{CastCount}[/blue]. At the start of each turn, lose [blue]{Amount}[/blue] [gold]Spell Slot[/gold](s) (minimum 1)."
 }

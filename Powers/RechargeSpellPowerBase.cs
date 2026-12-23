@@ -16,7 +16,19 @@ namespace STS2_WineFox.Powers
     /// </summary>
     public abstract class RechargeSpellPowerBase : WineFoxPower
     {
-        private readonly List<MagicWineFoxSpellSlotSnapshot> _pending = [];
+        private List<MagicWineFoxSpellSlotSnapshot> _pending = [];
+
+        protected override void DeepCloneFields()
+        {
+            base.DeepCloneFields();
+            _pending = [.. _pending];
+        }
+
+        public override Task AfterRemoved(Creature oldOwner)
+        {
+            _pending.Clear();
+            return base.AfterRemoved(oldOwner);
+        }
 
         public override PowerType Type => PowerType.Buff;
 

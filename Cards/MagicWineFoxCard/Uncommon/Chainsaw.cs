@@ -17,7 +17,13 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
             new DamageVar(1m, ValueProp.Move),
-            new("Slices", 5m),
+            new("Slices", 4m),
+        ];
+
+        public override IEnumerable<CardKeyword> CanonicalKeywords =>
+        [
+            .. base.CanonicalKeywords,
+            CardKeyword.Exhaust,
         ];
 
         public override SpellTraits Traits => new()

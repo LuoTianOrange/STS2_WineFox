@@ -201,8 +201,8 @@
   "STS2_WINE_FOX_POWER_LOAN_POWER.description": "次のターン開始時、引く枚数が{Amount}枚減る。",
   "STS2_WINE_FOX_POWER_LOAN_POWER.smartDescription": "次のターン開始時、引く枚数が[blue]{Amount}[/blue]枚減る。",
   "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.title": "圧縮詠唱",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "このターン、法杖内の呪文のダメージと防御+4。",
-  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "このターン、法杖内の呪文のダメージと防御+[blue]4[/blue]。",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.description": "このターン、法杖内の呪文のダメージと[gold]ブロック[/gold]+4。",
+  "STS2_WINE_FOX_POWER_COMPRESSION_CASTING_POWER.smartDescription": "このターン、法杖内の呪文のダメージと[gold]ブロック[/gold]+[blue]4[/blue]。",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.title": "呪文の残燼",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.description": "呪文スロット内の攻撃呪文が解放されるたび、すべての敵に{Amount}の燃焼を付与する。",
   "STS2_WINE_FOX_POWER_SPELL_ASHES_POWER.smartDescription": "呪文スロット内の攻撃呪文が解放されるたび、すべての敵に[blue]{Amount}[/blue]の燃焼を付与する。",
@@ -297,5 +297,8 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "毎ターン[blue]{Amount}[/blue]回まで[gold]スペル修正[/gold]を使うたびカードを1枚引く",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力停滞",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。"
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法の終章",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "法杖の基礎解放回数+1。毎ターン開始時、術スロットを1つ失う（最小1）。",
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "法杖の基礎[gold]解放[/gold]回数+[blue]{CastCount}[/blue]。毎ターン開始時、[gold]術スロット[/gold]を[blue]{Amount}[/blue]つ失う（最小1）。"
 }

@@ -16,7 +16,19 @@ namespace STS2_WineFox.Powers
     [RegisterPower]
     public class SpellReturnPower : WineFoxPower
     {
-        private readonly List<CardModel> _pending = [];
+        private List<CardModel> _pending = [];
+
+        protected override void DeepCloneFields()
+        {
+            base.DeepCloneFields();
+            _pending = [.. _pending];
+        }
+
+        public override Task AfterRemoved(Creature oldOwner)
+        {
+            _pending.Clear();
+            return base.AfterRemoved(oldOwner);
+        }
 
         public override PowerType Type => PowerType.Buff;
 

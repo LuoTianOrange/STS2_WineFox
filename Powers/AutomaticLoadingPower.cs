@@ -24,7 +24,19 @@ namespace STS2_WineFox.Powers
 
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.AutomaticLoadingPowerIcon);
 
-        private readonly List<CardModel> _pendingSpells = [];
+        private List<CardModel> _pendingSpells = [];
+
+        protected override void DeepCloneFields()
+        {
+            base.DeepCloneFields();
+            _pendingSpells = [.. _pendingSpells];
+        }
+
+        public override Task AfterRemoved(Creature oldOwner)
+        {
+            _pendingSpells.Clear();
+            return base.AfterRemoved(oldOwner);
+        }
 
         public override Task BeforeSideTurnEndEarly(
             PlayerChoiceContext choiceContext,

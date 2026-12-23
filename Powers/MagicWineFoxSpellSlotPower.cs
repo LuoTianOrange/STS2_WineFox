@@ -33,9 +33,23 @@ namespace STS2_WineFox.Powers
     {
         public const int HardSlotCap = 30;
 
-        private readonly List<PendingSpellModifierRequest> _pendingModifiers = [];
+        private List<PendingSpellModifierRequest> _pendingModifiers = [];
 
         private List<MagicWineFoxSpellSlotSnapshot?> _slots = [];
+
+        protected override void DeepCloneFields()
+        {
+            base.DeepCloneFields();
+            _pendingModifiers = [.. _pendingModifiers];
+            _slots = [.. _slots];
+        }
+
+        public override Task AfterRemoved(Creature oldOwner)
+        {
+            _pendingModifiers.Clear();
+            _slots.Clear();
+            return base.AfterRemoved(oldOwner);
+        }
 
         public override PowerType Type => PowerType.Buff;
         public override PowerStackType StackType => PowerStackType.Counter;
@@ -52,10 +66,17 @@ namespace STS2_WineFox.Powers
             new("FirstLoadDiscountUsed", 0m),
         ];
 
+        public int BaseCastCount => Math.Max(1, (int)DynamicVars["CastCount"].BaseValue);
+
+        private int CastCountBonus =>
+            Owner == null
+                ? 0
+                : Owner.Powers.OfType<ArcaneFinalePower>().Sum(power => power.CastCountBonus);
+
         /// <summary>释放轮数：每回合结束时触发几轮释放。默认 1。</summary>
         public int CastCount
         {
-            get => Math.Max(1, (int)DynamicVars["CastCount"].BaseValue);
+            get => Math.Clamp(BaseCastCount + CastCountBonus, 1, 4);
             private set => DynamicVars["CastCount"].BaseValue = Math.Max(1, value);
         }
 
@@ -273,6 +294,11 @@ namespace STS2_WineFox.Powers
         public void SetCastCount(int castCount)
         {
             CastCount = Math.Clamp(castCount, 1, 4);
+            RefreshCastCount();
+        }
+
+        public void RefreshCastCount()
+        {
             InvokeDisplayAmountChanged();
             InvalidateSpellPreview();
         }
@@ -322,7 +348,7 @@ namespace STS2_WineFox.Powers
             if (expandSlots)
                 ChangeBaseCapacity(1);
             else
-                SetCastCount(CastCount + 1);
+                SetCastCount(BaseCastCount + 1);
 
             return true;
         }
@@ -399,6 +425,7 @@ namespace STS2_WineFox.Powers
                 return;
 
             _pendingCastBonus += amount;
+            InvalidateSpellPreview();
         }
 
         /// <summary>取走并清空本回合的一次性释放轮数加成。</summary>
@@ -406,12 +433,18 @@ namespace STS2_WineFox.Powers
         {
             var bonus = _pendingCastBonus;
             _pendingCastBonus = 0;
+            if (bonus != 0)
+                InvalidateSpellPreview();
             return bonus;
         }
 
         public void ClearPendingCastBonus()
         {
+            if (_pendingCastBonus == 0)
+                return;
+
             _pendingCastBonus = 0;
+            InvalidateSpellPreview();
         }
 
         /// <summary>计入一次性加成后，本次释放的轮数（钳制在 1..4）。</summary>

@@ -351,7 +351,7 @@
   "STS2_WINE_FOX_CARD_EMBER_BURST.title": "余烬爆裂",
   "STS2_WINE_FOX_CARD_EMBER_BURST.description": "对所有敌人造成{Damage:diff()}点伤害，并给予{Burn:diff()}层[gold]烧伤[/gold]。",
   "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.title": "压缩施法",
-  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "在本回合失去{SlotLoss:diff()}个法术槽。法术槽内的法术伤害与防御+4。",
+  "STS2_WINE_FOX_CARD_COMPRESSION_CASTING.description": "在本回合失去{SlotLoss:diff()}个法术槽。法术槽内的法术伤害与[gold]格挡[/gold]+4。",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.title": "法术余烬",
   "STS2_WINE_FOX_CARD_SPELL_ASHES.description": "每当法术槽中的攻击型法术被释放时，给予所有敌人{Burn:diff()}层[gold]烧伤[/gold]。",
   "STS2_WINE_FOX_CARD_CHAIN_LIGHTNING.title": "链式闪电",
@@ -485,5 +485,9 @@
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.title": "魔力同调",
   "STS2_WINE_FOX_CARD_MANA_ATTUNEMENT.description": "获得{Energy:energyIcons()}。若本回合内打出过[gold]法术修正[/gold]，则丢弃此牌；否则[gold]消耗[/gold]此牌。",
   "STS2_WINE_FOX_CARD_ARCANE_STASIS.title": "魔力静滞",
-  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "在本回合移除目标可移除的所有正面效果。"
+  "STS2_WINE_FOX_CARD_ARCANE_STASIS.description": "在本回合移除目标可移除的所有正面效果。",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.title": "秘法终章",
+  "STS2_WINE_FOX_CARD_ARCANE_FINALE.description": "你的法杖基础[gold]释放轮数[/gold]+{CastCount:diff()}。每回合开始时，失去{SlotLoss:diff()}个[gold]法术槽[/gold]（最低降至1）。",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "魔力激发",
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "立即[gold]释放[/gold]法术槽中的所有法术。每[gold]释放[/gold]1个法术，获得{Block:diff()}点[gold]格挡[/gold]。"
 }

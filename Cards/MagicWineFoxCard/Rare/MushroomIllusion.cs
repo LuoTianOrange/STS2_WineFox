@@ -40,12 +40,13 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (deckVersion == null || deckVersion == selected || result.cardAdded == null)
                 return;
 
-            // 永恒牌在牌组里不可转化，CardTransformation 构造时会直接抛异常。
-            if (!deckVersion.IsTransformable)
+            if (!deckVersion.IsTransformable || deckVersion.HasBeenRemovedFromState || deckVersion.Pile?.Type != PileType.Deck)
                 return;
 
-            var deckReplacement = deckVersion.CardScope.CreateCard(result.cardAdded.CanonicalInstance, owner);
-            await CardCmd.Transform(deckVersion, deckReplacement);
+            var deckReplacement = owner.RunState.CreateCard(result.cardAdded.CanonicalInstance, owner);
+            var deckResult = await CardCmd.Transform(deckVersion, deckReplacement);
+            if (deckResult is { success: true, cardAdded: { } newDeckCard })
+                result.cardAdded.DeckVersion = newDeckCard;
         }
 
         private bool IsSelectable(CardModel card) =>
