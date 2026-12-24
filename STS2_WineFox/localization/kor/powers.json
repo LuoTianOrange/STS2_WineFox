@@ -225,7 +225,7 @@
   "STS2_WINE_FOX_POWER_ARCANE_CAPACITOR_POWER.description": "주문을 장전할 때마다 [gold]충전[/gold]을 [blue]{Amount}[/blue] 얻습니다.\n턴 종료 시 최대 [blue]{Cap}[/blue]의 [gold]충전[/gold]을 소모하고, 1당 [blue]{Gain}[/blue]의 [gold]방어도[/gold]를 얻습니다.",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.smartDescription": "이번 턴 주문 슬롯을 [blue]{Amount}[/blue]개 잃습니다.",
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.smartDescription": "턴 시작 시 에너지가 초기화되지 않고 방어도도 사라지지 않습니다. [blue]{Amount}[/blue]턴 남음.",
-  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "장전 가능한 주문의 비용 [blue]-1[/blue], 발동 시 대상이 무작위가 됩니다.",
+  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "장전 가능한 주문의 비용 [blue]-{Amount}[/blue], 발동 시 대상이 무작위가 됩니다.",
   "STS2_WINE_FOX_POWER_ARCANE_CAPACITOR_POWER.smartDescription": "주문을 장전할 때마다 [gold]충전[/gold]을 [blue]{Amount}[/blue] 얻습니다.\n턴 종료 시 최대 [blue]{Cap}[/blue]의 [gold]충전[/gold]을 소모하고, 1당 [blue]{Gain}[/blue]의 [gold]방어도[/gold]를 얻습니다.",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.smartDescription": "이 적이 피해를 받을 때마다 다른 적들도 같은 피해를 받습니다.",
   "STS2_WINE_FOX_POWER_TARGET_POSITIONING_POWER.title": "목표 지정",

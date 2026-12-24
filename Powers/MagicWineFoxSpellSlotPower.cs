@@ -76,7 +76,7 @@ namespace STS2_WineFox.Powers
         /// <summary>释放轮数：每回合结束时触发几轮释放。默认 1。</summary>
         public int CastCount
         {
-            get => Math.Clamp(BaseCastCount + CastCountBonus, 1, 4);
+            get => Math.Max(1, BaseCastCount + CastCountBonus);
             private set => DynamicVars["CastCount"].BaseValue = Math.Max(1, value);
         }
 
@@ -293,7 +293,7 @@ namespace STS2_WineFox.Powers
 
         public void SetCastCount(int castCount)
         {
-            CastCount = Math.Clamp(castCount, 1, 4);
+            CastCount = Math.Max(1, castCount);
             RefreshCastCount();
         }
 
@@ -447,13 +447,13 @@ namespace STS2_WineFox.Powers
             InvalidateSpellPreview();
         }
 
-        /// <summary>计入一次性加成后，本次释放的轮数（钳制在 1..4）。</summary>
-        public int PreviewCastCount => Math.Clamp(CastCount + _pendingCastBonus, 1, 4);
+        /// <summary>计入一次性加成后，本次释放的轮数。</summary>
+        public int PreviewCastCount => Math.Max(1, CastCount + _pendingCastBonus);
 
-        /// <summary>计入一次性加成后，本次释放的轮数（钳制在 1..4）。</summary>
+        /// <summary>计入一次性加成后，本次释放的轮数。</summary>
         public int ResolveCastCountForRelease()
         {
-            return Math.Clamp(CastCount + ConsumePendingCastBonus(), 1, 4);
+            return Math.Max(1, CastCount + ConsumePendingCastBonus());
         }
 
         /// <summary>

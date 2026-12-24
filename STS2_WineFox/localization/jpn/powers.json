@@ -225,7 +225,7 @@
   "STS2_WINE_FOX_POWER_ARCANE_CAPACITOR_POWER.description": "スペルを装填するたび、[gold]蓄能[/gold]を[blue]{Amount}[/blue]得る。\nターン終了時、最大[blue]{Cap}[/blue]の[gold]蓄能[/gold]を消費し、1につき[blue]{Gain}[/blue]の[gold]ブロック[/gold]を得る。",
   "STS2_WINE_FOX_POWER_TEMPORARY_SLOT_LOSS_POWER.smartDescription": "このターン術スロットを[blue]{Amount}[/blue]つ失う。",
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.smartDescription": "ターン開始時にエネルギーがリセットされず、ブロックも消えない。残り[blue]{Amount}[/blue]ターン。",
-  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "装填可能な術のコスト[blue]-1[/blue]、解放時に対象がランダムになる。",
+  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "装填可能な術のコスト[blue]-{Amount}[/blue]、解放時に対象がランダムになる。",
   "STS2_WINE_FOX_POWER_ARCANE_CAPACITOR_POWER.smartDescription": "スペルを装填するたび、[gold]蓄能[/gold]を[blue]{Amount}[/blue]得る。\nターン終了時、最大[blue]{Cap}[/blue]の[gold]蓄能[/gold]を消費し、1につき[blue]{Gain}[/blue]の[gold]ブロック[/gold]を得る。",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.smartDescription": "この敵がダメージを受けるたび、他の敵も同量のダメージを受ける。",
   "STS2_WINE_FOX_POWER_TARGET_POSITIONING_POWER.title": "目標指定",

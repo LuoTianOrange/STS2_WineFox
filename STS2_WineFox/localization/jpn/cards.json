@@ -413,7 +413,7 @@
   "STS2_WINE_FOX_CARD_WEAKNESS_CURSE.title": "虚弱の呪い",
   "STS2_WINE_FOX_CARD_WEAKNESS_CURSE.description": "[gold]装填[/gold]3：すべての敵に{Debuff:diff()}の[gold]弱体[/gold]を与える。すでに[gold]弱体[/gold]を持つ敵には代わりに同量の[gold]脆弱[/gold]を与える。",
   "STS2_WINE_FOX_CARD_SHORT.title": "メッキ導管",
-  "STS2_WINE_FOX_CARD_SHORT.description": "法杖に装填されている術1つにつき[gold]蓄能[/gold]を{Charge:diff()}得る。",
+  "STS2_WINE_FOX_CARD_SHORT.description": "このカードを引いた時、自動的にプレイする。カードを{Cards:diff()}枚引き、[gold]蓄能[/gold]を{Charge:diff()}得る。",
   "STS2_WINE_FOX_CARD_CONVERT_MANA_TO_DAMAGE.title": "マナ変換",
   "STS2_WINE_FOX_CARD_CONVERT_MANA_TO_DAMAGE.description": "[gold]スペル修正[/gold]。\n[gold]装填[/gold]：[gold]エナジー[/gold]をすべて消費し、消費した{Energy:energyIcons()}ごとに直前の呪文の基礎ダメージ+{Bonus:diff()}。",
   "STS2_WINE_FOX_CARD_BURNING_TRAIL.title": "燃焼の軌跡",
@@ -489,5 +489,7 @@
   "STS2_WINE_FOX_CARD_ARCANE_FINALE.title": "秘法の終章",
   "STS2_WINE_FOX_CARD_ARCANE_FINALE.description": "法杖の基礎[gold]解放[/gold]回数+{CastCount:diff()}。毎ターン開始時、[gold]術スロット[/gold]を{SlotLoss:diff()}つ失う（最小1）。",
   "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "魔力起動",
-  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。"
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。",
+  "STS2_WINE_FOX_CARD_MANA_BURST.title": "魔力迸発",
+  "STS2_WINE_FOX_CARD_MANA_BURST.description": "このターンの次の[gold]解放[/gold]の回数+{CastCount:diff()}。術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。"
 }

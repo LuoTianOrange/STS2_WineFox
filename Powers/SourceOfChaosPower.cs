@@ -12,7 +12,7 @@ namespace STS2_WineFox.Powers
     {
         public override PowerType Type => PowerType.Buff;
 
-        public override PowerStackType StackType => PowerStackType.Single;
+        public override PowerStackType StackType => PowerStackType.Counter;
 
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.SourceOfChaosPowerIcon);
 
@@ -30,7 +30,7 @@ namespace STS2_WineFox.Powers
                 spell is IMagicWineFoxSpellModifierCard)
                 return false;
 
-            modifiedCost = Math.Max(0m, originalCost - 1m);
+            modifiedCost = Math.Max(0m, originalCost - Math.Max(0, Amount));
             return true;
         }
     }

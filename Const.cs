@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.5";
+        public const string Version = "1.3.5.1";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -544,6 +544,7 @@ namespace STS2_WineFox
             public const string CardArcaneStasis = Root + "/cards/magic_winefox/magic_common/card_arcane_stasis.png";
             public const string CardArcaneFinale = Root + "/cards/magic_winefox/magic_common/card_arcane_finale.png";
             public const string CardManaIgnition = Root + "/cards/magic_winefox/magic_common/card_mana_ignition.png";
+            public const string CardManaBurst = Root + "/cards/magic_winefox/magic_common/card_mana_burst.png";
 
             //Enchantments
             public const string EnchantmentFireAspectIcon = Root + "/enchantments/fire_aspect_icon.png";

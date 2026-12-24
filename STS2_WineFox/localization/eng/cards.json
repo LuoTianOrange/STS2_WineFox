@@ -413,7 +413,7 @@
   "STS2_WINE_FOX_CARD_WEAKNESS_CURSE.title": "Weakness Curse",
   "STS2_WINE_FOX_CARD_WEAKNESS_CURSE.description": "[gold]Load[/gold] 3: Apply {Debuff:diff()} [gold]Weak[/gold] to all enemies. Enemies that already have [gold]Weak[/gold] gain the same amount of [gold]Vulnerable[/gold] instead.",
   "STS2_WINE_FOX_CARD_SHORT.title": "Plated Conduit",
-  "STS2_WINE_FOX_CARD_SHORT.description": "Gain {Charge:diff()} [gold]Charge[/gold] for each spell in your staff.",
+  "STS2_WINE_FOX_CARD_SHORT.description": "When drawn, automatically play this card. Draw {Cards:diff()} card. Gain {Charge:diff()} [gold]Charge[/gold].",
   "STS2_WINE_FOX_CARD_CONVERT_MANA_TO_DAMAGE.title": "Mana to Damage",
   "STS2_WINE_FOX_CARD_CONVERT_MANA_TO_DAMAGE.description": "[gold]Spell Modifier[/gold].\n[gold]Load[/gold]: spend all your [gold]Energy[/gold]; the previous spell's base damage increases by {Bonus:diff()} per {Energy:energyIcons()} spent.",
   "STS2_WINE_FOX_CARD_BURNING_TRAIL.title": "Burning Trail",
@@ -489,5 +489,7 @@
   "STS2_WINE_FOX_CARD_ARCANE_FINALE.title": "Arcane Finale",
   "STS2_WINE_FOX_CARD_ARCANE_FINALE.description": "Increase your staff's base [gold]Release[/gold] rounds by {CastCount:diff()}. At the start of each turn, lose {SlotLoss:diff()} [gold]Spell Slot[/gold] (minimum 1).",
   "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "Mana Ignition",
-  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold]."
+  "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold].",
+  "STS2_WINE_FOX_CARD_MANA_BURST.title": "Mana Burst",
+  "STS2_WINE_FOX_CARD_MANA_BURST.description": "The next [gold]Release[/gold] this turn has +{CastCount:diff()} round. Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold]."
 }

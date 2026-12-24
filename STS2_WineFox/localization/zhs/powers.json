@@ -221,7 +221,7 @@
   "STS2_WINE_FOX_POWER_PRESERVED_ENERGY_POWER.smartDescription": "你的能量在回合开始时不会重置，格挡也不会被清除。还剩[blue]{Amount}[/blue]回合。",
   "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.title": "混乱形态",
   "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.description": "可装填的法术费用-1，释放时目标随机。",
-  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "所有可装填的法术费用[blue]-1[/blue]，释放时目标变为随机。",
+  "STS2_WINE_FOX_POWER_SOURCE_OF_CHAOS_POWER.smartDescription": "所有可装填的法术费用[blue]-{Amount}[/blue]，释放时目标变为随机。",
   "STS2_WINE_FOX_POWER_CHARGE_POWER.title": "蓄能",
   "STS2_WINE_FOX_POWER_CHARGE_POWER.description": "达到10层时消耗10层释放法术槽，并装填1张[gold]过载[/gold]。",
   "STS2_WINE_FOX_POWER_CHARGE_POWER.smartDescription": "达到10层时消耗10层释放法术槽，并装填1张[gold]过载[/gold]。",

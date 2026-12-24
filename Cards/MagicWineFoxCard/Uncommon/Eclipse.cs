@@ -13,11 +13,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     public class Eclipse() : MagicWineFoxSpellCard(
-        2, CardType.Skill, CardRarity.Uncommon, TargetType.None), IMagicWineFoxSpellCard
+        1, CardType.Skill, CardRarity.Uncommon, TargetType.None), IMagicWineFoxSpellCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new BlockVar(14m, ValueProp.Move),
+            new BlockVar(8m, ValueProp.Move),
             new("StealPercent", 50m),
         ];
 
@@ -64,6 +64,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override void OnUpgrade()
         {
+            DynamicVars.Block.UpgradeValueBy(3m);
             DynamicVars["StealPercent"].UpgradeValueBy(25m);
         }
     }

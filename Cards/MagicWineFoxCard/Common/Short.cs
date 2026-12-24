@@ -1,55 +1,65 @@
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
+using STS2_WineFox.Cards.WineFoxCard;
 using STS2_WineFox.Character;
 using STS2_WineFox.Powers;
-using STS2_WineFox.Cards.WineFoxCard;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
 namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
-    public class Short() : WineFoxCardBase(0, CardType.Skill, CardRarity.Common, TargetType.None)
+    public class Short() : WineFoxCardBase(0, CardType.Skill, CardRarity.Common, TargetType.Self)
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new("Charge", 3m)
+            new CardsVar(1),
+            new("Charge", 4m),
         ];
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardShort);
 
-        public override IEnumerable<CardKeyword> CanonicalKeywords =>
-        [
-            CardKeyword.Exhaust
-        ];
-
         protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [
-            HoverTipFactory.FromPower<ChargePower>()
+            HoverTipFactory.FromPower<ChargePower>(),
         ];
+
+        public override async Task AfterCardDrawn(
+            PlayerChoiceContext choiceContext,
+            CardModel card,
+            bool fromHandDraw)
+        {
+            if (card != this || Pile?.Type != PileType.Hand)
+                return;
+
+            await CardCmd.AutoPlay(choiceContext, this, null);
+        }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
         {
-            if (Owner?.Creature is not { } creature)
+            if (Owner is not { } owner || owner.Creature is not { } creature)
                 return;
 
-            var slot = creature.Powers.OfType<MagicWineFoxSpellSlotPower>().FirstOrDefault();
-            var loaded = slot?.LoadedSpellCount ?? 0;
-            if (loaded <= 0)
+            await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, owner);
+
+            if (CombatManager.Instance.ShouldSkipCombatEffect || !creature.IsAlive)
                 return;
 
             await ChargePower.Gain(
                 choiceContext,
                 creature,
-                loaded * DynamicVars["Charge"].BaseValue,
+                DynamicVars["Charge"].BaseValue,
                 this);
         }
 
         protected override void OnUpgrade()
         {
-            DynamicVars["Charge"].UpgradeValueBy(1m);
+            DynamicVars["Charge"].UpgradeValueBy(2m);
         }
     }
 }

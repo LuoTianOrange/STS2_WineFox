@@ -14,6 +14,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     [RegisterCharacterStarterCard(typeof(MagicWineFox))]
+    [RegisterArchaicToothTranscendence(typeof(ManaBurst))]
     public class ManaIgnition() : WineFoxCardBase(
         0, CardType.Skill, CardRarity.Basic, TargetType.Self)
     {
