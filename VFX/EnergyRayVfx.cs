@@ -44,7 +44,7 @@ namespace STS2_WineFox.VFX
 
             VFXUtil.PlaySFXSimple(BeamSfx);
 
-            var emitter = new Node2D { GlobalPosition = start, ZIndex = 34 };
+            var emitter = new Node2D { GlobalPosition = start, ZIndex = 2 };
             container.AddChildSafely(emitter);
 
             var wingLine = CreatePlasmaLine(13f, PlasmaCyan, PlasmaCyan);
@@ -103,7 +103,7 @@ namespace STS2_WineFox.VFX
 
             NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Short);
 
-            var root = new Node2D { ZIndex = 34 };
+            var root = new Node2D { ZIndex = 2 };
             container.AddChildSafely(root);
 
             var outer = CreatePlasmaLine(62f, DeepCyan, DeepCyan);

@@ -39,7 +39,7 @@ namespace STS2_WineFox.VFX
 
             VFXUtil.PlaySFXSimple(BeamSfx);
 
-            var chargeRoot = new Node2D { GlobalPosition = start, ZIndex = 34 };
+            var chargeRoot = new Node2D { GlobalPosition = start, ZIndex = 2 };
             container.AddChildSafely(chargeRoot);
 
             var chargeHalo = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -119,7 +119,7 @@ namespace STS2_WineFox.VFX
 
             NGame.Instance?.ScreenShake(ShakeStrength.Weak, ShakeDuration.Short);
 
-            var root = new Node2D { ZIndex = 34 };
+            var root = new Node2D { ZIndex = 2 };
             container.AddChildSafely(root);
 
             var outer = CreateBeamLine(52f, EmeraldGlow, EmeraldGlow);

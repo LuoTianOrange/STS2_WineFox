@@ -56,7 +56,11 @@ namespace STS2_WineFox.Character
             foreach (var (state, trigger) in AnimationStates)
             {
                 if (!controller.HasAnimation(state.Id))
+                {
+                    animator.AddAnyState(trigger, idle, () => !IsLowHealth(creature));
+                    animator.AddAnyState(trigger, lowHealth, () => IsLowHealth(creature));
                     continue;
+                }
 
                 state.AddNextState(idle, () => !IsLowHealth(creature));
                 state.AddNextState(lowHealth, () => IsLowHealth(creature));

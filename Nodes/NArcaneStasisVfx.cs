@@ -137,7 +137,7 @@ namespace STS2_WineFox.Nodes
             {
                 Name = "WineFoxArcaneStasisFront",
                 Visible = false,
-                ZIndex = 34,
+                ZIndex = 0,
             };
             frontContainer.AddChildSafely(_frontRoot);
 
@@ -173,8 +173,8 @@ namespace STS2_WineFox.Nodes
             for (var e = 0; e < CubeEdges.Length; e++)
             {
                 var be = PixelVfxPrimitives.CreateAdditiveLine(3.2f, BackEdgeColor, BackEdgeColor, false, 0);
-                var fg = PixelVfxPrimitives.CreateAdditiveLine(10.5f, FrontEdgeGlow, FrontEdgeGlow, false, 34);
-                var fc = PixelVfxPrimitives.CreateAdditiveLine(3.2f, FrontEdgeCore, FrontEdgeCore, false, 35);
+                var fg = PixelVfxPrimitives.CreateAdditiveLine(10.5f, FrontEdgeGlow, FrontEdgeGlow, false, 1);
+                var fc = PixelVfxPrimitives.CreateAdditiveLine(3.2f, FrontEdgeCore, FrontEdgeCore, false, 2);
                 var ie = PixelVfxPrimitives.CreateAdditiveLine(2.2f, InnerCoreColor, InnerCoreColor, false, 0);
 
                 _backRoot.AddChild(ie);
@@ -218,7 +218,7 @@ namespace STS2_WineFox.Nodes
                     Polygon = poly,
                     Color = ShardFillColor,
                 };
-                var rim = PixelVfxPrimitives.CreateAdditiveLine(2.0f, ShardRimColor, FrontEdgeGlow, false, 35);
+                var rim = PixelVfxPrimitives.CreateAdditiveLine(2.0f, ShardRimColor, FrontEdgeGlow, false, 2);
                 rim.Points = [.. poly, poly[0]];
                 shard.AddChild(body);
                 shard.AddChild(rim);

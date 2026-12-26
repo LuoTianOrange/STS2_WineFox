@@ -38,13 +38,13 @@ namespace STS2_WineFox.VFX
                 var angle = dir.Angle();
                 var perp = new Vector2(-dir.Y, dir.X);
 
-                var trail = PixelVfxPrimitives.CreateAdditiveLine(24f, new Color(spearCyan, 0f), spearCyan, true, 33);
-                var goldTrail = PixelVfxPrimitives.CreateAdditiveLine(10f, new Color(chargeGold, 0f), coreWhite, true, 33);
+                var trail = PixelVfxPrimitives.CreateAdditiveLine(24f, new Color(spearCyan, 0f), spearCyan, true, 1);
+                var goldTrail = PixelVfxPrimitives.CreateAdditiveLine(10f, new Color(chargeGold, 0f), coreWhite, true, 1);
                 container.AddChildSafely(trail);
                 container.AddChildSafely(goldTrail);
 
-                var spear = new Node2D { GlobalPosition = start, Rotation = angle, Scale = Vector2.One * 1.85f, ZIndex = 34 };
-                var shaft = PixelVfxPrimitives.CreateAdditiveLine(5.5f, spearCyan, coreWhite, false, 34);
+                var spear = new Node2D { GlobalPosition = start, Rotation = angle, Scale = Vector2.One * 1.85f, ZIndex = 2 };
+                var shaft = PixelVfxPrimitives.CreateAdditiveLine(5.5f, spearCyan, coreWhite, false, 1);
                 shaft.Points = [new Vector2(-42f, 0f), new Vector2(26f, 0f)];
                 var tip = new Polygon2D
                 {
@@ -107,7 +107,7 @@ namespace STS2_WineFox.VFX
                     PixelVfxPrimitives.SpawnMuzzleFlash(container, end, coreWhite, chargeGold, 1.05f, 0.18f);
                     for (var c = 0; c < 3; c++)
                     {
-                        var cone = PixelVfxPrimitives.CreateAdditiveLine(7f - c * 1.2f, chargeGold, coreWhite, false, 35);
+                        var cone = PixelVfxPrimitives.CreateAdditiveLine(7f - c * 1.2f, chargeGold, coreWhite, false, 2);
                         var backOffset = -dir * (18f + c * 32f);
                         var wing = perp * (44f + c * 24f);
                         cone.Points = [end + backOffset + wing, end + dir * (38f - c * 16f), end + backOffset - wing];
@@ -153,10 +153,10 @@ namespace STS2_WineFox.VFX
                     dir = Vector2.Right;
                 var perp = new Vector2(-dir.Y, dir.X);
 
-                var trail = PixelVfxPrimitives.CreateAdditiveLine(30f, new Color(cursePurple, 0f), crimsonHex, true, 33);
+                var trail = PixelVfxPrimitives.CreateAdditiveLine(30f, new Color(cursePurple, 0f), crimsonHex, true, 1);
                 container.AddChildSafely(trail);
 
-                var orb = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 34 };
+                var orb = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 2 };
                 var outerGlow = PixelVfxPrimitives.CreateAdditiveSprite(
                     PixelVfxPrimitives.GlowTexture, cursePurple, Vector2.One * 1.35f);
                 var ring = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -215,9 +215,9 @@ namespace STS2_WineFox.VFX
                     if (!GodotObject.IsInstanceValid(container))
                         return;
 
-                    var hexRoot = new Node2D { GlobalPosition = end, ZIndex = 35 };
+                    var hexRoot = new Node2D { GlobalPosition = end, ZIndex = 3 };
                     container.AddChildSafely(hexRoot);
-                    var sigil = PixelVfxPrimitives.CreateAdditiveLine(5.5f, cursePurple, crimsonHex, false, 35);
+                    var sigil = PixelVfxPrimitives.CreateAdditiveLine(5.5f, cursePurple, crimsonHex, false, 2);
                     sigil.Points =
                     [
                         new Vector2(0f, 64f), new Vector2(-58f, -38f),
@@ -293,12 +293,12 @@ namespace STS2_WineFox.VFX
                 var curveSign = index % 2 == 0 ? -1f : 1f;
                 var control = start.Lerp(end, 0.45f) + perp * (curveSign * 115f);
 
-                var outerTrail = PixelVfxPrimitives.CreateAdditiveLine(32f, new Color(violetGlow, 0f), pinkBright, true, 33);
-                var innerTrail = PixelVfxPrimitives.CreateAdditiveLine(13f, new Color(pinkBright, 0f), coreWhite, true, 33);
+                var outerTrail = PixelVfxPrimitives.CreateAdditiveLine(32f, new Color(violetGlow, 0f), pinkBright, true, 1);
+                var innerTrail = PixelVfxPrimitives.CreateAdditiveLine(13f, new Color(pinkBright, 0f), coreWhite, true, 1);
                 container.AddChildSafely(outerTrail);
                 container.AddChildSafely(innerTrail);
 
-                var missile = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 34 };
+                var missile = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 2 };
                 var halo = PixelVfxPrimitives.CreateAdditiveSprite(
                     PixelVfxPrimitives.GlowTexture, violetGlow, new Vector2(1.45f, 0.85f));
                 var dart = new Polygon2D
@@ -419,10 +419,10 @@ namespace STS2_WineFox.VFX
                 var dir = (end - start).Normalized();
                 if (dir == Vector2.Zero)
                     dir = Vector2.Right;
-                var trail = PixelVfxPrimitives.CreateAdditiveLine(16f, new Color(steelSilver, 0f), sparkOrange, true, 33);
+                var trail = PixelVfxPrimitives.CreateAdditiveLine(16f, new Color(steelSilver, 0f), sparkOrange, true, 1);
                 container.AddChildSafely(trail);
 
-                var saw = new Node2D { GlobalPosition = start, ZIndex = 34 };
+                var saw = new Node2D { GlobalPosition = start, ZIndex = 2 };
                 var blurRing = PixelVfxPrimitives.CreateAdditiveSprite(
                     PixelVfxPrimitives.RingTexture, steelSilver, Vector2.One * 1.05f);
                 saw.AddChild(blurRing);
@@ -530,7 +530,7 @@ namespace STS2_WineFox.VFX
                     {
                         GlobalPosition = start,
                         Visible = delay <= 0f,
-                        ZIndex = 34,
+                        ZIndex = 2,
                     };
 
                     var fill = new Sprite2D
@@ -654,10 +654,10 @@ namespace STS2_WineFox.VFX
 
             PixelVfxPrimitives.SpawnMuzzleFlash(container, start, frostWhite, iceCyan, 0.95f, 0.16f);
 
-            var trail = PixelVfxPrimitives.CreateAdditiveLine(30f, new Color(deepIce, 0f), iceCyan, true, 33);
+            var trail = PixelVfxPrimitives.CreateAdditiveLine(30f, new Color(deepIce, 0f), iceCyan, true, 1);
             container.AddChildSafely(trail);
 
-            var orb = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 34 };
+            var orb = new Node2D { GlobalPosition = start, Scale = Vector2.One * 1.85f, ZIndex = 2 };
             var halo = PixelVfxPrimitives.CreateAdditiveSprite(
                 PixelVfxPrimitives.GlowTexture, deepIce, Vector2.One * 1.35f);
             var crystal = new Polygon2D
@@ -713,20 +713,20 @@ namespace STS2_WineFox.VFX
 
                 var crystalCount = shatteredBurn ? 9 : 6;
                 var flakeRadius = shatteredBurn ? 128f : 86f;
-                var flakeRoot = new Node2D { GlobalPosition = end, ZIndex = 35 };
+                var flakeRoot = new Node2D { GlobalPosition = end, ZIndex = 3 };
                 container.AddChildSafely(flakeRoot);
                 for (var arm = 0; arm < 3; arm++)
                 {
                     var ang = arm * Mathf.Pi / 3f;
                     var d = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                     var p = new Vector2(-d.Y, d.X);
-                    var bar = PixelVfxPrimitives.CreateAdditiveLine(shatteredBurn ? 7.5f : 5.5f, iceCyan, frostWhite, false, 35);
+                    var bar = PixelVfxPrimitives.CreateAdditiveLine(shatteredBurn ? 7.5f : 5.5f, iceCyan, frostWhite, false, 2);
                     bar.Points = [-d * flakeRadius, d * flakeRadius];
                     flakeRoot.AddChild(bar);
                     foreach (var sign in new[] { -1f, 1f })
                     {
                         var twigPos = d * (flakeRadius * 0.56f * sign);
-                        var twig = PixelVfxPrimitives.CreateAdditiveLine(4.5f, iceCyan, frostWhite, false, 35);
+                        var twig = PixelVfxPrimitives.CreateAdditiveLine(4.5f, iceCyan, frostWhite, false, 2);
                         twig.Points =
                         [
                             twigPos + (d * 0.6f + p * 0.8f) * (flakeRadius * 0.28f * sign),
@@ -809,10 +809,10 @@ namespace STS2_WineFox.VFX
 
             PixelVfxPrimitives.SpawnMuzzleFlash(container, start, flameWhite, flameOrange, 0.95f, 0.15f);
 
-            var trail = PixelVfxPrimitives.CreateAdditiveLine(28f, new Color(flameRed, 0f), flameOrange, true, 33);
+            var trail = PixelVfxPrimitives.CreateAdditiveLine(28f, new Color(flameRed, 0f), flameOrange, true, 1);
             container.AddChildSafely(trail);
 
-            var bolt = new Node2D { GlobalPosition = start, Rotation = dir.Angle(), Scale = Vector2.One * 1.85f, ZIndex = 34 };
+            var bolt = new Node2D { GlobalPosition = start, Rotation = dir.Angle(), Scale = Vector2.One * 1.85f, ZIndex = 2 };
             var halo = PixelVfxPrimitives.CreateAdditiveSprite(
                 PixelVfxPrimitives.GlowTexture, flameRed, new Vector2(1.4f, 0.85f));
             var core = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -869,7 +869,7 @@ namespace STS2_WineFox.VFX
                         1.45f,
                         0.46f,
                         additive: sm % 2 != 0,
-                        zIndex: sm % 2 == 0 ? 33 : 35);
+                        zIndex: sm % 2 == 0 ? 1 : 3);
                 }
 
                 for (var i = 0; i < 14; i++)
@@ -921,12 +921,12 @@ namespace STS2_WineFox.VFX
                     dir = Vector2.Right;
                 var angle = dir.Angle();
 
-                var trailOuter = PixelVfxPrimitives.CreateAdditiveLine(24f, new Color(alertAmber, 0f), alertCyan, true, 33);
-                var trailCore = PixelVfxPrimitives.CreateAdditiveLine(10f, new Color(alertCyan, 0f), coreWhite, true, 34);
+                var trailOuter = PixelVfxPrimitives.CreateAdditiveLine(24f, new Color(alertAmber, 0f), alertCyan, true, 1);
+                var trailCore = PixelVfxPrimitives.CreateAdditiveLine(10f, new Color(alertCyan, 0f), coreWhite, true, 2);
                 container.AddChildSafely(trailOuter);
                 container.AddChildSafely(trailCore);
 
-                var dart = new Node2D { GlobalPosition = start, Rotation = angle, Scale = Vector2.One * 1.65f, ZIndex = 35 };
+                var dart = new Node2D { GlobalPosition = start, Rotation = angle, Scale = Vector2.One * 1.65f, ZIndex = 3 };
                 var outerChevron = new Polygon2D
                 {
                     Polygon =
@@ -1000,9 +1000,9 @@ namespace STS2_WineFox.VFX
                     PixelVfxPrimitives.SpawnSlashMark(container, end, angle + 0.65f, 148f, 22f, alertCyan, coreWhite, 0.22f);
                     PixelVfxPrimitives.SpawnSlashMark(container, end, angle - 0.65f, 148f, 22f, alertAmber, coreWhite, 0.22f);
 
-                    var reticle = new Node2D { GlobalPosition = end, ZIndex = 35 };
+                    var reticle = new Node2D { GlobalPosition = end, ZIndex = 3 };
                     container.AddChildSafely(reticle);
-                    var diamond = PixelVfxPrimitives.CreateAdditiveLine(5f, alertCyan, alertAmber, false, 35);
+                    var diamond = PixelVfxPrimitives.CreateAdditiveLine(5f, alertCyan, alertAmber, false, 2);
                     diamond.Points = PixelVfxPrimitives.BuildPolygonRingPoints(62f, 62f, 4);
                     reticle.AddChild(diamond);
                     var rt = reticle.CreateTween();

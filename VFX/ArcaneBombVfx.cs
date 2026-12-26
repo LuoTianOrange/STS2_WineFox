@@ -67,7 +67,7 @@ namespace STS2_WineFox.VFX
             {
                 GlobalPosition = start,
                 Visible = delay <= 0f,
-                ZIndex = 34,
+                ZIndex = 2,
             };
 
             var aura = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -183,7 +183,7 @@ namespace STS2_WineFox.VFX
                     isSmoke ? 0.44f : 0.32f,
                     additive: !isSmoke,
                     delay: p * 0.015f,
-                    zIndex: isSmoke ? 33 : 35);
+                    zIndex: isSmoke ? 1 : 3);
             }
 
             for (var i = 0; i < 6; i++)
@@ -196,7 +196,7 @@ namespace STS2_WineFox.VFX
                     GlobalPosition = position + new Vector2(
                         (float)GD.RandRange(-36.0, 36.0),
                         (float)GD.RandRange(-28.0, 28.0)),
-                    ZIndex = 31,
+                    ZIndex = 0,
                 };
                 container.AddChildSafely(smoke);
 
@@ -267,7 +267,7 @@ namespace STS2_WineFox.VFX
                 Vector2.One * 3.8f,
                 nearest: true);
             bomblet.GlobalPosition = start;
-            bomblet.ZIndex = 35;
+            bomblet.ZIndex = 3;
             container.AddChildSafely(bomblet);
 
             var finalPos = start;

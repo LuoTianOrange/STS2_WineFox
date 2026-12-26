@@ -60,14 +60,14 @@ namespace STS2_WineFox.VFX
 
             PixelVfxPrimitives.SpawnMuzzleFlash(container, wandPos, coreColor, primaryColor, 0.85f, 0.16f);
 
-            var root = new Node2D { GlobalPosition = center, ZIndex = 34 };
+            var root = new Node2D { GlobalPosition = center, ZIndex = 2 };
             container.AddChildSafely(root);
 
             var domeGlow = PixelVfxPrimitives.CreateAdditiveSprite(
                 PixelVfxPrimitives.GlowTexture, outerColor, Vector2.One * (4.1f * scale));
-            var hexLine = PixelVfxPrimitives.CreateAdditiveLine(7.5f, primaryColor, coreColor, false, 35);
+            var hexLine = PixelVfxPrimitives.CreateAdditiveLine(7.5f, primaryColor, coreColor, false, 2);
             hexLine.Points = PixelVfxPrimitives.BuildPolygonRingPoints(128f * scale, 148f * scale, sides);
-            var innerLine = PixelVfxPrimitives.CreateAdditiveLine(4.5f, coreColor, primaryColor, false, 35);
+            var innerLine = PixelVfxPrimitives.CreateAdditiveLine(4.5f, coreColor, primaryColor, false, 2);
             innerLine.Points = PixelVfxPrimitives.BuildPolygonRingPoints(102f * scale, 118f * scale, sides);
 
             root.AddChild(domeGlow);
@@ -121,7 +121,7 @@ namespace STS2_WineFox.VFX
             var eclipseBlack = new Color(0.04f, 0.02f, 0.08f, 0.98f);
             var diamondWhite = new Color(1f, 0.98f, 0.88f, 1f);
 
-            var root = new Node2D { GlobalPosition = center, ZIndex = 35 };
+            var root = new Node2D { GlobalPosition = center, ZIndex = 2 };
             container.AddChildSafely(root);
 
             var coronaGlow = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -183,7 +183,7 @@ namespace STS2_WineFox.VFX
                         PixelVfxPrimitives.PixelCrossTexture, w % 2 == 0 ? coronaGold : diamondWhite,
                         Vector2.One * 3.6f, nearest: true);
                     wisp.GlobalPosition = from;
-                    wisp.ZIndex = 36;
+                    wisp.ZIndex = 3;
                     container.AddChildSafely(wisp);
 
                     var ctrl = from.Lerp(to, 0.5f) + new Vector2(0f, (float)GD.RandRange(-130.0, -40.0));
@@ -226,7 +226,7 @@ namespace STS2_WineFox.VFX
             var center = targetNode.VfxSpawnPosition;
             var scale = PixelVfxPrimitives.ResolveCreatureVisualScale(targetNode);
 
-            var column = PixelVfxPrimitives.CreateAdditiveLine(105f * scale, new Color(healGreen, 0f), new Color(healGreen, 0.55f), false, 33);
+            var column = PixelVfxPrimitives.CreateAdditiveLine(105f * scale, new Color(healGreen, 0f), new Color(healGreen, 0.55f), false, 1);
             column.Points = [center + new Vector2(0f, -210f * scale), center + new Vector2(0f, 105f * scale)];
             container.AddChildSafely(column);
             PixelVfxPrimitives.FadeAndFreeLine(column, 0.45f);
@@ -269,7 +269,7 @@ namespace STS2_WineFox.VFX
                 var center = enemyNode.VfxSpawnPosition;
                 var scale = PixelVfxPrimitives.ResolveCreatureVisualScale(enemyNode);
 
-                var ring = PixelVfxPrimitives.CreateAdditiveLine(7.5f, hexPurple, hexCrimson, false, 35);
+                var ring = PixelVfxPrimitives.CreateAdditiveLine(7.5f, hexPurple, hexCrimson, false, 2);
                 ring.Points = PixelVfxPrimitives.BuildPolygonRingPoints(112f * scale, 36f * scale, 12);
                 ring.GlobalPosition = center + new Vector2(0f, -85f * scale);
                 container.AddChildSafely(ring);
@@ -317,7 +317,7 @@ namespace STS2_WineFox.VFX
                     i % 3 == 0 ? runeGold : i % 3 == 1 ? runeCyan : runeViolet,
                     Vector2.One * 3.0f, nearest: true);
                 spark.GlobalPosition = wandPos + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                spark.ZIndex = 35;
+                spark.ZIndex = 2;
                 container.AddChildSafely(spark);
 
                 var pull = spark.CreateTween();
@@ -354,11 +354,11 @@ namespace STS2_WineFox.VFX
             var irisMagenta = new Color(0.95f, 0.48f, 1f, 0.96f);
             var coreWhite = new Color(0.98f, 0.92f, 1f, 1f);
 
-            var root = new Node2D { GlobalPosition = pos, ZIndex = 35 };
+            var root = new Node2D { GlobalPosition = pos, ZIndex = 2 };
             container.AddChildSafely(root);
 
-            var upperLid = PixelVfxPrimitives.CreateAdditiveLine(7f, eyePurple, coreWhite, false, 35);
-            var lowerLid = PixelVfxPrimitives.CreateAdditiveLine(7f, eyePurple, coreWhite, false, 35);
+            var upperLid = PixelVfxPrimitives.CreateAdditiveLine(7f, eyePurple, coreWhite, false, 2);
+            var lowerLid = PixelVfxPrimitives.CreateAdditiveLine(7f, eyePurple, coreWhite, false, 2);
             var iris = PixelVfxPrimitives.CreateAdditiveSprite(
                 PixelVfxPrimitives.RingTexture, irisMagenta, Vector2.One * (0.45f * scale));
             var pupil = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -500,7 +500,7 @@ namespace STS2_WineFox.VFX
                 {
                     GlobalPosition = targetPos + new Vector2(0f, 44f * scale),
                     Visible = delay <= 0f,
-                    ZIndex = 34,
+                    ZIndex = 2,
                 };
 
                 Vector2[] hexOutline =
@@ -518,9 +518,9 @@ namespace STS2_WineFox.VFX
                     Polygon = hexOutline,
                     Color = slabFill,
                 };
-                var border = PixelVfxPrimitives.CreateAdditiveLine(4.5f, runeViolet, runeCyan, false, 34);
+                var border = PixelVfxPrimitives.CreateAdditiveLine(4.5f, runeViolet, runeCyan, false, 1);
                 border.Points = [.. hexOutline, hexOutline[0]];
-                var glyph = PixelVfxPrimitives.CreateAdditiveLine(3.2f, runeCyan, coreWhite, false, 35);
+                var glyph = PixelVfxPrimitives.CreateAdditiveLine(3.2f, runeCyan, coreWhite, false, 2);
                 glyph.Points =
                 [
                     new Vector2(0f, -h * 0.62f),
@@ -596,7 +596,7 @@ namespace STS2_WineFox.VFX
                     Color = i % 2 == 0 ? manaCyan : manaAzure,
                     Material = PixelVfxPrimitives.AdditiveMaterial,
                     GlobalPosition = center + new Vector2(Mathf.Cos(startAngle), Mathf.Sin(startAngle)) * startRadius,
-                    ZIndex = 35,
+                    ZIndex = 2,
                 };
                 container.AddChildSafely(crystal);
 
@@ -622,11 +622,11 @@ namespace STS2_WineFox.VFX
                 }));
             }
 
-            var pillar = new Node2D { GlobalPosition = center, ZIndex = 34 };
+            var pillar = new Node2D { GlobalPosition = center, ZIndex = 2 };
             container.AddChildSafely(pillar);
 
-            var rayOuter = PixelVfxPrimitives.CreateAdditiveLine(42f * scale, new Color(manaAzure, 0f), manaCyan, false, 34);
-            var rayCore = PixelVfxPrimitives.CreateAdditiveLine(16f * scale, new Color(manaCyan, 0f), coreWhite, false, 35);
+            var rayOuter = PixelVfxPrimitives.CreateAdditiveLine(42f * scale, new Color(manaAzure, 0f), manaCyan, false, 1);
+            var rayCore = PixelVfxPrimitives.CreateAdditiveLine(16f * scale, new Color(manaCyan, 0f), coreWhite, false, 2);
             rayOuter.Points = [new Vector2(0f, 65f * scale), new Vector2(0f, -165f * scale)];
             rayCore.Points = [new Vector2(0f, 65f * scale), new Vector2(0f, -165f * scale)];
             pillar.AddChild(rayOuter);

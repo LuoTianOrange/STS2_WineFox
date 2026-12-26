@@ -167,7 +167,7 @@ namespace STS2_WineFox.VFX
             Color startColor,
             Color endColor,
             bool tapered = false,
-            int zIndex = 34)
+            int zIndex = 2)
         {
             var gradient = new Gradient();
             gradient.SetColor(0, startColor);
@@ -233,7 +233,7 @@ namespace STS2_WineFox.VFX
             float duration = 0.16f)
         {
             var scaled = size * 1.75f;
-            var root = new Node2D { GlobalPosition = globalPosition, ZIndex = 34 };
+            var root = new Node2D { GlobalPosition = globalPosition, ZIndex = 2 };
             parent.AddChildSafely(root);
 
             var halo = CreateAdditiveSprite(GlowTexture, outerColor, Vector2.One * (0.45f * scaled));
@@ -271,7 +271,7 @@ namespace STS2_WineFox.VFX
         {
             var ring = CreateAdditiveSprite(RingTexture, color, Vector2.One * (startScale * 1.75f));
             ring.GlobalPosition = globalPosition;
-            ring.ZIndex = 32;
+            ring.ZIndex = 1;
             parent.AddChildSafely(ring);
 
             var tween = ring.CreateTween();
@@ -311,7 +311,7 @@ namespace STS2_WineFox.VFX
                 Vector2.One * visualScale,
                 nearest: true);
             spark.GlobalPosition = globalPosition;
-            spark.ZIndex = 35;
+            spark.ZIndex = 3;
             parent.AddChildSafely(spark);
 
             var startPos = globalPosition;
@@ -354,7 +354,7 @@ namespace STS2_WineFox.VFX
             float gravity = 520f,
             float angularSpeed = 10f,
             bool additive = false,
-            int zIndex = 35)
+            int zIndex = 3)
         {
             var shard = new Polygon2D
             {
@@ -400,7 +400,7 @@ namespace STS2_WineFox.VFX
             Color coreColor,
             float duration = 0.22f)
         {
-            var root = new Node2D { GlobalPosition = center, Rotation = angle, ZIndex = 35 };
+            var root = new Node2D { GlobalPosition = center, Rotation = angle, ZIndex = 3 };
             parent.AddChildSafely(root);
 
             var halfL = length * 0.5f;
@@ -460,7 +460,7 @@ namespace STS2_WineFox.VFX
             float duration,
             bool additive = false,
             float delay = 0f,
-            int zIndex = 34)
+            int zIndex = 2)
         {
             var puff = new Sprite2D
             {
@@ -521,7 +521,7 @@ namespace STS2_WineFox.VFX
             float lineWidth = 14f,
             float squashY = 0.28f,
             float delay = 0f,
-            int zIndex = 33)
+            int zIndex = 1)
         {
             var ring = CreateAdditiveLine(lineWidth, color, color, false, zIndex);
             ring.GlobalPosition = globalPosition;
@@ -572,7 +572,7 @@ namespace STS2_WineFox.VFX
                 new Color(outerColor.R, outerColor.G, outerColor.B, 0.72f),
                 new Vector2(2.4f, 1.35f) * heightScale);
             hearth.GlobalPosition = center + new Vector2(0f, 18f * heightScale);
-            hearth.ZIndex = 33;
+            hearth.ZIndex = 1;
             parent.AddChildSafely(hearth);
 
             var ht = hearth.CreateTween();
@@ -596,7 +596,7 @@ namespace STS2_WineFox.VFX
                 var scaleFactor = (float)GD.RandRange(0.95, 1.48) * heightScale * (1.12f - Mathf.Abs(frac - 0.5f) * 0.45f);
                 var lean = (float)GD.RandRange(-0.22, 0.22);
 
-                var flame = new Node2D { GlobalPosition = basePos, Rotation = lean, ZIndex = 34 };
+                var flame = new Node2D { GlobalPosition = basePos, Rotation = lean, ZIndex = 2 };
                 var outerSprite = CreateAdditiveSprite(
                     FlameTexture,
                     outerColor,
@@ -671,11 +671,11 @@ namespace STS2_WineFox.VFX
             int segments = 6,
             float jitter = 18f)
         {
-            var holder = new Node2D { ZIndex = 35 };
+            var holder = new Node2D { ZIndex = 2 };
             parent.AddChildSafely(holder);
 
-            var outer = CreateAdditiveLine(width, outerColor, outerColor, false, 35);
-            var core = CreateAdditiveLine(width * 0.42f, coreColor, coreColor, false, 35);
+            var outer = CreateAdditiveLine(width, outerColor, outerColor, false, 0);
+            var core = CreateAdditiveLine(width * 0.42f, coreColor, coreColor, false, 1);
             holder.AddChild(outer);
             holder.AddChild(core);
 
@@ -719,7 +719,7 @@ namespace STS2_WineFox.VFX
             Color color,
             float duration = 0.42f)
         {
-            var line = CreateAdditiveLine(width, new Color(color, 0.25f), color, true, 34);
+            var line = CreateAdditiveLine(width, new Color(color, 0.25f), color, true, 2);
             line.Points = [start, start];
             parent.AddChildSafely(line);
 
@@ -752,7 +752,7 @@ namespace STS2_WineFox.VFX
             Color coreColor,
             float duration = 0.24f)
         {
-            var root = new Node2D { GlobalPosition = center, ZIndex = 35 };
+            var root = new Node2D { GlobalPosition = center, ZIndex = 3 };
             parent.AddChildSafely(root);
 
             for (var i = 0; i < spikeCount; i++)

@@ -64,7 +64,7 @@ namespace STS2_WineFox.VFX
                 GlobalPosition = start,
                 Rotation = angle,
                 Scale = Vector2.One * 1.85f,
-                ZIndex = 34,
+                ZIndex = 2,
             };
 
             var outerHalo = PixelVfxPrimitives.CreateAdditiveSprite(
@@ -172,7 +172,7 @@ namespace STS2_WineFox.VFX
                 BeginCapMode = Line2D.LineCapMode.Round,
                 EndCapMode = Line2D.LineCapMode.Round,
                 Material = PixelVfxPrimitives.AdditiveMaterial,
-                ZIndex = 33,
+                ZIndex = 1,
             };
         }
 
