@@ -11,6 +11,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Cards.DynamicVars;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -49,6 +50,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             var origin = context.OriginalCard as Meteor;
             var applications = 1 + Math.Max(0, origin?.ExtraBurnApplications ?? ExtraBurnApplications);
+
+            MagicBeamAndStrikeSpellVfx.PlayMeteor(owner.Creature, ResolveSpellTargets(context));
 
             await DealSpellDamage(context, DynamicVars.Damage.BaseValue);
 

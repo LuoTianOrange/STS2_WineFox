@@ -7,6 +7,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Combat.Magic;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -36,6 +37,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             var owner = context.Owner?.Creature;
             if (owner == null)
                 return;
+
+            MagicSupportAndShieldSpellVfx.PlayArcaneBarrier(owner);
 
             var extra = MagicWineFoxSpellCmd.CountLoadedSpells(context.Owner) * 3m;
 

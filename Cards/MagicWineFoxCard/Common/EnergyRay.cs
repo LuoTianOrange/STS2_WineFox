@@ -12,6 +12,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -53,25 +54,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
                 .FromCard(context.SourceCard, context.Play)
-                .WithAttackerAnim("Cast", 0.5f)
+                .WithAttackerAnim("Cast", 0.35f)
                 .BeforeDamage(async () =>
                 {
                     var beamTarget = targets[^1];
-                    var beam = NHyperbeamVfx.Create(owner.Creature, beamTarget);
-
-                    if (beam != null)
-                    {
-                        NCombatRoom.Instance?.CombatVfxContainer.AddChildSafely(beam);
-                        await Cmd.Wait(0.5f);
-                    }
-
-                    foreach (var enemy in targets)
-                    {
-                        var impact = NHyperbeamImpactVfx.Create(owner.Creature, enemy);
-
-                        if (impact != null)
-                            NCombatRoom.Instance?.CombatVfxContainer.AddChildSafely(impact);
-                    }
+                    await EnergyRayVfx.PlayAsync(owner.Creature, beamTarget, targets);
                 });
 
             if (context.TargetsAllEnemies)

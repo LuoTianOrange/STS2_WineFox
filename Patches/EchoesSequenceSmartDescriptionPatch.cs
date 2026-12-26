@@ -30,6 +30,9 @@ namespace STS2_WineFox.Patches
                 case ReproductionPower reproduction:
                     reproduction.AddBoundSpellArg(__result);
                     break;
+                case ArcaneStasisPower stasis:
+                    stasis.AddSuspendedPowersArg(__result);
+                    break;
             }
         }
     }

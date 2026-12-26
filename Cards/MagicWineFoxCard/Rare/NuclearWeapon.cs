@@ -10,6 +10,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -53,6 +54,14 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             var hits = 1 + Math.Max(0, context.ExtraDamageStrikes);
 
+            var vfxTargets = context.TargetsAllEnemies && owner.Creature.CombatState is { } vfxState
+                ? vfxState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList()
+                : ResolveSpellTarget(context) is { } vfxSingle
+                    ? [vfxSingle]
+                    : new List<Creature>();
+            if (vfxTargets.Count > 0)
+                MagicBeamAndStrikeSpellVfx.PlayNuclearWeapon(owner.Creature, vfxTargets, x);
+
             var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue * x))
                 .FromCard(context.SourceCard, context.Play)
                 .WithHitCount(hits);
@@ -81,7 +90,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             {
                 var dazed = combatState.CreateCard<Dazed>(owner);
                 var dazedInstance = await CardPileCmd.AddGeneratedCardToCombat(
-                    dazed, PileType.Draw, owner, CardPilePosition.Random);
+                    dazed, PileType.Discard, owner);
                 CardCmd.PreviewCardPileAdd(dazedInstance);
             }
         }

@@ -7,6 +7,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Combat.Magic;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -68,6 +69,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             if (block <= 0m)
                 return;
+
+            MagicSupportAndShieldSpellVfx.PlayPureShield(owner);
 
             await CreatureCmd.GainBlock(owner, block, ValueProp.Move, context.Play);
         }

@@ -10,6 +10,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Cards.WineFoxCard;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -55,6 +56,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             var damage = DynamicVars.Damage.BaseValue;
             var decay = DynamicVars["Decay"].BaseValue;
             var vulnerable = DynamicVars.Vulnerable.BaseValue;
+
+            var hitChain = targets
+                .TakeWhile((_, index) => damage - decay * index > 0m)
+                .ToList();
+            if (hitChain.Count > 0)
+                MagicBeamAndStrikeSpellVfx.PlayChainLightning(ownerCreature, hitChain);
 
             for (var index = 0; index < targets.Count; index++)
             {

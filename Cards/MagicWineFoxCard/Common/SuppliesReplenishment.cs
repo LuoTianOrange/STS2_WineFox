@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -34,7 +35,15 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (context.Owner is not { } owner)
                 return;
 
-            await CardPileCmd.Draw(context.ChoiceContext, 1, owner);
+            if (owner.Creature is { } caster)
+                MagicSupportAndShieldSpellVfx.PlaySuppliesReplenishment(caster);
+
+            await MagicWineFoxSpellCmd.DrawForSpellRelease(
+                context.ChoiceContext,
+                owner,
+                1m,
+                context.IsTurnEnd,
+                context.SourceCard);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

@@ -32,6 +32,7 @@ namespace STS2_WineFox
             //魔法酒狐专用能量图标
             public const string MagicEnergyIcon = Root + "/winefox/magic_winefox_energy_icon.png";
             public const string CharacterVisualsScene = ScenesRoot + "/combat/winefox_combat.tscn";
+            public const string MagicCharacterVisualsScene = ScenesRoot + "/magic_winefox/combat/magic_winefox_combat.tscn";
             public const string StandeeNewSkeleton = ScenesRoot + "/combat/new_winefox_combat_atlas.tres";
             public const string StandeeOldSkeleton = ScenesRoot + "/combat/winefox_combat_atlas.tres";
             public const string StandeeDiePortrait = Root + "/winefox/winefox_die.png";

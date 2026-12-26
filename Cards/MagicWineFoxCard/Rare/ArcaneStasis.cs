@@ -1,7 +1,6 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
-using MegaCrit.Sts2.Core.HoverTips;
 using STS2_WineFox.Cards.WineFoxCard;
 using STS2_WineFox.Character;
 using STS2_WineFox.Powers;
@@ -19,11 +18,6 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             CardKeyword.Exhaust,
         ];
 
-        protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
-        [
-            HoverTipFactory.FromPower<ArcaneStasisPower>(),
-        ];
-
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardArcaneStasis);
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
@@ -31,30 +25,24 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (play.Target is not { IsAlive: true } target || Owner?.Creature is not { } caster)
                 return;
 
+            var existing = target.GetPower<ArcaneStasisPower>();
             var removable = target.Powers
                 .Where(power => ArcaneStasisPower.IsRemovableBuff(power, target))
                 .ToList();
 
-            if (removable.Count == 0)
+            if (removable.Count == 0 && existing == null)
                 return;
 
             var suspended = new List<ArcaneStasisPower.SuspendedBuff>(removable.Count);
 
             foreach (var power in removable)
             {
-                suspended.Add(new(power.Id, power.Amount, power.Applier));
+                suspended.Add(ArcaneStasisPower.SuspendedBuff.Capture(power));
                 await PowerCmd.Remove(power);
             }
 
             if (!target.IsAlive)
                 return;
-
-            var existing = target.GetPower<ArcaneStasisPower>();
-            if (existing != null)
-            {
-                existing.RecordSuspended(suspended);
-                return;
-            }
 
             var applied = await PowerCmd.Apply<ArcaneStasisPower>(
                 choiceContext,
@@ -63,7 +51,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 caster,
                 this);
 
-            applied?.RecordSuspended(suspended);
+            if (suspended.Count > 0)
+                (applied ?? target.GetPower<ArcaneStasisPower>())?.RecordSuspended(suspended);
         }
 
         protected override void OnUpgrade()

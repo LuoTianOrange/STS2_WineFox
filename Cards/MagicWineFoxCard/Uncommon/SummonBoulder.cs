@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Models.Cards;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -41,6 +42,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             if (target == null)
                 return;
+
+            MagicBeamAndStrikeSpellVfx.PlaySummonBoulder(owner.Creature, target);
 
             rock.AddKeyword(CardKeyword.Exhaust);
 

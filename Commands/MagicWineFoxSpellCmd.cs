@@ -273,7 +273,10 @@ namespace STS2_WineFox.Commands
                     overload.OverloadCount = overloadCount;
 
                     await overload.CastAsSpell(new(
-                        choiceContext, owner, null, entry.Card, sourceCard, overloadState));
+                        choiceContext, owner, null, entry.Card, sourceCard, overloadState)
+                    {
+                        IsTurnEnd = isTurnEnd
+                    });
                 }
             }
 
@@ -284,7 +287,7 @@ namespace STS2_WineFox.Commands
             var preserved = spells.Count > 0
                 ? await ResolveSpellChain(
                     choiceContext, owner, fallbackTarget, sourceCard, spells,
-                    power.SlotCapacity * castCount, castCount)
+                    power.SlotCapacity * castCount, castCount, isTurnEnd)
                 : [];
 
             if (owner.Creature is { } refluxSource &&
@@ -411,6 +414,34 @@ namespace STS2_WineFox.Commands
         /// <summary>
         ///     顺序释放：累积修正 → 遇法术按次数施放 → 清空累积器。
         /// </summary>
+        public static async Task DrawForSpellRelease(
+            PlayerChoiceContext choiceContext,
+            Player? owner,
+            decimal count,
+            bool isTurnEnd,
+            CardModel? sourceCard = null)
+        {
+            if (owner is null || count <= 0m)
+                return;
+
+            var deferToNextTurn = isTurnEnd || owner.PlayerCombatState?.Phase == PlayerTurnPhase.End;
+            if (!deferToNextTurn)
+            {
+                await CardPileCmd.Draw(choiceContext, count, owner);
+                return;
+            }
+
+            if (owner.Creature is not { } creature || CombatManager.Instance.ShouldSkipCombatEffect || !creature.IsAlive)
+                return;
+
+            await PowerCmd.Apply<DrawCardsNextTurnPower>(
+                choiceContext,
+                creature,
+                count,
+                creature,
+                sourceCard);
+        }
+
         private static async Task<IReadOnlyList<MagicWineFoxSpellSlotSnapshot>> ResolveSpellChain(
             PlayerChoiceContext choiceContext,
             Player owner,
@@ -418,7 +449,8 @@ namespace STS2_WineFox.Commands
             CardModel? sourceCard,
             IReadOnlyList<MagicWineFoxSpellSlotSnapshot> spells,
             int releaseBudget,
-            int rounds)
+            int rounds,
+            bool isTurnEnd = false)
         {
             var modifiers = new MagicWineFoxSpellModifierState();
             var used = 0;
@@ -472,7 +504,8 @@ namespace STS2_WineFox.Commands
                                 sourceCard,
                                 fallbackTarget,
                                 history[rewind],
-                                replayState);
+                                replayState,
+                                isTurnEnd);
 
                             replayState = CreateReplayState(modifiers);
                         }
@@ -498,7 +531,7 @@ namespace STS2_WineFox.Commands
 
                         SpellCastTrace.Step($"apply modifier {SpellCastTrace.Name(snapshot)}");
                         if (modifiers.DrawForModifierEntries && modifiers.DrawCount > 0m)
-                            await CardPileCmd.Draw(choiceContext, modifiers.DrawCount, owner);
+                            await DrawForSpellRelease(choiceContext, owner, modifiers.DrawCount, isTurnEnd, snapshot.Card);
 
                         continue;
                     }
@@ -542,7 +575,7 @@ namespace STS2_WineFox.Commands
                     if (CombatManager.Instance.ShouldSkipCombatEffect)
                         break;
 
-                    await CastSpellEntry(choiceContext, owner, sourceCard, fallbackTarget, snapshot, modifiers);
+                    await CastSpellEntry(choiceContext, owner, sourceCard, fallbackTarget, snapshot, modifiers, isTurnEnd);
                     cast.Add(snapshot);
 
                     used += modifiers.BudgetCost;
@@ -960,7 +993,8 @@ namespace STS2_WineFox.Commands
             CardModel? sourceCard,
             Creature? fallbackTarget,
             MagicWineFoxSpellSlotSnapshot snapshot,
-            MagicWineFoxSpellModifierState state)
+            MagicWineFoxSpellModifierState state,
+            bool isTurnEnd = false)
         {
             if (snapshot.Card is not IMagicWineFoxSpellCard spellCard)
                 return;
@@ -1001,7 +1035,10 @@ namespace STS2_WineFox.Commands
                 sourceCard,
                 state,
                 snapshot.SourcePlay,
-                snapshot.SourceCard);
+                snapshot.SourceCard)
+            {
+                IsTurnEnd = isTurnEnd
+            };
 
             SpellCastTrace.Step(
                 $"cast {SpellCastTrace.Name(snapshot)} casts={state.CastCount} " +
@@ -1049,7 +1086,8 @@ namespace STS2_WineFox.Commands
                                 snapshot.SourcePlay,
                                 snapshot.SourceCard)
                             {
-                                DamageScale = state.SecondaryCastRatio
+                                DamageScale = state.SecondaryCastRatio,
+                                IsTurnEnd = isTurnEnd
                             };
 
                             await spellCard.CastAsSpell(secondaryContext);
@@ -1074,7 +1112,7 @@ namespace STS2_WineFox.Commands
                     await NotifyReleaseObserversAsync(casterPlayer, frame, false);
 
                     if (state.DrawCount > 0m)
-                        await CardPileCmd.Draw(choiceContext, state.DrawCount, casterPlayer);
+                        await DrawForSpellRelease(choiceContext, casterPlayer, state.DrawCount, isTurnEnd, snapshot.Card);
                 }
             }
             finally

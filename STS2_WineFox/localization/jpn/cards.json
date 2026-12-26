@@ -435,7 +435,7 @@
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.title": "充能盾",
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.description": "[gold]装填[/gold]：{Block:diff()}の[gold]ブロック[/gold]を得る。この呪文が[gold]スペル修正[/gold]の影響を受けているなら、次のターン開始時に再[gold]装填[/gold]する。",
   "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.title": "戦術核弾頭",
-  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：すべての敵に{Damage:diff()}×Xのダメージを与え、{Burn:diff()}×Xの[gold]燃焼[/gold]を付与する。解放時、[gold]めまい[/gold]X枚を[gold]山札[/gold]に混ぜる。",
+  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]装填[/gold]：すべての敵に{Damage:diff()}×Xのダメージを与え、{Burn:diff()}×Xの[gold]燃焼[/gold]を付与する。解放時、[gold]めまい[/gold]X枚を[gold]捨て札[/gold]に加える。",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.title": "マナ吸収",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.description": "{Damage:diff()}のダメージを与える。[gold]マナ回復{IfUpgraded:show:+|}[/gold]を1枚手札に加える。",
   "STS2_WINE_FOX_CARD_EMERGENCY_PROCEDURE.title": "応急術式",

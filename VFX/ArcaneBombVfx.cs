@@ -1,31 +1,31 @@
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
 using STS2_WineFox.Utils;
-using STS2_WineFox.Cards.WineFoxCard;
 
 namespace STS2_WineFox.VFX
 {
-    /// <summary>
-    ///     奥术炸弹的释放特效：紫色法术图标从施法者抛向每个目标，落地后炸成一圈向外扩散的碎片与冲击波。
-    ///     纯节点与 Tween 实现，不依赖场景资产。
-    /// </summary>
     public static class ArcaneBombVfx
     {
-        private const float TossUp = 0.14f;
-        private const float TossDown = 0.16f;
+        private const float TossDuration = 0.34f;
         private const float BurstDuration = 0.36f;
-        private const int ShardCount = 10;
+        private const int GlitterSparkCount = 16;
+        private const int SecondaryPopCount = 5;
 
-        private static readonly Color CoreTint = new(0.8f, 0.55f, 1f);
-        private static readonly Color GlowTint = new(0.58f, 0.28f, 1f, 0.55f);
-        private static readonly Color RingTint = new(0.72f, 0.45f, 1f, 0.35f);
+        private static readonly Color CoreWhite = new(1.0f, 0.94f, 1.0f, 1.0f);
+        private static readonly Color MagentaBright = new(1.0f, 0.42f, 0.95f, 0.95f);
+        private static readonly Color ArcaneViolet = new(0.66f, 0.25f, 1.0f, 0.85f);
+        private static readonly Color FuseGold = new(1.0f, 0.82f, 0.32f, 1.0f);
+        private static readonly Color FuseOrange = new(1.0f, 0.48f, 0.16f, 0.95f);
+        private static readonly Color SmokeViolet = new(0.32f, 0.16f, 0.48f, 0.55f);
 
         public static void Play(Creature caster, IReadOnlyList<Creature> targets)
         {
             var room = NCombatRoom.Instance;
-            if (room == null || targets.Count == 0)
+            if (room?.CombatVfxContainer == null || targets.Count == 0)
                 return;
 
             var casterNode = caster.GetCreatureNode();
@@ -36,128 +36,280 @@ namespace STS2_WineFox.VFX
             if (texture == null)
                 return;
 
-            var start = casterNode.GlobalPosition + new Vector2(0f, -95f);
+            var container = room.CombatVfxContainer;
+            var start = MagicWandVfxOrigin.Resolve(casterNode);
 
+            PixelVfxPrimitives.SpawnMuzzleFlash(container, start, CoreWhite, MagentaBright, 0.9f, 0.16f);
+
+            var index = 0;
             foreach (var target in targets)
             {
                 var targetNode = target.GetCreatureNode();
                 if (targetNode == null)
                     continue;
 
-                var end = targetNode.GlobalPosition + new Vector2(0f, -55f);
-                ThrowBomb(room, texture, start, end);
+                var end = targetNode.VfxSpawnPosition;
+                var shake = index == 0;
+                ThrowBomb(container, texture, start, end, index * 0.04f, shake);
+                index++;
             }
         }
 
-        private static void ThrowBomb(NCombatRoom room, Texture2D texture, Vector2 start, Vector2 end)
+        private static void ThrowBomb(
+            Node container,
+            Texture2D texture,
+            Vector2 start,
+            Vector2 end,
+            float delay,
+            bool triggerShake)
         {
-            var bomb = new Node2D { GlobalPosition = start, ZIndex = 30 };
-
-            var glow = new Sprite2D
+            var bomb = new Node2D
             {
-                Texture = texture,
-                Modulate = GlowTint,
-                Scale = Vector2.One * 1.3f,
+                GlobalPosition = start,
+                Visible = delay <= 0f,
+                ZIndex = 34,
             };
 
-            var core = new Sprite2D
+            var aura = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.GlowTexture,
+                ArcaneViolet,
+                Vector2.One * 1.15f);
+            var body = new Sprite2D
             {
                 Texture = texture,
-                Modulate = CoreTint,
-                Scale = Vector2.One * 0.42f,
+                Scale = Vector2.One * 1.25f,
+                TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
             };
+            var fuseGlow = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.GlowTexture,
+                FuseGold,
+                Vector2.One * 0.48f);
+            fuseGlow.Position = new Vector2(0f, -34f);
 
-            bomb.AddChild(glow);
-            bomb.AddChild(core);
-            room.CombatVfxContainer.AddChildSafely(bomb);
+            bomb.AddChild(aura);
+            bomb.AddChild(body);
+            bomb.AddChild(fuseGlow);
+            container.AddChildSafely(bomb);
 
-            var apex = new Vector2((start.X + end.X) * 0.5f, Mathf.Min(start.Y, end.Y) - 70f);
+            var control = new Vector2(
+                (start.X + end.X) * 0.5f,
+                Mathf.Min(start.Y, end.Y) - 145f);
+            var spinDir = end.X >= start.X ? 1f : -1f;
+            var sparkCounter = 0;
 
-            var toss = bomb.CreateTween();
-            toss.TweenProperty(bomb, "global_position", apex, TossUp)
-                .SetTrans(Tween.TransitionType.Quad)
-                .SetEase(Tween.EaseType.Out);
-            toss.TweenProperty(bomb, "global_position", end, TossDown)
-                .SetTrans(Tween.TransitionType.Quad)
-                .SetEase(Tween.EaseType.In);
-            toss.Parallel().TweenProperty(core, "rotation", 3.4f, TossUp + TossDown);
-            toss.TweenCallback(Callable.From(() =>
+            var tween = bomb.CreateTween();
+            if (delay > 0f)
+            {
+                tween.TweenInterval(delay);
+                tween.TweenCallback(Callable.From(() =>
+                {
+                    if (GodotObject.IsInstanceValid(bomb))
+                        bomb.Visible = true;
+                }));
+            }
+
+            tween.TweenMethod(Callable.From<float>(t =>
+            {
+                if (!GodotObject.IsInstanceValid(bomb))
+                    return;
+
+                var omt = 1f - t;
+                var pos = omt * omt * start + 2f * omt * t * control + t * t * end;
+                bomb.GlobalPosition = pos;
+                bomb.Rotation = spinDir * t * 5.4f;
+
+                var fuseScale = 0.36f + 0.16f * Mathf.Sin(t * 48f);
+                fuseGlow.Scale = Vector2.One * fuseScale;
+
+                if (t > 0.72f)
+                {
+                    var flash = 0.5f + 0.5f * Mathf.Sin(t * 60f);
+                    body.Modulate = Colors.White.Lerp(MagentaBright, flash);
+                    aura.Scale = Vector2.One * (1.15f + 0.65f * flash);
+                }
+
+                sparkCounter++;
+                if (sparkCounter % 2 == 0 && GodotObject.IsInstanceValid(container))
+                {
+                    var fuseWorldPos = bomb.GlobalPosition + fuseGlow.Position.Rotated(bomb.Rotation);
+                    var sparkAngle = (float)GD.RandRange(-Mathf.Pi, 0.0);
+                    var sparkSpeed = (float)GD.RandRange(65.0, 165.0);
+                    var vel = new Vector2(Mathf.Cos(sparkAngle), Mathf.Sin(sparkAngle)) * sparkSpeed;
+                    PixelVfxPrimitives.SpawnPixelSpark(
+                        container,
+                        fuseWorldPos,
+                        vel,
+                        sparkCounter % 4 == 0 ? FuseGold : FuseOrange,
+                        (float)GD.RandRange(1.0, 1.6),
+                        (float)GD.RandRange(0.14, 0.24),
+                        gravity: 420f,
+                        flicker: true);
+                }
+            }), 0f, 1f, TossDuration);
+
+            tween.TweenCallback(Callable.From(() =>
             {
                 if (GodotObject.IsInstanceValid(bomb))
                     bomb.QueueFreeSafely();
 
-                if (GodotObject.IsInstanceValid(room) && room.CombatVfxContainer != null)
-                    SpawnExplosion(room, texture, end);
+                if (GodotObject.IsInstanceValid(container))
+                    SpawnGlitterExplosion(container, end, triggerShake);
             }));
         }
 
-        private static void SpawnExplosion(NCombatRoom room, Texture2D texture, Vector2 position)
+        private static void SpawnGlitterExplosion(Node container, Vector2 position, bool triggerShake)
         {
-            var burst = new Node2D { GlobalPosition = position, ZIndex = 30 };
-            room.CombatVfxContainer.AddChildSafely(burst);
+            if (triggerShake)
+                NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Short);
 
-            var flash = new Sprite2D
+            PixelVfxPrimitives.SpawnMuzzleFlash(container, position, CoreWhite, MagentaBright, 1.45f, 0.22f);
+            PixelVfxPrimitives.SpawnFlameTongues(container, position, 5, 1.05f, ArcaneViolet, MagentaBright, CoreWhite, 0.36f);
+
+            for (var p = 0; p < 9; p++)
             {
-                Texture = texture,
-                Modulate = CoreTint,
-                Scale = Vector2.One * 0.7f,
-            };
-
-            burst.AddChild(flash);
-
-            var flashTween = flash.CreateTween();
-            flashTween.TweenProperty(flash, "scale", Vector2.One * 3.2f, BurstDuration)
-                .SetTrans(Tween.TransitionType.Quad)
-                .SetEase(Tween.EaseType.Out);
-            flashTween.Parallel().TweenProperty(flash, "modulate", new Color(CoreTint, 0f), BurstDuration);
-
-            for (var ringIndex = 0; ringIndex < 2; ringIndex++)
-            {
-                var ring = new Sprite2D
-                {
-                    Texture = texture,
-                    Modulate = RingTint,
-                    Scale = Vector2.One * 0.6f,
-                };
-
-                burst.AddChild(ring);
-
-                var ringTween = ring.CreateTween();
-                ringTween.TweenInterval(ringIndex * 0.07f);
-                ringTween.TweenProperty(ring, "scale", Vector2.One * 4.6f, BurstDuration)
-                    .SetTrans(Tween.TransitionType.Quad)
-                    .SetEase(Tween.EaseType.Out);
-                ringTween.Parallel().TweenProperty(ring, "modulate", new Color(RingTint, 0f), BurstDuration);
+                var angle = Mathf.Tau * p / 9f + (float)GD.RandRange(-0.25, 0.25);
+                var offset = p == 0
+                    ? Vector2.Zero
+                    : new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (float)GD.RandRange(22.0, 56.0);
+                var drift = offset * 0.95f + new Vector2(0f, (float)GD.RandRange(-45.0, -14.0));
+                var isSmoke = p % 3 == 2;
+                PixelVfxPrimitives.SpawnCloudPuff(
+                    container,
+                    position + offset * 0.5f,
+                    drift,
+                    isSmoke ? SmokeViolet : p % 2 == 0 ? MagentaBright : ArcaneViolet,
+                    0.55f,
+                    (float)GD.RandRange(1.55, 2.25),
+                    isSmoke ? 0.44f : 0.32f,
+                    additive: !isSmoke,
+                    delay: p * 0.015f,
+                    zIndex: isSmoke ? 33 : 35);
             }
 
-            for (var i = 0; i < ShardCount; i++)
+            for (var i = 0; i < 6; i++)
             {
-                var angle = Mathf.Tau * i / ShardCount;
-                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                var shard = new Sprite2D
+                var smoke = new Sprite2D
                 {
-                    Texture = texture,
-                    Modulate = CoreTint,
-                    Scale = Vector2.One * 0.28f,
+                    Texture = PixelVfxPrimitives.GlowTexture,
+                    Modulate = SmokeViolet,
+                    Scale = Vector2.One * (float)GD.RandRange(1.1, 1.8),
+                    GlobalPosition = position + new Vector2(
+                        (float)GD.RandRange(-36.0, 36.0),
+                        (float)GD.RandRange(-28.0, 28.0)),
+                    ZIndex = 31,
                 };
+                container.AddChildSafely(smoke);
 
-                burst.AddChild(shard);
-
-                var tween = shard.CreateTween();
-                tween.TweenProperty(shard, "position", direction * 110f, BurstDuration)
+                var drift = new Vector2((float)GD.RandRange(-65.0, 65.0), (float)GD.RandRange(-115.0, -40.0));
+                var smokeDur = (float)GD.RandRange(0.38, 0.58);
+                var st = smoke.CreateTween();
+                st.SetParallel();
+                st.TweenProperty(smoke, "global_position", smoke.GlobalPosition + drift, smokeDur)
                     .SetTrans(Tween.TransitionType.Quad)
                     .SetEase(Tween.EaseType.Out);
-                tween.Parallel().TweenProperty(shard, "scale", Vector2.One * 0.05f, BurstDuration);
-                tween.Parallel().TweenProperty(shard, "rotation", direction.X * 2.4f, BurstDuration);
-                tween.Parallel().TweenProperty(shard, "modulate", new Color(CoreTint, 0f), BurstDuration);
+                st.TweenProperty(smoke, "scale", smoke.Scale * 1.6f, smokeDur);
+                st.TweenProperty(smoke, "modulate:a", 0f, smokeDur);
+                st.Chain().TweenCallback(Callable.From(() =>
+                {
+                    if (GodotObject.IsInstanceValid(smoke))
+                        smoke.QueueFreeSafely();
+                }));
             }
 
-            var cleanup = burst.CreateTween();
-            cleanup.TweenInterval(BurstDuration + 0.2f);
-            cleanup.TweenCallback(Callable.From(() =>
+            for (var i = 0; i < GlitterSparkCount; i++)
             {
-                if (GodotObject.IsInstanceValid(burst))
-                    burst.QueueFreeSafely();
+                var angle = (float)GD.RandRange(-Mathf.Pi * 0.92, -Mathf.Pi * 0.08);
+                if (i % 4 == 0)
+                    angle = (float)GD.RandRange(0.0, Mathf.Tau);
+
+                var speed = (float)GD.RandRange(150.0, 390.0);
+                var vel = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                var color = (i % 4) switch
+                {
+                    0 => CoreWhite,
+                    1 => MagentaBright,
+                    2 => ArcaneViolet,
+                    _ => FuseGold,
+                };
+
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    position,
+                    vel,
+                    color,
+                    (float)GD.RandRange(1.4, 2.3),
+                    (float)GD.RandRange(0.32, 0.58),
+                    gravity: 540f,
+                    cross: i % 3 == 0,
+                    flicker: true);
+            }
+
+            for (var i = 0; i < SecondaryPopCount; i++)
+            {
+                var angle = Mathf.Lerp(-Mathf.Pi * 0.85f, -Mathf.Pi * 0.15f, (i + 0.5f) / SecondaryPopCount)
+                            + (float)GD.RandRange(-0.18, 0.18);
+                var speed = (float)GD.RandRange(175.0, 295.0);
+                var vel = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                var popDelay = (float)GD.RandRange(0.20, 0.38);
+                SpawnSecondaryGlitterPop(container, position, vel, popDelay);
+            }
+        }
+
+        private static void SpawnSecondaryGlitterPop(
+            Node container,
+            Vector2 start,
+            Vector2 velocity,
+            float popDelay)
+        {
+            var bomblet = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.PixelCrossTexture,
+                MagentaBright,
+                Vector2.One * 3.8f,
+                nearest: true);
+            bomblet.GlobalPosition = start;
+            bomblet.ZIndex = 35;
+            container.AddChildSafely(bomblet);
+
+            var finalPos = start;
+            var tween = bomblet.CreateTween();
+            tween.TweenMethod(Callable.From<float>(progress =>
+            {
+                if (!GodotObject.IsInstanceValid(bomblet))
+                    return;
+
+                var t = progress * popDelay;
+                finalPos = start + velocity * t + new Vector2(0f, 0.5f * 580f * t * t);
+                bomblet.GlobalPosition = finalPos;
+                bomblet.Rotation = progress * 10f;
+                var pulse = 2.8f + 1.4f * Mathf.Sin(progress * 32f);
+                bomblet.Scale = Vector2.One * pulse;
+            }), 0f, 1f, popDelay);
+
+            tween.TweenCallback(Callable.From(() =>
+            {
+                if (GodotObject.IsInstanceValid(bomblet))
+                    bomblet.QueueFreeSafely();
+
+                if (!GodotObject.IsInstanceValid(container))
+                    return;
+
+                PixelVfxPrimitives.SpawnMuzzleFlash(container, finalPos, CoreWhite, MagentaBright, 0.55f, 0.12f);
+                PixelVfxPrimitives.SpawnShockwaveRing(container, finalPos, ArcaneViolet, 0.12f, 0.65f, 0.16f);
+
+                for (var j = 0; j < 4; j++)
+                {
+                    var a = Mathf.Tau * j / 4f + (float)GD.RandRange(-0.35, 0.35);
+                    var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (float)GD.RandRange(80.0, 170.0);
+                    PixelVfxPrimitives.SpawnPixelSpark(
+                        container,
+                        finalPos,
+                        v,
+                        j % 2 == 0 ? FuseGold : MagentaBright,
+                        1.3f,
+                        0.22f,
+                        gravity: 360f,
+                        flicker: true);
+                }
             }));
         }
     }

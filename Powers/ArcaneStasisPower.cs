@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
@@ -36,7 +37,7 @@ namespace STS2_WineFox.Powers
 
         public override PowerType Type => PowerType.Debuff;
 
-        public override PowerStackType StackType => PowerStackType.Single;
+        public override PowerStackType StackType => PowerStackType.Counter;
 
         public override PowerAssetProfile AssetProfile => Icons(Const.Paths.ArcaneStasisPowerIcon);
 
@@ -48,7 +49,7 @@ namespace STS2_WineFox.Powers
             if (power.TypeForCurrentAmount != PowerType.Buff)
                 return false;
 
-            if (power.InstanceType == PowerInstanceType.Instanced)
+            if (power.InstanceType == PowerInstanceType.Instanced && power is not WitheringPresencePower)
                 return false;
 
             if (power.OwnerIsSecondaryEnemy
@@ -62,7 +63,68 @@ namespace STS2_WineFox.Powers
         internal void RecordSuspended(IEnumerable<SuspendedBuff> entries)
         {
             _suspended.AddRange(entries);
+            InvokeDisplayAmountChanged();
             Flash();
+        }
+
+        internal void AddSuspendedPowersArg(LocString description)
+        {
+            if (_suspended.Count == 0)
+            {
+                description.Add("SuspendedPowersClause", string.Empty);
+                return;
+            }
+
+            var separator = LocString.Exists("powers", $"{Id.Entry}.separator")
+                ? new LocString("powers", $"{Id.Entry}.separator").GetFormattedText()
+                : ", ";
+
+            var formatted = FormatSuspendedEntries();
+            var clause = new LocString("powers", $"{Id.Entry}.suspendedClause");
+            clause.Add("PowerList", string.Join(separator, formatted));
+
+            description.Add("SuspendedPowersClause", clause.GetFormattedText());
+        }
+
+        private List<string> FormatSuspendedEntries()
+        {
+            var result = new List<string>();
+            var grouped = new Dictionary<ModelId, (PowerModel Canonical, int TotalAmount)>();
+            var order = new List<ModelId>();
+
+            foreach (var entry in _suspended)
+            {
+                var canonical = ModelDb.GetById<PowerModel>(entry.PowerId);
+
+                if (canonical is WitheringPresencePower)
+                {
+                    var title = canonical.Title.GetFormattedText();
+                    var count = entry.CardsLeft.HasValue ? (int)entry.CardsLeft.Value : entry.Amount;
+                    result.Add($"{title}({count})");
+                    continue;
+                }
+
+                if (grouped.TryGetValue(entry.PowerId, out var existing))
+                {
+                    grouped[entry.PowerId] = (existing.Canonical, existing.TotalAmount + entry.Amount);
+                }
+                else
+                {
+                    grouped[entry.PowerId] = (canonical, entry.Amount);
+                    order.Add(entry.PowerId);
+                }
+            }
+
+            foreach (var powerId in order)
+            {
+                var (canonical, totalAmount) = grouped[powerId];
+                var title = canonical.Title.GetFormattedText();
+                result.Add(canonical.StackType == PowerStackType.Counter
+                    ? $"{title}×{totalAmount}"
+                    : title);
+            }
+
+            return result;
         }
 
         protected override void DeepCloneFields()
@@ -91,6 +153,13 @@ namespace STS2_WineFox.Powers
                 return;
             }
 
+            if (Amount > 1)
+            {
+                Flash();
+                await PowerCmd.Decrement(this);
+                return;
+            }
+
             var entries = _suspended.ToList();
             _suspended.Clear();
 
@@ -106,6 +175,30 @@ namespace STS2_WineFox.Powers
             {
                 try
                 {
+                    var canonical = ModelDb.GetById<PowerModel>(entry.PowerId);
+
+                    if (canonical is WitheringPresencePower)
+                    {
+                        var existingWither = owner.Powers
+                            .OfType<WitheringPresencePower>()
+                            .FirstOrDefault(power => power.Target == entry.Target);
+
+                        if (existingWither != null)
+                        {
+                            if (entry.CardsLeft.HasValue)
+                                existingWither.DynamicVars["CardsLeft"].BaseValue = entry.CardsLeft.Value;
+                            continue;
+                        }
+
+                        var restoredWither = (WitheringPresencePower)canonical.ToMutable();
+                        restoredWither.Target = entry.Target;
+                        if (entry.CardsLeft.HasValue)
+                            restoredWither.DynamicVars["CardsLeft"].BaseValue = entry.CardsLeft.Value;
+
+                        await PowerCmd.Apply(choiceContext, restoredWither, owner, entry.Amount, entry.Applier, null);
+                        continue;
+                    }
+
                     var existing = owner.GetPower(entry.PowerId);
                     if (existing != null)
                     {
@@ -115,7 +208,6 @@ namespace STS2_WineFox.Powers
                         continue;
                     }
 
-                    var canonical = ModelDb.GetById<PowerModel>(entry.PowerId);
                     var restored = canonical.ToMutable();
                     var applyAmount = (decimal)entry.Amount;
 
@@ -142,6 +234,21 @@ namespace STS2_WineFox.Powers
             }
         }
 
-        internal readonly record struct SuspendedBuff(ModelId PowerId, int Amount, Creature? Applier);
+        internal readonly record struct SuspendedBuff(
+            ModelId PowerId,
+            int Amount,
+            Creature? Applier,
+            Creature? Target = null,
+            decimal? CardsLeft = null)
+        {
+            public static SuspendedBuff Capture(PowerModel power)
+            {
+                decimal? cardsLeft = power is WitheringPresencePower
+                    ? power.DynamicVars["CardsLeft"].BaseValue
+                    : null;
+
+                return new(power.Id, power.Amount, power.Applier, power.Target, cardsLeft);
+            }
+        }
     }
 }

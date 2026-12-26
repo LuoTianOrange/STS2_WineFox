@@ -25,7 +25,8 @@ namespace STS2_WineFox.Content.Descriptors
             Const.Paths.MagicWineFoxIcon,
             Const.Paths.MagicWineFoxIconOutline,
             Const.Paths.MagicWineFoxIconScene,
-            Const.Paths.MagicCustomEnergyCounterPath);
+            Const.Paths.MagicCustomEnergyCounterPath,
+            Const.Paths.MagicCharacterVisualsScene);
 
         /// <summary>
         ///     创建角色档案。
@@ -43,12 +44,13 @@ namespace STS2_WineFox.Content.Descriptors
             string characterIconPath,
             string characterIconOutlinePath,
             string characterIconScenePath,
-            string? energyCounterPath = null)
+            string? energyCounterPath = null,
+            string? visualsPath = null)
         {
             return BaseProfile
                 .WithScenes(BaseProfile.Scenes! with
                 {
-                    VisualsPath = Const.Paths.CharacterVisualsScene,
+                    VisualsPath = visualsPath ?? Const.Paths.CharacterVisualsScene,
                     EnergyCounterPath = energyCounterPath ?? Const.Paths.CustomEnergyCounterPath,
                     RestSiteAnimPath = Const.Paths.CharacterRestSiteAnimScene,
                     MerchantAnimPath = Const.Paths.CharacterMerchantAnimScene,

@@ -296,8 +296,10 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "The first {Amount} time(s) you play a Spell Modifier each turn, draw a card.",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "The first [blue]{Amount}[/blue] time(s) you play a [gold]Spell Modifier[/gold] each turn, draw 1 card",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "Arcane Stasis",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "At the start of the player's next turn, regain all buffs previously lost to Arcane Stasis.",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "At the start of the player's next turn, regain all buffs previously lost to Arcane Stasis.",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "Decreases by 1 at the start of the player's turn. When it expires, regain all buffs previously lost to Arcane Stasis.",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "After [blue]{Amount}[/blue] player turn(s), regain all buffs previously lost to Arcane Stasis.{SuspendedPowersClause}",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.suspendedClause": "\nSuspended: [gold]{PowerList}[/gold]",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": ", ",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "Arcane Finale",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "Increase your staff's base Release rounds by 1. At the start of each turn, lose 1 Spell Slot (minimum 1).",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "Increase your staff's base [gold]Release[/gold] rounds by [blue]{CastCount}[/blue]. At the start of each turn, lose [blue]{Amount}[/blue] [gold]Spell Slot[/gold](s) (minimum 1)."

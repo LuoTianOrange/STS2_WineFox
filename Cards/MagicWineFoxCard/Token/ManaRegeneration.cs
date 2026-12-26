@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -33,6 +34,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         {
             if (context.Owner is not { } owner)
                 return;
+
+            if (owner.Creature is { } creature)
+                MagicSupportAndShieldSpellVfx.PlayManaRegeneration(creature);
 
             await PlayerCmd.GainEnergy(DynamicVars.Energy.IntValue, owner);
         }

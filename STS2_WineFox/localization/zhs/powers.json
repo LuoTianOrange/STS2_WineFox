@@ -296,8 +296,10 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "每回合前{Amount}次打出法术修正时抽一张牌。",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "每回合前[blue]{Amount}[/blue]次打出[gold]法术修正[/gold]时抽1张牌",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力静滞",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "在玩家的下回合开始时，重新获得先前失去的所有正面效果。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "在玩家回合开始时层数减1，耗尽后重新获得先前失去的所有正面效果。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "在 [blue]{Amount}[/blue] 个玩家回合后，重新获得先前失去的所有正面效果。{SuspendedPowersClause}",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.suspendedClause": "\n当前静滞：[gold]{PowerList}[/gold]",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": "、",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法终章",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "你的法杖基础释放轮数+1。每回合开始时，失去1个法术槽（最低降至1）。",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "你的法杖基础[gold]释放轮数[/gold]+[blue]{CastCount}[/blue]。每回合开始时，失去[blue]{Amount}[/blue]个[gold]法术槽[/gold]（最低降至1）。"

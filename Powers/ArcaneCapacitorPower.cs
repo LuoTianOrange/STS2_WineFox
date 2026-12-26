@@ -68,12 +68,15 @@ namespace STS2_WineFox.Powers
             return ChargePower.Gain(choiceContext, owner, Amount, card);
         }
 
-        public override async Task AfterSideTurnEnd(
+        public override async Task BeforeSideTurnEnd(
             PlayerChoiceContext choiceContext,
             CombatSide side,
             IEnumerable<Creature> participants)
         {
             if (Owner is not { } owner || side != owner.Side)
+                return;
+
+            if (CombatManager.Instance.ShouldSkipCombatEffect || !owner.IsAlive)
                 return;
 
             SyncDisplay();

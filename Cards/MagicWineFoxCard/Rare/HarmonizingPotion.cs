@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.HoverTips;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -37,7 +38,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard.Rare
             if (context.Owner is not { } owner || owner.Creature?.CombatState is not { } combatState)
                 return;
 
+            MagicSupportAndShieldSpellVfx.PlayHarmonizingPotion(owner.Creature);
+
             var wish = combatState.CreateCard<MegaCrit.Sts2.Core.Models.Cards.Wish>(owner);
+            if (context.IsTurnEnd || owner.PlayerCombatState?.Phase == MegaCrit.Sts2.Core.Combat.PlayerTurnPhase.End)
+                wish.GiveSingleTurnRetain();
 
             CardCmd.PreviewCardPileAdd(
                 await CardPileCmd.AddGeneratedCardToCombat(wish, PileType.Hand, owner));

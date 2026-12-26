@@ -435,7 +435,7 @@
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.title": "Recharge Shield",
   "STS2_WINE_FOX_CARD_RECHARGE_SHIELD.description": "[gold]Load[/gold]: gain {Block:diff()} [gold]Block[/gold]. If this spell is affected by a [gold]Spell Modifier[/gold], [gold]load[/gold] it again at the start of next turn.",
   "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.title": "Tactical Nuke",
-  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]Load[/gold]: deal {Damage:diff()}×X damage to ALL enemies and apply {Burn:diff()}×X [gold]Burning[/gold]. When released, shuffle X [gold]Dazed[/gold] into your [gold]draw pile[/gold].",
+  "STS2_WINE_FOX_CARD_NUCLEAR_WEAPON.description": "[gold]Load[/gold]: deal {Damage:diff()}×X damage to ALL enemies and apply {Burn:diff()}×X [gold]Burning[/gold]. When released, add X [gold]Dazed[/gold] into your [gold]discard pile[/gold].",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.title": "Mana Absorption",
   "STS2_WINE_FOX_CARD_MANA_ABSORPTION.description": "Deal {Damage:diff()} damage. Put a [gold]Mana Regeneration{IfUpgraded:show:+|}[/gold] into your hand.",
   "STS2_WINE_FOX_CARD_EMERGENCY_PROCEDURE.title": "Emergency Procedure",

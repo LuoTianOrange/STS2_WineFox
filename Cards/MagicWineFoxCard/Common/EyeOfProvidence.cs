@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Localization;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -44,7 +45,15 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
         {
-            await CardPileCmd.Draw(context.ChoiceContext, 1, context.Owner);
+            if (context.Owner?.Creature is { } caster)
+                MagicSupportAndShieldSpellVfx.PlayEyeOfProvidence(caster);
+
+            await MagicWineFoxSpellCmd.DrawForSpellRelease(
+                context.ChoiceContext,
+                context.Owner,
+                1m,
+                context.IsTurnEnd,
+                context.SourceCard);
         }
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)

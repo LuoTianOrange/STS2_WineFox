@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://b7kepwbljkwu6"
+path="res://.godot/imported/magic_winefox_combat.atlas-45c9d34fad2ecdad4dc2bd559be268c9.spatlas"
+
+[deps]
+
+source_file="res://STS2_WineFox/scenes/magic_winefox/combat/magic_winefox_combat.atlas"
+dest_files=["res://.godot/imported/magic_winefox_combat.atlas-45c9d34fad2ecdad4dc2bd559be268c9.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

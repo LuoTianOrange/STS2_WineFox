@@ -69,7 +69,7 @@ namespace STS2_WineFox.Nodes
         ///     整排相对锚点的偏移：垂直抬到角色头顶上方。
         ///     实测锚点在当地坐标 y≈-13（血条底边）。
         /// </summary>
-        private static readonly Vector2 BarOffsetFromAnchor = new(0f, -345f);
+        private static readonly Vector2 BarOffsetFromAnchor = new(0f, -380f);
 
 
         private static Texture2D? _outline;

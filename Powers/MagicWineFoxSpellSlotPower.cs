@@ -456,15 +456,7 @@ namespace STS2_WineFox.Powers
             return Math.Max(1, CastCount + ConsumePendingCastBonus());
         }
 
-        /// <summary>
-        ///     回合结束释放：触发条件是拥有本能力而不是持有起始遗物，
-        ///     因此跨角色装填法术时也会正常释放。
-        ///     <para>
-        ///         时机与原遗物触发一致（<c>AfterSideTurnEnd</c>，己方回合结束时，默认释放 1 轮）。
-        ///         遗物侧的那个触发已移除，避免同一回合释放两次。
-        ///     </para>
-        /// </summary>
-        public override async Task AfterSideTurnEnd(
+        public override async Task BeforeSideTurnEnd(
             PlayerChoiceContext choiceContext,
             CombatSide side,
             IEnumerable<Creature> participants)
@@ -472,12 +464,9 @@ namespace STS2_WineFox.Powers
             if (side != Owner.Side)
                 return;
 
-            // 最后一个敌人已被打死时，回合结束钩子仍会跑到这里，但战斗状态已经收尾，
-            // 此时再发起攻击会抛 No combat state。
             if (CombatManager.Instance.ShouldSkipCombatEffect)
                 return;
 
-            // 能力的 Owner 是 Creature，这里用 .Player 取玩家（遗物的 Owner 直接就是 Player）。
             if (Owner.Player is not { } player)
                 return;
 

@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Saves.Runs;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -52,8 +53,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 return;
 
             var amount = DynamicVars["Debuff"].BaseValue;
+            var enemies = combatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList();
+            if (enemies.Count > 0)
+                MagicSupportAndShieldSpellVfx.PlayWeaknessCurse(caster, enemies);
 
-            foreach (var enemy in combatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList())
+            foreach (var enemy in enemies)
             {
                 var hasWeak = (enemy.GetPower<WeakPower>()?.Amount ?? 0m) > 0m;
 

@@ -8,6 +8,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Cards.WineFoxCard;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -36,6 +37,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
         {
+            if (context.Owner?.Creature is { } creature)
+                MagicSupportAndShieldSpellVfx.PlayRuneSiphon(creature);
+
             await Task.CompletedTask;
         }
 
@@ -45,6 +49,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             if (Owner is not { } owner || owner.Creature is not { } creature)
                 return;
+
+            MagicSupportAndShieldSpellVfx.PlayRuneSiphon(creature);
 
             await PowerCmd.Apply<EnergyNextTurnPower>(
                 choiceContext,

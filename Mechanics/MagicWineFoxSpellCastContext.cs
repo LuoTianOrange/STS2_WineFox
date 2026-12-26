@@ -35,6 +35,8 @@ namespace STS2_WineFox.Mechanics
 
         public CardModel? OriginalCard { get; } = originalCard;
 
+        public bool IsTurnEnd { get; init; }
+
         public MagicWineFoxSpellModifierState Modifiers { get; } = modifiers;
 
         /// <summary>装填这次法术时的打出记录；为 null 时按「非卡牌来源」结算。</summary>

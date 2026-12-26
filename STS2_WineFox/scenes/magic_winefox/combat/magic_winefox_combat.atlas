@@ -1,0 +1,244 @@
+magic_winefox_combat.png
+	size: 1428, 1428
+	format: RGBA8888
+	filter: Linear, Linear
+	repeat: none
+yaodai
+	bounds: 1375, 11, 97, 51
+	rotate: 90
+上身
+	bounds: 1088, 9, 127, 106
+侧刘海
+	bounds: 1323, 2, 50, 106
+侧刘海2
+	bounds: 1296, 600, 62, 94
+	offsets: 0, 4, 62, 98
+光环中
+	bounds: 597, 164, 181, 180
+	offsets: 1, 2, 183, 184
+光环大
+	bounds: 307, 132, 288, 288
+	offsets: 3, 2, 292, 293
+光环小
+	bounds: 763, 12, 148, 149
+	offsets: 1, 2, 151, 153
+	rotate: 90
+内手上
+	bounds: 1261, 435, 40, 34
+	rotate: 90
+内手下
+	bounds: 1196, 715, 41, 58
+受击右眼
+	bounds: 1316, 999, 21, 21
+受击嘴
+	bounds: 1206, 290, 14, 8
+	rotate: 90
+受击左眼
+	bounds: 1340, 358, 28, 22
+受击眉毛
+	bounds: 1399, 1351, 75, 27
+	rotate: 90
+受击眼泪
+	bounds: 1297, 437, 56, 38
+右大臂
+	bounds: 597, 2, 74, 160
+	offsets: 0, 27, 74, 187
+右手1
+	bounds: 923, 956, 37, 39
+	rotate: 90
+右手替换
+	bounds: 597, 346, 74, 32
+	offsets: 3, 0, 77, 32
+	rotate: 90
+右手替换拇指
+	bounds: 124, 2, 30, 18
+右眼下睫毛
+	bounds: 1375, 2, 14, 7
+	offsets: 45, 9, 69, 34
+右眼球
+	bounds: 923, 692, 13, 20
+右眼白
+	bounds: 1202, 696, 17, 20
+	rotate: 90
+右眼睫毛
+	bounds: 1316, 972, 25, 20
+	offsets: 44, 14, 69, 34
+	rotate: 90
+右脚
+	bounds: 1178, 435, 81, 121
+右腿
+	bounds: 938, 443, 113, 238
+	rotate: 90
+右荷叶边
+	bounds: 1217, 8, 48, 96
+	rotate: 90
+右袖子内
+	bounds: 938, 381, 60, 173
+	offsets: 2, 0, 62, 173
+	rotate: 90
+右袖子外
+	bounds: 1240, 781, 97, 173
+后发右1
+	bounds: 710, 995, 257, 431
+	offsets: 67, 0, 324, 431
+后发右1x2
+	bounds: 1088, 117, 126, 127
+后发右2
+	bounds: 969, 956, 174, 345
+	rotate: 90
+后发左1
+	bounds: 642, 346, 134, 225
+	rotate: 90
+后发左2
+	bounds: 953, 79, 133, 147
+	offsets: 0, 4, 133, 151
+后发左3
+	bounds: 923, 775, 179, 315
+	rotate: 90
+后发左4
+	bounds: 1202, 562, 48, 85
+	rotate: 90
+后发左5
+	bounds: 1087, 246, 133, 117
+	rotate: 90
+后脑勺
+	bounds: 1217, 58, 104, 121
+后脑勺2
+	bounds: 953, 228, 132, 151
+嘴巴
+	bounds: 1206, 271, 8, 4
+围裙
+	bounds: 969, 1132, 305, 294
+宝石
+	bounds: 1049, 49, 34, 28
+尾巴1
+	bounds: 2, 141, 303, 299
+	offsets: 138, 0, 581, 786
+尾巴2
+	bounds: 642, 482, 191, 294
+	rotate: 90
+左大臂
+	bounds: 1339, 783, 84, 136
+	offsets: 0, 0, 164, 252
+左手
+	bounds: 1113, 393, 56, 48
+左手替换
+	bounds: 914, 114, 34, 46
+左手替换拇指
+	bounds: 393, 424, 16, 26
+	rotate: 90
+左眼下睫毛
+	bounds: 673, 11, 12, 4
+	offsets: 2, 0, 69, 34
+左眼球
+	bounds: 1340, 709, 16, 20
+左眼白
+	bounds: 1399, 1240, 24, 20
+	rotate: 90
+左眼睫毛
+	bounds: 914, 79, 33, 22
+	rotate: 90
+左脚
+	bounds: 1240, 696, 83, 98
+	rotate: 90
+左腿
+	bounds: 923, 714, 59, 271
+	offsets: 56, 0, 115, 271
+	rotate: 90
+左荷叶边1
+	bounds: 1360, 635, 63, 94
+左荷叶边内
+	bounds: 1294, 306, 26, 46
+左袖子内
+	bounds: 1216, 181, 123, 122
+	rotate: 90
+左袖子外
+	bounds: 302, 4, 126, 203
+	rotate: 90
+帽子蝴蝶结
+	bounds: 1316, 1022, 140, 108
+	rotate: 90
+帽尾
+	bounds: 124, 22, 117, 176
+	rotate: 90
+帽檐
+	bounds: 448, 422, 391, 192
+	offsets: 0, 0, 392, 192
+	rotate: 90
+帽檐后
+	bounds: 938, 558, 262, 154
+帽顶
+	bounds: 780, 162, 182, 171
+	rotate: 90
+手
+	bounds: 1049, 15, 29, 32
+手臂
+	bounds: 1340, 382, 53, 48
+	rotate: 90
+杖
+	bounds: 2, 815, 706, 611
+	offsets: 4, 19, 720, 630
+正后大1
+	bounds: 710, 675, 211, 318
+	offsets: 0, 0, 482, 527
+残血嘴巴
+	bounds: 1289, 600, 10, 5
+	rotate: 90
+残血眉毛
+	bounds: 1399, 1266, 83, 19
+	rotate: 90
+残血眼泪贴图组
+	bounds: 642, 680, 57, 30
+	offsets: 0, 16, 57, 46
+法杖宝石
+	bounds: 1202, 612, 92, 82
+	offsets: 0, 6, 92, 88
+法杖投影
+	bounds: 1339, 921, 87, 99
+流海
+	bounds: 1294, 354, 44, 79
+	offsets: 1, 0, 45, 79
+测发1
+	bounds: 914, 5, 72, 133
+	offsets: 112, 1, 184, 170
+	rotate: 90
+测发2
+	bounds: 507, 2, 88, 128
+狐耳朵
+	bounds: 1261, 477, 83, 59
+	rotate: 90
+眉毛
+	bounds: 307, 422, 84, 18
+	offsets: 0, 0, 84, 20
+脖子
+	bounds: 1360, 595, 38, 61
+	rotate: 90
+脸
+	bounds: 2, 2, 120, 137
+蝴蝶结1
+	bounds: 642, 712, 101, 66
+	rotate: 90
+蝴蝶结2
+	bounds: 1340, 731, 86, 50
+蝴蝶结3
+	bounds: 869, 362, 118, 67
+	rotate: 90
+裙子
+	bounds: 2, 442, 444, 371
+	offsets: 0, 0, 444, 553
+裙子2
+	bounds: 1276, 1164, 262, 121
+	rotate: 90
+铃铛~
+	bounds: 1276, 1132, 30, 31
+	rotate: 90
+面具
+	bounds: 1323, 110, 69, 103
+	offsets: 0, 0, 80, 122
+	rotate: 90
+鬓角
+	bounds: 1206, 306, 86, 127
+鬓角2
+	bounds: 673, 17, 88, 145
+鼻子
+	bounds: 1206, 277, 8, 11

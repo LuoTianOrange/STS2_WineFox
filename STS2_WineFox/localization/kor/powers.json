@@ -296,8 +296,10 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "매 턴 주문 수정을 {Amount}번까지 사용할 때마다 카드를 1장 뽑습니다.",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "매 턴 [gold]주문 수정[/gold]을 [blue]{Amount}[/blue]번까지 사용할 때마다 카드를 1장 뽑습니다",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "비전 정지",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "플레이어의 다음 턴 시작 시 이전에 잃은 모든 이로운 효과를 다시 얻습니다.",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "플레이어의 다음 턴 시작 시 이전에 잃은 모든 이로운 효과를 다시 얻습니다.",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "플레이어의 턴 시작 시 수치가 1 감소하며, 모두 소진되면 이전에 잃은 모든 이로운 효과를 다시 얻습니다.",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "[blue]{Amount}[/blue] 플레이어 턴 후, 이전에 잃은 모든 이로운 효과를 다시 얻습니다.{SuspendedPowersClause}",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.suspendedClause": "\n정지됨: [gold]{PowerList}[/gold]",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": ", ",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "비전의 종장",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "지팡이의 기본 방출 횟수 +1. 매 턴 시작 시 주문 슬롯을 1개 잃습니다 (최소 1).",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "지팡이의 기본 [gold]방출[/gold] 횟수 +[blue]{CastCount}[/blue]. 매 턴 시작 시 [gold]주문 슬롯[/gold]을 [blue]{Amount}[/blue]개 잃습니다 (최소 1)."

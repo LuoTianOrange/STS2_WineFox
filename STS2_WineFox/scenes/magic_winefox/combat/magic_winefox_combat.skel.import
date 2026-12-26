@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.skel"
+type="SpineSkeletonFileResource"
+uid="uid://dk536b3fwqusw"
+path="res://.godot/imported/magic_winefox_combat.skel-1c75e10722a77fcbee06f66d122a5d74.spskel"
+
+[deps]
+
+source_file="res://STS2_WineFox/scenes/magic_winefox/combat/magic_winefox_combat.skel"
+dest_files=["res://.godot/imported/magic_winefox_combat.skel-1c75e10722a77fcbee06f66d122a5d74.spskel"]
+
+[params]
+

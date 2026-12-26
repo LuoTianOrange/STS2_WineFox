@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -12,18 +13,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     public class Chainsaw() : MagicWineFoxSpellCard(
-        1, CardType.Attack, CardRarity.Uncommon, TargetType.None), IMagicWineFoxSpellCard
+        1, CardType.Attack, CardRarity.Rare, TargetType.None), IMagicWineFoxSpellCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
             new DamageVar(1m, ValueProp.Move),
-            new("Slices", 4m),
-        ];
-
-        public override IEnumerable<CardKeyword> CanonicalKeywords =>
-        [
-            .. base.CanonicalKeywords,
-            CardKeyword.Exhaust,
+            new("Slices", 5m),
         ];
 
         public override SpellTraits Traits => new()
@@ -39,6 +34,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
         {
+            if (context.Owner?.Creature is { } vfxCaster)
+                MagicBeamAndStrikeSpellVfx.PlayChainsaw(vfxCaster, ResolveSpellTargets(context), ResolveHitCount(context));
+
             await DealSpellDamage(context, DynamicVars.Damage.BaseValue);
         }
 

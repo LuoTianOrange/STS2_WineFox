@@ -8,6 +8,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2_WineFox.Cards.WineFoxCard;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -59,10 +60,15 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             var everyEffect = energy >= 4;
             var rng = owner.RunState.Rng.CombatTargets;
+            var picks = new int[energy];
+            for (var i = 0; i < energy; i++)
+                picks[i] = everyEffect ? -1 : rng.NextInt(3);
+
+            MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(caster, enemies, energy, picks);
 
             for (var i = 0; i < energy; i++)
             {
-                var pick = everyEffect ? -1 : rng.NextInt(3);
+                var pick = picks[i];
 
                 if (everyEffect || pick == 0)
                     await PowerCmd.Apply<PoisonPower>(

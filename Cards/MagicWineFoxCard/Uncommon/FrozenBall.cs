@@ -9,6 +9,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -55,6 +56,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             }
 
             var bonus = removed * DynamicVars["PerBurn"].BaseValue;
+
+            MagicProjectileSpellVfx.PlayFrozenBall(caster, target, removed > 0m);
 
             await DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue + bonus))
                 .FromCard(context.SourceCard, context.Play)

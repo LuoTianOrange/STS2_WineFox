@@ -296,8 +296,10 @@
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.description": "毎ターン{Amount}回までスペル修正を使うたびカードを1枚引く。",
   "STS2_WINE_FOX_POWER_BRAINSTORM_POWER.smartDescription": "毎ターン[blue]{Amount}[/blue]回まで[gold]スペル修正[/gold]を使うたびカードを1枚引く",
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.title": "魔力停滞",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。",
-  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "プレイヤーの次のターン開始時、以前失ったバフをすべて再獲得する。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.description": "プレイヤーターン開始時にスタックが1減少し、切れた時に以前失ったバフをすべて再獲得する。",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.smartDescription": "[blue]{Amount}[/blue]プレイヤーターン後、以前失ったバフをすべて再獲得する。{SuspendedPowersClause}",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.suspendedClause": "\n停滞中：[gold]{PowerList}[/gold]",
+  "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": "、",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法の終章",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "法杖の基礎解放回数+1。毎ターン開始時、術スロットを1つ失う（最小1）。",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "法杖の基礎[gold]解放[/gold]回数+[blue]{CastCount}[/blue]。毎ターン開始時、[gold]術スロット[/gold]を[blue]{Amount}[/blue]つ失う（最小1）。"

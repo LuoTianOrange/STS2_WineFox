@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -32,6 +33,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (context.Owner?.Creature is not { } creature ||
                 creature.CombatState is not { } combatState)
                 return;
+
+            var blockEnemies = combatState.HittableEnemies
+                .Where(enemy => enemy.Block > 0m)
+                .ToList();
+            MagicSupportAndShieldSpellVfx.PlayEclipse(creature, blockEnemies);
 
             await CreatureCmd.GainBlock(
                 creature,

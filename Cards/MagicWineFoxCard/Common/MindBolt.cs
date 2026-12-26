@@ -6,6 +6,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -28,6 +29,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         public async Task CastAsSpell(MagicWineFoxSpellCastContext context)
         {
+            if (context.Owner?.Creature is { } vfxCaster)
+                MagicProjectileSpellVfx.PlayMagicMissile(vfxCaster, ResolveSpellTargets(context));
+
             await DealSpellDamage(context, DynamicVars.Damage.BaseValue);
 
             if (!context.IsAffectedByModifiers)

@@ -8,6 +8,7 @@ using STS2_WineFox.Character;
 using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -47,15 +48,21 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 return;
 
             var choiceContext = context.ChoiceContext;
+            var amount = Math.Max(1, OverloadCount);
 
-            await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, owner);
+            MagicSupportAndShieldSpellVfx.PlaySpellOverload(caster, amount);
+
+            await MagicWineFoxSpellCmd.DrawForSpellRelease(
+                choiceContext,
+                owner,
+                DynamicVars.Cards.BaseValue,
+                context.IsTurnEnd,
+                context.SourceCard);
 
             if (IsUpgraded)
                 await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, owner);
 
             await ChargePower.Gain(choiceContext, caster, 1m, context.SourceCard);
-
-            var amount = Math.Max(1, OverloadCount);
 
             await CreatureCmd.Damage(
                 new ThrowingPlayerChoiceContext(),

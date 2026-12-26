@@ -3,27 +3,24 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using STS2_WineFox.Utils;
-using STS2_WineFox.Cards.WineFoxCard;
 
 namespace STS2_WineFox.VFX
 {
-    /// <summary>
-    ///     能量弹的释放特效：以法术图标为贴图，从施法者飞向目标，命中后炸开一圈碎片。
-    ///     不依赖场景资产，直接用节点与 Tween 拼出来。
-    /// </summary>
     public static class FoxfireBoltVfx
     {
-        private const float TravelDuration = 0.28f;
-        private const float BurstDuration = 0.32f;
-        private const int BurstCount = 7;
+        private const float TravelDuration = 0.20f;
+        private const float TrailFadeDuration = 0.14f;
+        private const int TrailSegments = 10;
+        private const int ImpactSparkCount = 12;
 
-        private static readonly Color BoltTint = new(0.55f, 0.95f, 1f);
-        private static readonly Color GlowTint = new(0.35f, 0.8f, 1f, 0.5f);
+        private static readonly Color CoreWhite = new(0.96f, 0.99f, 1.0f, 1.0f);
+        private static readonly Color IceBlue = new(0.45f, 0.86f, 1.0f, 0.95f);
+        private static readonly Color ElectricBlue = new(0.18f, 0.54f, 1.0f, 0.72f);
 
         public static void Play(Creature caster, Creature target)
         {
             var room = NCombatRoom.Instance;
-            if (room == null)
+            if (room?.CombatVfxContainer == null)
                 return;
 
             var casterNode = caster.GetCreatureNode();
@@ -31,116 +28,236 @@ namespace STS2_WineFox.VFX
             if (casterNode == null || targetNode == null)
                 return;
 
-            var texture = ResourceLoader.Load<Texture2D>(Const.Paths.SpellIconFoxfireBolt);
-            if (texture == null)
-                return;
+            var container = room.CombatVfxContainer;
+            var start = MagicWandVfxOrigin.Resolve(casterNode);
+            var end = targetNode.VfxSpawnPosition;
+            var direction = (end - start).Normalized();
+            if (direction == Vector2.Zero)
+                direction = Vector2.Right;
 
-            var start = casterNode.GlobalPosition + new Vector2(0f, -90f);
-            var end = targetNode.GlobalPosition + new Vector2(0f, -50f);
+            var angle = direction.Angle();
 
-            var root = new Node2D { GlobalPosition = start, ZIndex = 30 };
-
-            var glow = new Sprite2D
+            PixelVfxPrimitives.SpawnMuzzleFlash(container, start, CoreWhite, IceBlue, 0.85f, 0.14f);
+            for (var i = 0; i < 5; i++)
             {
-                Texture = texture,
-                Modulate = GlowTint,
-                Scale = Vector2.One * 1.9f,
-            };
-
-            var core = new Sprite2D
-            {
-                Texture = texture,
-                Modulate = BoltTint,
-                Scale = Vector2.One * 0.5f,
-                Rotation = -0.35f,
-            };
-
-            root.AddChild(glow);
-            root.AddChild(core);
-            room.CombatVfxContainer.AddChildSafely(root);
-
-            TaskHelper.RunSafely(Animate(root, core, glow, start, end, texture));
-        }
-
-        private static async Task Animate(
-            Node2D root, Sprite2D core, Sprite2D glow,
-            Vector2 start, Vector2 end, Texture2D texture)
-        {
-            var spin = root.CreateTween();
-            spin.SetLoops();
-            spin.TweenProperty(core, "rotation", 0.35f, 0.12f);
-            spin.TweenProperty(core, "rotation", -0.35f, 0.12f);
-
-            var pulse = root.CreateTween();
-            pulse.SetLoops();
-            pulse.TweenProperty(glow, "scale", Vector2.One * 2.25f, 0.1f);
-            pulse.TweenProperty(glow, "scale", Vector2.One * 1.75f, 0.1f);
-
-            var fly = root.CreateTween();
-            fly.TweenProperty(root, "global_position", end, TravelDuration)
-                .SetTrans(Tween.TransitionType.Cubic)
-                .SetEase(Tween.EaseType.In);
-            fly.Parallel().TweenProperty(core, "scale", Vector2.One * 0.8f, TravelDuration);
-            fly.Parallel().TweenProperty(root, "rotation", 0.6f, TravelDuration);
-
-            await root.ToSignal(fly, Tween.SignalName.Finished);
-
-            if (GodotObject.IsInstanceValid(root))
-                root.QueueFreeSafely();
-
-            var room = NCombatRoom.Instance;
-            if (room != null)
-                SpawnBurst(room, end, texture);
-        }
-
-        private static void SpawnBurst(NCombatRoom room, Vector2 position, Texture2D texture)
-        {
-            var burst = new Node2D { GlobalPosition = position, ZIndex = 30 };
-            room.CombatVfxContainer.AddChildSafely(burst);
-
-            for (var i = 0; i < BurstCount; i++)
-            {
-                var angle = Mathf.Tau * i / BurstCount;
-                var shard = new Sprite2D
-                {
-                    Texture = texture,
-                    Scale = Vector2.One * 0.32f,
-                    Modulate = BoltTint,
-                };
-
-                burst.AddChild(shard);
-
-                var offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 70f;
-                var tween = shard.CreateTween();
-                tween.TweenProperty(shard, "position", offset, BurstDuration)
-                    .SetTrans(Tween.TransitionType.Quad)
-                    .SetEase(Tween.EaseType.Out);
-                tween.Parallel().TweenProperty(shard, "scale", Vector2.One * 0.06f, BurstDuration);
-                tween.Parallel().TweenProperty(shard, "modulate", new Color(BoltTint, 0f), BurstDuration);
+                var spread = angle + (float)GD.RandRange(-0.85, 0.85);
+                var speed = (float)GD.RandRange(90.0, 210.0);
+                var vel = new Vector2(Mathf.Cos(spread), Mathf.Sin(spread)) * speed;
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    start,
+                    vel,
+                    i % 2 == 0 ? CoreWhite : IceBlue,
+                    (float)GD.RandRange(1.2, 1.9),
+                    (float)GD.RandRange(0.14, 0.24),
+                    gravity: 160f,
+                    cross: i == 0);
             }
 
-            var flash = new Sprite2D
+            var outerTrail = CreateTrailLine(34f, ElectricBlue, IceBlue);
+            var innerTrail = CreateTrailLine(14f, IceBlue, CoreWhite);
+            container.AddChildSafely(outerTrail);
+            container.AddChildSafely(innerTrail);
+
+            var bolt = new Node2D
             {
-                Texture = texture,
-                Scale = Vector2.One * 0.9f,
-                Modulate = GlowTint,
+                GlobalPosition = start,
+                Rotation = angle,
+                Scale = Vector2.One * 1.85f,
+                ZIndex = 34,
             };
 
-            burst.AddChild(flash);
+            var outerHalo = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.GlowTexture,
+                ElectricBlue,
+                new Vector2(1.45f, 0.95f));
+            var midOrb = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.GlowTexture,
+                IceBlue,
+                new Vector2(0.85f, 0.56f));
+            var hotCore = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.GlowTexture,
+                CoreWhite,
+                new Vector2(0.46f, 0.30f));
+            var crossShimmer = PixelVfxPrimitives.CreateAdditiveSprite(
+                PixelVfxPrimitives.PixelCrossTexture,
+                CoreWhite,
+                Vector2.One * 2.4f,
+                nearest: true);
 
-            var flashTween = flash.CreateTween();
-            flashTween.TweenProperty(flash, "scale", Vector2.One * 2.6f, BurstDuration)
-                .SetTrans(Tween.TransitionType.Quad)
-                .SetEase(Tween.EaseType.Out);
-            flashTween.Parallel().TweenProperty(flash, "modulate", new Color(GlowTint, 0f), BurstDuration);
+            bolt.AddChild(outerHalo);
+            bolt.AddChild(midOrb);
+            bolt.AddChild(hotCore);
+            bolt.AddChild(crossShimmer);
+            container.AddChildSafely(bolt);
 
-            var cleanup = burst.CreateTween();
-            cleanup.TweenInterval(BurstDuration + 0.05f);
-            cleanup.TweenCallback(Callable.From(() =>
+            var points = new List<Vector2>(TrailSegments);
+            var sparkEmitCounter = 0;
+
+            var tween = bolt.CreateTween();
+            tween.TweenMethod(Callable.From<float>(progress =>
             {
-                if (GodotObject.IsInstanceValid(burst))
-                    burst.QueueFreeSafely();
+                if (!GodotObject.IsInstanceValid(bolt))
+                    return;
+
+                var eased = 1f - Mathf.Pow(1f - progress, 1.6f);
+                var pos = start.Lerp(end, eased);
+                var perp = new Vector2(-direction.Y, direction.X);
+                var wobble = Mathf.Sin(progress * Mathf.Pi * 3f) * 3.5f * (1f - progress);
+                pos += perp * wobble;
+
+                bolt.GlobalPosition = pos;
+                crossShimmer.Rotation = progress * 6.5f;
+                var pulse = 1f + 0.14f * Mathf.Sin(progress * 28f);
+                midOrb.Scale = new Vector2(0.85f, 0.56f) * pulse;
+
+                points.Add(pos);
+                if (points.Count > TrailSegments)
+                    points.RemoveAt(0);
+
+                var array = points.ToArray();
+                if (GodotObject.IsInstanceValid(outerTrail))
+                    outerTrail.Points = array;
+                if (GodotObject.IsInstanceValid(innerTrail))
+                    innerTrail.Points = array;
+
+                sparkEmitCounter++;
+                if (sparkEmitCounter % 2 == 0 && GodotObject.IsInstanceValid(container))
+                {
+                    var drift = -direction * (float)GD.RandRange(30.0, 95.0)
+                                + perp * (float)GD.RandRange(-75.0, 75.0);
+                    PixelVfxPrimitives.SpawnPixelSpark(
+                        container,
+                        pos + perp * (float)GD.RandRange(-6.0, 6.0),
+                        drift,
+                        sparkEmitCounter % 4 == 0 ? CoreWhite : IceBlue,
+                        (float)GD.RandRange(1.1, 1.8),
+                        (float)GD.RandRange(0.14, 0.26),
+                        gravity: 90f,
+                        cross: sparkEmitCounter % 6 == 0,
+                        flicker: true);
+                }
+            }), 0f, 1f, TravelDuration);
+
+            tween.TweenCallback(Callable.From(() =>
+            {
+                if (GodotObject.IsInstanceValid(bolt))
+                    bolt.QueueFreeSafely();
+
+                FadeOutTrail(outerTrail);
+                FadeOutTrail(innerTrail);
+
+                if (GodotObject.IsInstanceValid(container))
+                    SpawnImpact(container, end, direction);
             }));
+        }
+
+        private static Line2D CreateTrailLine(float width, Color tailColor, Color headColor)
+        {
+            var gradient = new Gradient();
+            gradient.SetColor(0, new Color(tailColor.R, tailColor.G, tailColor.B, 0f));
+            gradient.SetColor(1, headColor);
+
+            var widthCurve = new Curve();
+            widthCurve.AddPoint(new Vector2(0f, 0.08f));
+            widthCurve.AddPoint(new Vector2(0.7f, 0.65f));
+            widthCurve.AddPoint(new Vector2(1f, 1f));
+
+            return new Line2D
+            {
+                Width = width,
+                WidthCurve = widthCurve,
+                Gradient = gradient,
+                JointMode = Line2D.LineJointMode.Round,
+                BeginCapMode = Line2D.LineCapMode.Round,
+                EndCapMode = Line2D.LineCapMode.Round,
+                Material = PixelVfxPrimitives.AdditiveMaterial,
+                ZIndex = 33,
+            };
+        }
+
+        private static void FadeOutTrail(Line2D trail)
+        {
+            if (!GodotObject.IsInstanceValid(trail))
+                return;
+
+            var fade = trail.CreateTween();
+            fade.SetParallel();
+            fade.TweenProperty(trail, "modulate:a", 0f, TrailFadeDuration);
+            fade.TweenProperty(trail, "width", 1f, TrailFadeDuration);
+            fade.Chain().TweenCallback(Callable.From(() =>
+            {
+                if (GodotObject.IsInstanceValid(trail))
+                    trail.QueueFreeSafely();
+            }));
+        }
+
+        private static void SpawnImpact(Node container, Vector2 position, Vector2 travelDir)
+        {
+            var hitAngle = travelDir.Angle();
+            PixelVfxPrimitives.SpawnMuzzleFlash(container, position, CoreWhite, IceBlue, 0.92f, 0.18f);
+            PixelVfxPrimitives.SpawnSlashMark(container, position, hitAngle, 128f, 20f, ElectricBlue, CoreWhite, 0.18f);
+
+            for (var p = 0; p < 5; p++)
+            {
+                var ang = Mathf.Tau * p / 5f + (float)GD.RandRange(-0.3, 0.3);
+                var drift = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (float)GD.RandRange(38.0, 82.0);
+                PixelVfxPrimitives.SpawnCloudPuff(
+                    container,
+                    position,
+                    drift,
+                    p % 2 == 0 ? IceBlue : ElectricBlue,
+                    0.35f,
+                    0.95f,
+                    0.26f,
+                    additive: true);
+            }
+
+            for (var a = 0; a < 2; a++)
+            {
+                var arcDir = new Vector2(
+                    (float)GD.RandRange(-1.0, 1.0),
+                    (float)GD.RandRange(-1.0, 1.0)).Normalized();
+                if (arcDir == Vector2.Zero)
+                    arcDir = Vector2.Right;
+                PixelVfxPrimitives.SpawnElectricArc(
+                    container,
+                    position - arcDir * 24f,
+                    position + arcDir * (float)GD.RandRange(48.0, 78.0),
+                    5.5f,
+                    IceBlue,
+                    CoreWhite,
+                    0.18f,
+                    5,
+                    14f);
+            }
+
+            var backAngle = (-travelDir).Angle();
+            for (var i = 0; i < ImpactSparkCount; i++)
+            {
+                var angle = i < ImpactSparkCount / 2
+                    ? backAngle + (float)GD.RandRange(-1.15, 1.15)
+                    : Mathf.Tau * i / ImpactSparkCount + (float)GD.RandRange(-0.25, 0.25);
+                var speed = (float)GD.RandRange(140.0, 360.0);
+                var vel = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed;
+                var color = (i % 3) switch
+                {
+                    0 => CoreWhite,
+                    1 => IceBlue,
+                    _ => ElectricBlue,
+                };
+
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    position,
+                    vel,
+                    color,
+                    (float)GD.RandRange(1.2, 2.2),
+                    (float)GD.RandRange(0.18, 0.36),
+                    gravity: 340f,
+                    cross: i % 4 == 0,
+                    flicker: true);
+            }
         }
     }
 }
