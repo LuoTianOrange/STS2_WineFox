@@ -1,5 +1,6 @@
 ﻿using MegaCrit.Sts2.Core.Entities.Relics;
 using STS2_WineFox.Character;
+using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -15,7 +16,7 @@ namespace STS2_WineFox.Relics
 
         public override Task AfterObtained()
         {
-            Owner?.Relics.OfType<MagicWineFoxWand>().FirstOrDefault()?.ExpandSlot();
+            MagicWineFoxSpellCmd.ExpandPermanentSlots(Owner);
             return Task.CompletedTask;
         }
     }

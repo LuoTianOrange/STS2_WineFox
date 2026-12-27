@@ -52,6 +52,7 @@ namespace STS2_WineFox
                 var assembly = Assembly.GetExecutingAssembly();
                 RitsuLibFramework.EnsureGodotScriptsRegistered(assembly, Logger);
                 WineFoxFoodPotionRewardPatch.InitializeSavedData();
+                MagicWineFoxSpellCmd.InitializeSavedData();
                 PotionCardReward.InitializeRegistration();
                 SpellSlotCombatSetup.Initialize();
                 RitsuLibFramework.RegisterModelCapability<SpellAttributeTipCapability>(Const.ModId);
@@ -134,6 +135,7 @@ namespace STS2_WineFox
             patcher.RegisterPatch<WineFoxStandeeTailReadPatch>();
             patcher.RegisterPatch<WineFoxPublicRelicRewardPoolPatch>();
             patcher.RegisterPatch<WineFoxFoodPotionRewardPatch>();
+            patcher.RegisterPatch<MagicWineFoxBossSlotRewardPatch>();
             patcher.RegisterPatch<WineFoxPredeterminedPotionRewardSavePatch>();
             patcher.RegisterPatch<NCombatUiActivateMaterialInventoryHudPatch>();
             patcher.RegisterPatch<NCombatUiAnimOutMaterialInventoryHudPatch>();

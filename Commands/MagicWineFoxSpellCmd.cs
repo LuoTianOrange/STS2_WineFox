@@ -14,6 +14,8 @@ using STS2_WineFox.Powers;
 using STS2_WineFox.Relics;
 using STS2_WineFox.Cards.MagicWineFoxCard;
 using STS2_WineFox.Cards.WineFoxCard;
+using STS2_WineFox.Character;
+using STS2RitsuLib.RunData;
 
 namespace STS2_WineFox.Commands
 {
@@ -41,9 +43,67 @@ namespace STS2_WineFox.Commands
         /// <summary>起始遗物：每回合第一次装填减免的费用。</summary>
         public const int FirstLoadDiscount = 1;
 
+        private static readonly PlayerRunSavedData<SpellSlotBonusSaveState> SpellSlotBonusState =
+            RunSavedDataStore.For(Const.ModId).RegisterPerPlayer(
+                "magic_winefox_bonus_spell_slots",
+                () => new SpellSlotBonusSaveState(),
+                new() { WritePolicy = RunSavedDataWritePolicy.WhenNonDefault });
+
+        internal static void InitializeSavedData()
+        {
+            _ = SpellSlotBonusState;
+        }
+
         public static bool HasWandRelic(Player? player)
         {
             return player?.Relics.OfType<MagicWineFoxWand>().Any() == true;
+        }
+
+        public static int GetPermanentBonusSlots(Player? player)
+        {
+            if (player == null)
+                return 0;
+
+            var stored = player.RunState != null ? SpellSlotBonusState.Get(player).BonusSlots : 0;
+            var legacy = player.Relics.OfType<MagicWineFoxWand>().Select(w => w.BonusSlots).DefaultIfEmpty(0).Max();
+            return Math.Max(0, Math.Max(stored, legacy));
+        }
+
+        public static int ResolveDefaultCapacity(Player? owner)
+        {
+            if (owner == null)
+                return DefaultCapacity;
+
+            var baseSlots = owner.Character is MagicWineFox || HasWandRelic(owner)
+                ? DefaultCapacity
+                : NonWandDefaultCapacity;
+            var relicBonus = owner.Relics.OfType<MagicWineFoxWand>().Sum(w => w.RelicBonusSlots);
+            var permanentBonus = GetPermanentBonusSlots(owner);
+            return Math.Clamp(baseSlots + relicBonus + permanentBonus, 0, MagicWineFoxSpellSlotPower.HardSlotCap);
+        }
+
+        public static void ExpandPermanentSlots(Player? player, int amount = 1)
+        {
+            if (player == null || amount <= 0)
+                return;
+
+            var next = GetPermanentBonusSlots(player) + amount;
+            if (player.RunState != null)
+                SpellSlotBonusState.Modify(player, data => data.BonusSlots = next);
+
+            foreach (var wand in player.Relics.OfType<MagicWineFoxWand>())
+            {
+                wand.InvokeDisplayAmountChanged();
+                wand.Flash();
+            }
+
+            if (player.Creature?.Powers.OfType<MagicWineFoxSpellSlotPower>().FirstOrDefault() is { } power)
+                power.EnsureCapacity(ResolveDefaultCapacity(player));
+        }
+
+        public sealed class SpellSlotBonusSaveState
+        {
+            public int BonusSlots { get; set; }
         }
 
         public static async Task<bool> GiveDoubleReleaseSigil(Player owner)
@@ -64,7 +124,7 @@ namespace STS2_WineFox.Commands
             if (owner?.Creature == null) return null;
 
             var requested = Math.Clamp(
-                capacity ?? (HasWandRelic(owner) ? DefaultCapacity : NonWandDefaultCapacity),
+                capacity ?? ResolveDefaultCapacity(owner),
                 0,
                 MagicWineFoxSpellSlotPower.HardSlotCap);
 
@@ -1002,7 +1062,8 @@ namespace STS2_WineFox.Commands
             if (owner is not { } casterPlayer)
                 return;
 
-            var target = state.ForcedTarget ?? ResolveTarget(snapshot.Target, fallbackTarget);
+            var forced = state.ForcedTarget is { IsAlive: true } forcedAlive ? forcedAlive : null;
+            var target = forced ?? ResolveTarget(snapshot.Target, fallbackTarget);
 
             if (owner?.Creature is { } caster && target == caster)
                 target = null;
@@ -1096,18 +1157,16 @@ namespace STS2_WineFox.Commands
 
                     var hitCounts = SpellHitCounter.End();
 
+                    var attacked = snapshot.Card is MagicWineFoxSpellCard { Traits.AttackSpell: true }
+                        ? ResolveAttackedEnemies(castContext, hitCounts).ToList()
+                        : [];
+
                     frame.HitCounts = hitCounts;
+                    frame.AttackedEnemies = attacked;
                     await InvokeCastListenersAsync(listeners, SpellCastStage.AfterCast, frame);
 
                     if (snapshot.Card is not MagicWineFoxSpellCard { Traits.CountsAsCast: false })
                         GetPower(casterPlayer)?.IncrementSpellsCast();
-
-                    // 「是否攻击到敌人」卡牌声明判定，
-                    var attacked = snapshot.Card is MagicWineFoxSpellCard { Traits.AttackSpell: true }
-                        ? ResolveAttackedEnemies(castContext).ToList()
-                        : [];
-
-                    frame.AttackedEnemies = attacked;
 
                     await NotifyReleaseObserversAsync(casterPlayer, frame, false);
 
@@ -1211,6 +1270,9 @@ namespace STS2_WineFox.Commands
 
             foreach (var (enemy, snapshot) in before)
             {
+                if (!enemy.IsAlive)
+                    continue;
+
                 foreach (var power in enemy.Powers.Where(entry => entry.Type == PowerType.Debuff).ToList())
                 {
                     var previous = snapshot.TryGetValue(power, out var amount) ? amount : 0m;
@@ -1245,6 +1307,9 @@ namespace STS2_WineFox.Commands
 
             foreach (var (enemy, hpBefore) in tracked)
             {
+                if (!enemy.IsAlive)
+                    continue;
+
                 var dealt = Math.Max(0, hpBefore - enemy.CurrentHp);
 
                 if (dealt <= 0)
@@ -1289,6 +1354,16 @@ namespace STS2_WineFox.Commands
         {
             var state = new MagicWineFoxSpellModifierState();
             state.SetWandModifierCount(source.WandModifierCount);
+            state.SetWandSpellCount(source.WandSpellCount);
+
+            if (source.WandModifierApplied)
+                state.MarkWandModifierApplied();
+
+            if (source.ForcedTarget != null)
+                state.MarkForcedTarget(source.ForcedTarget);
+
+            if (source.ExtraRounds > 0)
+                state.AddExtraRounds(source.ExtraRounds);
 
             if (source.DrawCount > 0m)
                 state.MarkDrawPerSpell(source.DrawCount, source.DrawForModifierEntries);
@@ -1334,8 +1409,17 @@ namespace STS2_WineFox.Commands
             return combatState.RunState.Rng.CombatTargets.NextItem(enemies);
         }
 
-        private static IEnumerable<Creature> ResolveAttackedEnemies(MagicWineFoxSpellCastContext context)
+        private static IEnumerable<Creature> ResolveAttackedEnemies(
+            MagicWineFoxSpellCastContext context,
+            Dictionary<Creature, int> hitCounts)
         {
+            if (hitCounts.Count > 0)
+            {
+                var hitEnemies = hitCounts.Keys.Where(enemy => enemy.IsEnemy).ToList();
+                if (hitEnemies.Count > 0)
+                    return hitEnemies;
+            }
+
             if (context.TargetsAllEnemies)
                 return context.Owner?.Creature?.CombatState?.HittableEnemies ?? [];
 

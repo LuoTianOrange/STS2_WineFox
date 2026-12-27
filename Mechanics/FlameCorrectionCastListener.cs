@@ -11,7 +11,9 @@ namespace STS2_WineFox.Mechanics
     /// </summary>
     public sealed class FlameCorrectionCastListener(decimal bonus) : IMagicWineFoxSpellCastListener
     {
-        public int Order => SpellCastOrder.DebuffAmplify;
+        public int Order => SpellCastOrder.StrengthDown;
+
+        public bool AllowMultiple => true;
 
         public async Task OnSpellCastAsync(SpellCastStage stage, MagicWineFoxSpellCastFrame frame)
         {
@@ -43,6 +45,14 @@ namespace STS2_WineFox.Mechanics
         {
             if (frame.AttackedEnemies is { Count: > 0 })
                 return frame.AttackedEnemies.Where(enemy => enemy.IsAlive).ToList();
+
+            if (frame.HitCounts is { Count: > 0 })
+                return frame.HitCounts.Keys.Where(enemy => enemy.IsAlive && enemy.IsEnemy).ToList();
+
+            if (frame.Context.TargetsAllEnemies)
+                return frame.Context.Owner?.Creature?.CombatState?.HittableEnemies
+                    .Where(enemy => enemy.IsAlive)
+                    .ToList() ?? [];
 
             if (frame.Context.Target is { IsAlive: true } target)
                 return [target];

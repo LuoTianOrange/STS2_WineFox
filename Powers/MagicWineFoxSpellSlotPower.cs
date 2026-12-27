@@ -370,6 +370,9 @@ namespace STS2_WineFox.Powers
             ModifiersPlayedThisTurn = 0;
             ClearPendingCastBonus();
 
+            if (player.Creature == Owner)
+                MagicWineFoxSpellCmd.RefreshWandCardValues(this);
+
             if (_pendingModifiers.Count > 0 && player.Creature == Owner && Owner.Player is { } owner)
             {
                 if (CombatManager.Instance is { IsInProgress: false })

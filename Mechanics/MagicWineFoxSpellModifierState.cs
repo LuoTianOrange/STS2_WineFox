@@ -265,7 +265,8 @@ namespace STS2_WineFox.Mechanics
         /// <summary>登记全体结算时非主目标承受的伤害比例（0.8m 表示 80%）。</summary>
         public void MarkOthersDamageRatio(decimal ratio)
         {
-            OthersDamageRatio = ratio;
+            if (ratio > 0m)
+                OthersDamageRatio = Math.Max(OthersDamageRatio, ratio);
         }
 
         public void MarkRandomTargets()
@@ -284,6 +285,7 @@ namespace STS2_WineFox.Mechanics
         {
             var copy = new MagicWineFoxSpellModifierState
             {
+                _nextBlockBonus = _nextBlockBonus,
                 DamageBonus = DamageBonus,
                 ExtraCasts = ExtraCasts,
                 ExtraCastsAreBudgetFree = ExtraCastsAreBudgetFree,
@@ -309,6 +311,7 @@ namespace STS2_WineFox.Mechanics
                 WandModifierApplied = WandModifierApplied,
                 ForcedTarget = ForcedTarget,
                 WandModifierCount = WandModifierCount,
+                WandSpellCount = WandSpellCount,
                 DamageCorrectionBonus = DamageCorrectionBonus,
             };
 
@@ -357,13 +360,15 @@ namespace STS2_WineFox.Mechanics
         /// <summary>登记下一个法术的伤害转为灼烧层数的比例。</summary>
         public void MarkDamageToBurn(decimal ratio)
         {
-            DamageToBurnRatio = ratio;
+            if (ratio > 0m)
+                DamageToBurnRatio = Math.Max(DamageToBurnRatio, ratio);
         }
 
         /// <summary>登记下一个法术的伤害转为中毒层数的比例。</summary>
         public void MarkDamageToPoison(decimal ratio)
         {
-            DamageToPoisonRatio = ratio;
+            if (ratio > 0m)
+                DamageToPoisonRatio = Math.Max(DamageToPoisonRatio, ratio);
         }
 
         /// <summary>登记下一个法术命中时叠加的临时力量削减。</summary>
@@ -417,7 +422,8 @@ namespace STS2_WineFox.Mechanics
         /// <summary>登记下一个法术对随机第二目标再释放一次。</summary>
         public void MarkSecondaryCast(decimal ratio)
         {
-            SecondaryCastRatio = ratio;
+            if (ratio > 0m)
+                SecondaryCastRatio = Math.Max(SecondaryCastRatio, ratio);
         }
 
         /// <summary>登记单体或看后修正符已作用到当前法术。</summary>
@@ -464,6 +470,10 @@ namespace STS2_WineFox.Mechanics
         /// <summary>登记一个只属于这次施放的监听器。同一实例重复登记只保留一次。</summary>
         public void RegisterCastListener(IMagicWineFoxSpellCastListener listener)
         {
+            if (!listener.AllowMultiple &&
+                _castListeners.Any(existing => existing.GetType() == listener.GetType()))
+                return;
+
             if (!_castListeners.Contains(listener))
                 _castListeners.Add(listener);
         }

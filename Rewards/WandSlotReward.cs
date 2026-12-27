@@ -1,7 +1,7 @@
 ﻿using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Rewards;
-using STS2_WineFox.Relics;
+using STS2_WineFox.Commands;
 
 namespace STS2_WineFox.Rewards
 {
@@ -25,10 +25,9 @@ namespace STS2_WineFox.Rewards
 
         protected override Task<bool> OnSelect()
         {
-            var wand = Player.Relics.OfType<MagicWineFoxWand>().FirstOrDefault();
-            if (wand == null) return Task.FromResult(false);
+            if (Player == null) return Task.FromResult(false);
 
-            wand.ExpandSlot();
+            MagicWineFoxSpellCmd.ExpandPermanentSlots(Player);
             return Task.FromResult(true);
         }
 

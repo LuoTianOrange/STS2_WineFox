@@ -13,6 +13,8 @@ namespace STS2_WineFox.Relics
 
         protected override int BaseSlotCapacity => MagicWineFoxSpellCmd.DefaultCapacity + 3;
 
+        public override int RelicBonusSlots => 3;
+
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
             new("SlotCapacity", MagicWineFoxSpellCmd.DefaultCapacity + 3),

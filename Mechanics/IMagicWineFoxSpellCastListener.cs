@@ -9,6 +9,8 @@ namespace STS2_WineFox.Mechanics
         /// <summary>数值越小越先执行，取值见 <see cref="SpellCastOrder" />。</summary>
         int Order { get; }
 
+        bool AllowMultiple => false;
+
         Task OnSpellCastAsync(SpellCastStage stage, MagicWineFoxSpellCastFrame frame);
     }
 }
