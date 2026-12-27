@@ -1,10 +1,10 @@
-#if DEBUG
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using STS2_WineFox.Settings;
 using STS2_WineFox.Utils;
 using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
@@ -71,6 +71,9 @@ namespace STS2_WineFox.Nodes
 
         public override void _Input(InputEvent @event)
         {
+            if (!WineFoxModSettingsStore.DebugModeEnabled)
+                return;
+
             if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F8 })
             {
                 if (_panel != null)
@@ -136,6 +139,24 @@ namespace STS2_WineFox.Nodes
 
         public override void _Process(double delta)
         {
+            if (!WineFoxModSettingsStore.DebugModeEnabled)
+            {
+                if (_panel is { Visible: true } || _autoPlaying || _dragging
+                    || NPreservedDomainVfx.DebugForcePreview
+                    || NArcaneStasisVfx.DebugForcePreview
+                    || NEternalMelodyVfx.DebugForcePreview)
+                {
+                    _dragging = false;
+                    _autoPlaying = false;
+                    UpdateAutoButton();
+                    if (_panel != null && IsInstanceValid(_panel))
+                        _panel.Visible = false;
+                    ResetPersistentPreviews();
+                }
+
+                return;
+            }
+
             if (_dragging && !Input.IsMouseButtonPressed(MouseButton.Left))
                 FinishDrag();
 
@@ -530,6 +551,19 @@ namespace STS2_WineFox.Nodes
             return (caster, enemies.FirstOrDefault(), enemies);
         }
 
+        private void ResetPersistentPreviews()
+        {
+            NPreservedDomainVfx.DebugForcePreview = false;
+            NArcaneStasisVfx.DebugForcePreview = false;
+            NEternalMelodyVfx.DebugForcePreview = false;
+            if (_sanctuaryButton != null)
+                _sanctuaryButton.Text = "保存神域:关";
+            if (_stasisButton != null)
+                _stasisButton.Text = "魔力静滞:关";
+            if (_melodyButton != null)
+                _melodyButton.Text = "永恒旋律:关";
+        }
+
         private void SetStatus(string text)
         {
             if (_statusLabel != null)
@@ -537,4 +571,3 @@ namespace STS2_WineFox.Nodes
         }
     }
 }
-#endif

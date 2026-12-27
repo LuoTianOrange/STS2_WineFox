@@ -19,9 +19,7 @@ namespace STS2_WineFox.Nodes
     {
         public const string AttachmentId = "winefox_eternal_melody_vfx";
         public const string NodeName = "WineFoxEternalMelodyVfx";
-#if DEBUG
         internal static bool DebugForcePreview { get; set; }
-#endif
 
         private const string CosmicBackdropShaderCode = """
 shader_type canvas_item;
@@ -613,10 +611,8 @@ void fragment() {
 
             var entity = _creatureNode.Entity;
             var active = entity is { IsAlive: true } && entity.HasPower<EternalMelodyPower>();
-#if DEBUG
             if (DebugForcePreview && entity is { IsAlive: true, IsPlayer: true })
                 active = true;
-#endif
 
             if (active && !_wasActive)
             {

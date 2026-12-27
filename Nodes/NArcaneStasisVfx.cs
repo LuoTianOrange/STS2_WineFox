@@ -17,9 +17,7 @@ namespace STS2_WineFox.Nodes
     {
         public const string AttachmentId = "winefox_arcane_stasis_vfx";
         public const string NodeName = "WineFoxArcaneStasisVfx";
-#if DEBUG
         internal static bool DebugForcePreview { get; set; }
-#endif
 
         private static readonly Vector3[] UnitVertices =
         [
@@ -241,10 +239,8 @@ namespace STS2_WineFox.Nodes
 
             var entity = _creatureNode.Entity;
             var active = entity is { IsAlive: true } && entity.HasPower<ArcaneStasisPower>();
-#if DEBUG
             if (DebugForcePreview && entity is { IsAlive: true, IsEnemy: true })
                 active = true;
-#endif
 
             if (active && !_wasActive)
             {

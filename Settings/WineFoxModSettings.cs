@@ -18,5 +18,9 @@ namespace STS2_WineFox.Settings
         public Dictionary<string, bool> FlatCardArtOverrides { get; set; } = [];
 
         public bool CastTraceEnabled { get; set; }
+
+        public bool DebugModeEnabled { get; set; }
+
+        public bool SpellDamageBadgeEnabled { get; set; }
     }
 }

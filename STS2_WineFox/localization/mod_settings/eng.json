@@ -1,4 +1,5 @@
 {
+  "winefox.settings.general.title": "General Settings",
   "winefox.settings.page.title": "WineFox Settings",
   "winefox.settings.mod.displayName": "WineFox",
   "winefox.settings.section.content.title": "Content",
@@ -49,5 +50,10 @@
   "winefox.magicWinefox.button.open": "Open",
   "winefox.settings.section.debug.title": "Debug",
   "winefox.settings.castTrace.label": "Spell cast trace log",
-  "winefox.settings.castTrace.description": "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play."
+  "winefox.settings.castTrace.description": "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play.",
+  "winefox.magicWinefox.section.display.title": "Display",
+  "winefox.magicWinefox.spellDamageBadge.label": "Show spell icon damage numbers",
+  "winefox.magicWinefox.spellDamageBadge.description": "Show total preview damage at the bottom-left of spell icons on the spell slot bar and wand hover tip. Only affects this client and takes effect immediately.",
+  "winefox.settings.debugMode.label": "Enable debug mode",
+  "winefox.settings.debugMode.description": "Press F8 in combat to open the spell VFX preview panel for testing spells and persistent power VFX. Keep it off during normal play."
 }

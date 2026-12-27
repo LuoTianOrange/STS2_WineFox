@@ -1116,7 +1116,6 @@ namespace STS2_WineFox.VFX
                                 return;
 
                             NGame.Instance?.ScreenShake(ShakeStrength.Weak, ShakeDuration.Short);
-                            SpawnChaosElementOnTargets(container, targetPositions, pick, mainColors[pick], ghostColors[pick], chaosWhite, false);
                         });
                 }
 
@@ -1155,27 +1154,7 @@ namespace STS2_WineFox.VFX
 
                         if (elementIdx == 0)
                             NGame.Instance?.ScreenShake(ShakeStrength.Medium, ShakeDuration.Normal);
-
-                        SpawnChaosElementOnTargets(
-                            container, targetPositions, elementIdx, mainColors[elementIdx], ghostColors[elementIdx], chaosWhite, true);
-                    },
-                    onComplete: elementIdx == 2
-                        ? () =>
-                        {
-                            if (!GodotObject.IsInstanceValid(container))
-                                return;
-
-                            for (var a = 0; a < 3; a++)
-                            {
-                                var ang1 = Mathf.Tau * a / 3f + (float)GD.RandRange(-0.2, 0.2);
-                                var ang2 = ang1 + 2.1f;
-                                var p1 = center + new Vector2(Mathf.Cos(ang1) * formationSpan, Mathf.Sin(ang1) * formationSpan * 0.44f);
-                                var p2 = center + new Vector2(Mathf.Cos(ang2) * formationSpan, Mathf.Sin(ang2) * formationSpan * 0.44f);
-                                PixelVfxPrimitives.SpawnElectricArc(
-                                    container, p1, p2, 9f, mainColors[a], chaosWhite, 0.28f, 8, 24f);
-                            }
-                        }
-                        : null);
+                    });
             }
         }
 
@@ -1301,87 +1280,6 @@ namespace STS2_WineFox.VFX
                 if (GodotObject.IsInstanceValid(root))
                     root.QueueFreeSafely();
             }));
-        }
-
-        private static void SpawnChaosElementOnTargets(
-            Node container,
-            IReadOnlyList<Vector2> targetPositions,
-            int element,
-            Color mainColor,
-            Color accentColor,
-            Color whiteColor,
-            bool compact)
-        {
-            foreach (var pos in targetPositions)
-            {
-                if (element == 0)
-                {
-                    var dripCount = compact ? 2 : 3;
-                    for (var d = 0; d < dripCount; d++)
-                    {
-                        PixelVfxPrimitives.SpawnDripStreak(
-                            container,
-                            pos + new Vector2((float)GD.RandRange(-36.0, 36.0), (float)GD.RandRange(-24.0, 10.0)),
-                            (float)GD.RandRange(65.0, 118.0),
-                            9.5f,
-                            mainColor,
-                            0.42f);
-                    }
-
-                    var bubbleCount = compact ? 3 : 5;
-                    for (var b = 0; b < bubbleCount; b++)
-                    {
-                        var start = pos + new Vector2((float)GD.RandRange(-40.0, 40.0), (float)GD.RandRange(-6.0, 28.0));
-                        var bubble = PixelVfxPrimitives.CreateAdditiveSprite(
-                            PixelVfxPrimitives.RingTexture, mainColor, Vector2.One * (float)GD.RandRange(0.28, 0.52));
-                        bubble.GlobalPosition = start;
-                        bubble.ZIndex = 2;
-                        container.AddChildSafely(bubble);
-                        var bt = bubble.CreateTween();
-                        bt.SetParallel();
-                        bt.TweenProperty(bubble, "global_position",
-                            start + new Vector2((float)GD.RandRange(-22.0, 22.0), (float)GD.RandRange(-95.0, -45.0)), 0.44f);
-                        bt.TweenProperty(bubble, "modulate:a", 0f, 0.44f);
-                        bt.Chain().TweenCallback(Callable.From(() =>
-                        {
-                            if (GodotObject.IsInstanceValid(bubble))
-                                bubble.QueueFreeSafely();
-                        }));
-                    }
-                }
-                else if (element == 1)
-                {
-                    PixelVfxPrimitives.SpawnFlameTongues(
-                        container, pos, compact ? 3 : 5, compact ? 0.85f : 1.05f,
-                        new Color(0.95f, 0.22f, 0.08f, 0.90f), mainColor, accentColor, 0.40f);
-                    for (var s = 0; s < (compact ? 4 : 7); s++)
-                    {
-                        var vel = new Vector2((float)GD.RandRange(-90.0, 90.0), (float)GD.RandRange(-220.0, -90.0));
-                        PixelVfxPrimitives.SpawnPixelSpark(
-                            container, pos + new Vector2((float)GD.RandRange(-26.0, 26.0), 12f),
-                            vel, s % 2 == 0 ? mainColor : accentColor, 1.5f, 0.40f, -60f, false, true);
-                    }
-                }
-                else
-                {
-                    PixelVfxPrimitives.SpawnSlashMark(container, pos, 0.72f, compact ? 130f : 165f, 20f, mainColor, whiteColor, 0.26f);
-                    PixelVfxPrimitives.SpawnSlashMark(container, pos, -0.72f, compact ? 130f : 165f, 20f, accentColor, whiteColor, 0.26f);
-                    PixelVfxPrimitives.SpawnElectricArc(
-                        container,
-                        pos + new Vector2((float)GD.RandRange(-24.0, 24.0), -85f),
-                        pos + new Vector2((float)GD.RandRange(-24.0, 24.0), 42f),
-                        8.5f, mainColor, whiteColor, 0.28f, 7, 18f);
-                    for (var m = 0; m < (compact ? 2 : 3); m++)
-                    {
-                        PixelVfxPrimitives.SpawnCloudPuff(
-                            container,
-                            pos + new Vector2((float)GD.RandRange(-28.0, 28.0), -18f),
-                            new Vector2((float)GD.RandRange(-35.0, 35.0), 45f),
-                            new Color(0.14f, 0.02f, 0.22f, 0.74f),
-                            0.55f, 1.35f, 0.42f, additive: false, zIndex: 1);
-                    }
-                }
-            }
         }
 
         private static Vector2[] BuildLightningPoints(Vector2 from, Vector2 to, int segments, float jitter)

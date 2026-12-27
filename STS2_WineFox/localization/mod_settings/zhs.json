@@ -1,4 +1,5 @@
 {
+  "winefox.settings.general.title": "总设置",
   "winefox.settings.page.title": "酒狐设置",
   "winefox.settings.mod.displayName": "酒狐",
   "winefox.settings.section.content.title": "内容",
@@ -49,5 +50,10 @@
   "winefox.magicWinefox.button.open": "打开",
   "winefox.settings.section.debug.title": "调试",
   "winefox.settings.castTrace.label": "法术施放轨迹日志",
-  "winefox.settings.castTrace.description": "把每次法术释放与每次施放写入 godot.log，用于排查法术链在哪里中断。正常游玩时保持关闭。"
+  "winefox.settings.castTrace.description": "把每次法术释放与每次施放写入 godot.log，用于排查法术链在哪里中断。正常游玩时保持关闭。",
+  "winefox.magicWinefox.section.display.title": "显示",
+  "winefox.magicWinefox.spellDamageBadge.label": "显示法术图标伤害数字",
+  "winefox.magicWinefox.spellDamageBadge.description": "在法术槽与法杖悬停的法术图标左下角显示该法术的预计总伤害数字。仅影响本机显示，切换后立即生效。",
+  "winefox.settings.debugMode.label": "开启调试模式",
+  "winefox.settings.debugMode.description": "开启后，在战斗中按 F8 可呼出法术特效预览面板，用于预览法术与持续能力特效。正常游玩时保持关闭。"
 }

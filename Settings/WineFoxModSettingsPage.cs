@@ -9,11 +9,13 @@ namespace STS2_WineFox.Settings
 {
     public static class WineFoxModSettingsPage
     {
+        private const string WineFoxPageId = "winefox";
         private const string StandeeVariantId = "standee_variant";
         private const string HudOffsetXId = "material_hud_offset_x";
         private const string HudOffsetYId = "material_hud_offset_y";
         private const string ResetHudOffsetId = "material_hud_offset_reset";
         private const string CastTraceId = "cast_trace";
+        private const string DebugModeId = "debug_mode";
         private const int HudOffsetLimit = 300;
         private const ModSettingsHostSurface LockedSurfaces =
             ModSettingsHostSurface.RunPause | ModSettingsHostSurface.CombatPause;
@@ -41,8 +43,9 @@ namespace STS2_WineFox.Settings
                 (settings, value) => settings.PublicRelicsEnabled = value);
 
             RitsuLibFramework.RegisterModSettings(Const.ModId, page => page
-                .WithTitle(T("winefox.settings.page.title", "WineFox Settings"))
+                .WithTitle(T("winefox.settings.general.title", "General Settings"))
                 .WithModDisplayName(T("winefox.settings.mod.displayName", "WineFox"))
+                .WithSortOrder(0)
                 .AddSection("content", section => section
                     .WithTitle(T("winefox.settings.section.content.title", "Content"))
                     .AddToggle(
@@ -82,6 +85,25 @@ namespace STS2_WineFox.Settings
                     .WithEntryReadOnlyOnHostSurfaces("food_enabled", LockedSurfaces)
                     .WithEntryReadOnlyOnHostSurfaces("public_relics_enabled", LockedSurfaces)
                     .WithEntryReadOnlyOnHostSurfaces("restore_defaults", LockedSurfaces))
+                .AddSection("debug", section => section
+                    .WithTitle(T("winefox.settings.section.debug.title", "Debug"))
+                    .AddToggle(
+                        DebugModeId,
+                        T("winefox.settings.debugMode.label", "Enable debug mode"),
+                        DebugModeBinding(),
+                        T("winefox.settings.debugMode.description",
+                            "Press F8 in combat to open the spell VFX preview panel for testing spells and persistent power VFX. Keep it off during normal play."))
+                    .AddToggle(
+                        CastTraceId,
+                        T("winefox.settings.castTrace.label", "Spell cast trace log"),
+                        CastTraceBinding(),
+                        T("winefox.settings.castTrace.description",
+                            "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play."))));
+
+            RitsuLibFramework.RegisterModSettings(Const.ModId, page => page
+                .WithTitle(T("winefox.settings.page.title", "WineFox Settings"))
+                .WithModDisplayName(T("winefox.settings.mod.displayName", "WineFox"))
+                .WithSortOrder(5)
                 .AddSection("standee", section => section
                     .WithTitle(T("winefox.standee.section.title", "Battle standee"))
                     .AddChoice(
@@ -127,15 +149,8 @@ namespace STS2_WineFox.Settings
                             host.RequestRefresh();
                         },
                         description: T("winefox.standee.hud.reset.description",
-                            "Sets both offsets back to 0, restoring the default material HUD position.")))
-                .AddSection("debug", section => section
-                    .WithTitle(T("winefox.settings.section.debug.title", "Debug"))
-                    .AddToggle(
-                        CastTraceId,
-                        T("winefox.settings.castTrace.label", "Spell cast trace log"),
-                        CastTraceBinding(),
-                        T("winefox.settings.castTrace.description",
-                            "Writes one line per spell release and per spell cast into godot.log. Use it to find where a spell chain stops; keep it off during normal play."))));
+                            "Sets both offsets back to 0, restoring the default material HUD position."))),
+                WineFoxPageId);
 
             _registered = true;
         }
@@ -207,6 +222,16 @@ namespace STS2_WineFox.Settings
                 SaveScope.Global,
                 settings => settings.CastTraceEnabled,
                 (settings, value) => settings.CastTraceEnabled = value);
+        }
+
+        private static IModSettingsValueBinding<bool> DebugModeBinding()
+        {
+            return ModSettingsBindings.Callback(
+                Const.ModId,
+                DebugModeId,
+                () => WineFoxModSettingsStore.DebugModeEnabled,
+                WineFoxModSettingsStore.SetDebugModeEnabled,
+                static () => { });
         }
 
         private static IModSettingsValueBinding<string> StandeeBinding()

@@ -31,9 +31,22 @@ namespace STS2_WineFox.Settings
                     "Tune part of the MagicWineFox module settings."))
                 .WithModDisplayName(T("winefox.settings.mod.displayName", "WineFox"))
                 .WithSortOrder(10)
+                .AddSection("display", section => BuildDisplaySection(section))
                 .AddSection("style", section => BuildStyleSection(section))
                 .AddSection("cards", section => BuildCardSection(section)),
                 PageId);
+        }
+
+        private static void BuildDisplaySection(ModSettingsSectionBuilder section)
+        {
+            section
+                .WithTitle(T("winefox.magicWinefox.section.display.title", "Display"))
+                .AddToggle(
+                    "spell_damage_badge_enabled",
+                    T("winefox.magicWinefox.spellDamageBadge.label", "Show spell icon damage numbers"),
+                    SpellDamageBadgeBinding(),
+                    T("winefox.magicWinefox.spellDamageBadge.description",
+                        "Show total preview damage at the bottom-left of spell icons on the spell slot bar and wand hover tip. Only affects this client and takes effect immediately."));
         }
 
         private static void BuildStyleSection(ModSettingsSectionBuilder section)
@@ -93,6 +106,16 @@ namespace STS2_WineFox.Settings
 
             host.MarkDirty(DefaultBinding());
             host.RequestRefreshAfterDataModelBatchChange();
+        }
+
+        private static IModSettingsValueBinding<bool> SpellDamageBadgeBinding()
+        {
+            return ModSettingsBindings.Callback(
+                Const.ModId,
+                "spell_damage_badge_enabled",
+                () => WineFoxModSettingsStore.SpellDamageBadgeEnabled,
+                WineFoxModSettingsStore.SetSpellDamageBadgeEnabled,
+                static () => { });
         }
 
         private static IModSettingsValueBinding<bool> DefaultBinding()

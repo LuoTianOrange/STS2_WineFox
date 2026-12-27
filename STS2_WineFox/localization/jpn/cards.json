@@ -465,7 +465,7 @@
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_1": "アンコモン以下",
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_2": "レア以下",
   "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.title": "引火",
-  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "ダメージを受けるたび、ランダムな敵1体に{Burn:diff()}の[gold]燃焼[/gold]を付与する。",
+  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "ダメージを受けるたび、攻撃者に{Burn:diff()}の[gold]燃焼[/gold]を付与する。",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.title": "連鎖反応",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.description": "術スロット内のすべての[gold]オーバーロード[/gold]を消費する。次に続く術は追加で同じ回数だけ[gold]解放[/gold]される。これらの追加解放は解放枠を消費しない。",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "キノコの幻像",

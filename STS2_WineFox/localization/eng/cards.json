@@ -465,7 +465,7 @@
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_1": "Uncommon rarity or lower",
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_2": "Rare rarity or lower",
   "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.title": "Invite the Flame",
-  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "Whenever you take damage, apply {Burn:diff()} [gold]Burning[/gold] to a random enemy.",
+  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "Whenever you take damage, apply {Burn:diff()} [gold]Burning[/gold] to the attacker.",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.title": "Chain Reaction",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.description": "Consume all [gold]Overloads[/gold] in your spell slots. The next spell is released an equal number of additional times, and those extra releases cost no [gold]release[/gold] budget.",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "Mushroom Illusion",

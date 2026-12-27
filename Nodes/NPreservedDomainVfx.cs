@@ -17,9 +17,7 @@ namespace STS2_WineFox.Nodes
     {
         public const string AttachmentId = "winefox_preserved_domain_vfx";
         public const string NodeName = "WineFoxPreservedDomainVfx";
-#if DEBUG
         internal static bool DebugForcePreview { get; set; }
-#endif
 
         private static readonly Color GroundOuterColor = new(0.95f, 0.80f, 0.42f, 0.58f);
         private static readonly Color GroundInnerColor = new(1f, 0.92f, 0.62f, 0.72f);
@@ -194,10 +192,8 @@ namespace STS2_WineFox.Nodes
 
             var entity = _creatureNode.Entity;
             var active = entity is { IsAlive: true } && entity.HasPower<PreservedEnergyPower>();
-#if DEBUG
             if (DebugForcePreview && entity is { IsAlive: true, IsPlayer: true })
                 active = true;
-#endif
 
             if (active && !_wasActive)
             {

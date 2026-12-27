@@ -13,6 +13,7 @@ using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
 using STS2_WineFox.Cards.MagicWineFoxCard;
 using STS2_WineFox.Cards.WineFoxCard;
+using STS2_WineFox.Settings;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Godot.NodeAttachments;
 
@@ -100,6 +101,8 @@ namespace STS2_WineFox.Nodes
         private int _lastPreviewVersion = -1;
 
         private int _damageRefreshCountdown;
+
+        private bool _lastShowDamageBadge;
 
         /// <summary>
         ///     角色可视节点的缓存：只在角色节点更换时遍历一次树（缓存为空时有限次重试，
@@ -327,7 +330,9 @@ namespace STS2_WineFox.Nodes
                 return _lastCapacity != -1;
 
             var slots = _power.Slots;
+            var showDamageBadge = WineFoxModSettingsStore.SpellDamageBadgeEnabled;
             var changed = _forceRedraw
+                          || _lastShowDamageBadge != showDamageBadge
                           || _lastCapacity != _power.SlotCapacity
                           || _lastLoaded != _power.LoadedCount
                           || _lastSlots.Count != slots.Count;
@@ -356,40 +361,48 @@ namespace STS2_WineFox.Nodes
                 }
             }
 
-            var needDamageScan = changed
-                || _lastPreviewVersion != _power.SpellPreviewVersion
-                || (_power.LoadedCount > 0 && --_damageRefreshCountdown <= 0);
-
-            if (needDamageScan)
+            if (showDamageBadge)
             {
-                _damageRefreshCountdown = DamageRefreshFrames;
-                _lastPreviewVersion = _power.SpellPreviewVersion;
-                ComputeSlotDamages(_power, slots, _pendingDamages);
+                var needDamageScan = changed
+                    || _lastPreviewVersion != _power.SpellPreviewVersion
+                    || (_power.LoadedCount > 0 && --_damageRefreshCountdown <= 0);
 
-                if (!changed)
+                if (needDamageScan)
                 {
-                    if (_lastDamages.Count != _pendingDamages.Count)
-                    {
-                        changed = true;
-                    }
-                    else
-                    {
-                        for (var i = 0; i < _pendingDamages.Count; i++)
-                        {
-                            if (_lastDamages[i] == _pendingDamages[i])
-                                continue;
+                    _damageRefreshCountdown = DamageRefreshFrames;
+                    _lastPreviewVersion = _power.SpellPreviewVersion;
+                    ComputeSlotDamages(_power, slots, _pendingDamages);
 
+                    if (!changed)
+                    {
+                        if (_lastDamages.Count != _pendingDamages.Count)
+                        {
                             changed = true;
-                            break;
+                        }
+                        else
+                        {
+                            for (var i = 0; i < _pendingDamages.Count; i++)
+                            {
+                                if (_lastDamages[i] == _pendingDamages[i])
+                                    continue;
+
+                                changed = true;
+                                break;
+                            }
                         }
                     }
                 }
+            }
+            else
+            {
+                _pendingDamages.Clear();
             }
 
             if (!changed)
                 return false;
 
             _forceRedraw = false;
+            _lastShowDamageBadge = showDamageBadge;
             _lastCapacity = _power.SlotCapacity;
             _lastLoaded = _power.LoadedCount;
             _lastSlots.Clear();

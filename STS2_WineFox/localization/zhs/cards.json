@@ -465,7 +465,7 @@
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_1": "罕见品质及以下",
   "STS2_WINE_FOX_CARD_EYE_OF_PROVIDENCE_QUALITY_2": "稀有品质及以下",
   "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.title": "引火烧身",
-  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "当你受到伤害时，给予随机敌人{Burn:diff()}层[gold]烧伤[/gold]。",
+  "STS2_WINE_FOX_CARD_INVITE_THE_FLAME.description": "当你受到伤害时，给予攻击者{Burn:diff()}层[gold]烧伤[/gold]。",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.title": "连锁反应",
   "STS2_WINE_FOX_CARD_CHAIN_REACTION.description": "消耗你法术槽中的所有[gold]过载[/gold]，下一个法术额外[gold]释放[/gold]等量的次数。",
   "STS2_WINE_FOX_CARD_MUSHROOM_ILLUSION.title": "菌菇幻像",

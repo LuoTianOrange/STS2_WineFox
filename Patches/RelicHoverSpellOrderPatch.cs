@@ -9,6 +9,7 @@ using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Powers;
 using STS2_WineFox.Relics;
+using STS2_WineFox.Settings;
 using STS2RitsuLib;
 using STS2RitsuLib.Patching.Models;
 
@@ -116,6 +117,7 @@ namespace STS2_WineFox.Patches
 
         private static VBoxContainer BuildOrderContainer(MagicWineFoxSpellReleasePreview preview)
         {
+            var showDamageBadge = WineFoxModSettingsStore.SpellDamageBadgeEnabled;
             var container = new VBoxContainer
             {
                 MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -173,7 +175,7 @@ namespace STS2_WineFox.Patches
 
                     first = false;
 
-                    var totalDamage = step.Kind is MagicWineFoxSpellPreviewKind.Cast
+                    var totalDamage = showDamageBadge && step.Kind is MagicWineFoxSpellPreviewKind.Cast
                         or MagicWineFoxSpellPreviewKind.Replay
                         ? (int)Math.Round(step.DamagePerHit * step.Hits, 0, MidpointRounding.AwayFromZero)
                         : 0;

@@ -1,4 +1,5 @@
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.Nodes;
 using STS2RitsuLib;
 using STS2RitsuLib.Utils.Persistence;
 
@@ -19,6 +20,10 @@ namespace STS2_WineFox.Settings
         public static bool FlatCardArtEnabled => Current.FlatCardArtEnabled;
 
         public static bool CastTraceEnabled => Current.CastTraceEnabled;
+
+        public static bool DebugModeEnabled => Current.DebugModeEnabled;
+
+        public static bool SpellDamageBadgeEnabled => Current.SpellDamageBadgeEnabled;
 
         public static string StandeeVariant => WineFoxStandeeVariants.Normalize(Current.StandeeVariant);
 
@@ -46,6 +51,31 @@ namespace STS2_WineFox.Settings
             var store = RitsuLibFramework.GetDataStore(Const.ModId);
 
             store.Modify<WineFoxModSettings>(DataKey, settings => settings.CastTraceEnabled = enabled);
+
+            store.Save(DataKey);
+        }
+
+        public static void SetDebugModeEnabled(bool enabled)
+        {
+            var store = RitsuLibFramework.GetDataStore(Const.ModId);
+
+            store.Modify<WineFoxModSettings>(DataKey, settings => settings.DebugModeEnabled = enabled);
+
+            store.Save(DataKey);
+
+            if (!enabled)
+            {
+                NPreservedDomainVfx.DebugForcePreview = false;
+                NArcaneStasisVfx.DebugForcePreview = false;
+                NEternalMelodyVfx.DebugForcePreview = false;
+            }
+        }
+
+        public static void SetSpellDamageBadgeEnabled(bool enabled)
+        {
+            var store = RitsuLibFramework.GetDataStore(Const.ModId);
+
+            store.Modify<WineFoxModSettings>(DataKey, settings => settings.SpellDamageBadgeEnabled = enabled);
 
             store.Save(DataKey);
         }

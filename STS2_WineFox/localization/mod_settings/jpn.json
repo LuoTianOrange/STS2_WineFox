@@ -1,4 +1,5 @@
 {
+  "winefox.settings.general.title": "全般設定",
   "winefox.settings.page.title": "酒狐設定",
   "winefox.settings.mod.displayName": "酒狐",
   "winefox.settings.section.content.title": "コンテンツ",
@@ -49,5 +50,10 @@
   "winefox.magicWinefox.button.open": "開く",
   "winefox.settings.section.debug.title": "デバッグ",
   "winefox.settings.castTrace.label": "スペル発動トレースログ",
-  "winefox.settings.castTrace.description": "術の解放と発動のたびに godot.log へ1行書き出します。術の連鎖がどこで止まるかの調査用で、通常のプレイではオフのままにしてください。"
+  "winefox.settings.castTrace.description": "術の解放と発動のたびに godot.log へ1行書き出します。術の連鎖がどこで止まるかの調査用で、通常のプレイではオフのままにしてください。",
+  "winefox.magicWinefox.section.display.title": "表示",
+  "winefox.magicWinefox.spellDamageBadge.label": "術アイコンのダメージ数値を表示",
+  "winefox.magicWinefox.spellDamageBadge.description": "術スロットと杖のホバー表示にある術アイコンの左下に、予想合計ダメージを表示します。このクライアントにのみ影響し、切り替え後すぐに反映されます。",
+  "winefox.settings.debugMode.label": "デバッグモードを有効化",
+  "winefox.settings.debugMode.description": "有効にすると、戦闘中に F8 キーで術エフェクトのプレビューパネルを開き、術や持続パワーのエフェクトを確認できます。通常のプレイではオフのままにしてください。"
 }
