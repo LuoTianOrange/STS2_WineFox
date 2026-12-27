@@ -14,6 +14,12 @@ namespace STS2_WineFox.Combat.Magic
             foreach (var modifier in dealer.Powers.OfType<IMagicDamageModifier>())
                 additive += modifier.ModifyMagicDamageAdditive(target, baseAmount, dealer, card);
 
+            if (card._owner?.Relics != null)
+            {
+                foreach (var modifier in card._owner.Relics.OfType<IMagicDamageModifier>())
+                    additive += modifier.ModifyMagicDamageAdditive(target, baseAmount, dealer, card);
+            }
+
             return Math.Max(0m, baseAmount + additive);
         }
     }

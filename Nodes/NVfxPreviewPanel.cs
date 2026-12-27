@@ -33,6 +33,7 @@ namespace STS2_WineFox.Nodes
         private Button? _autoPlayButton;
         private Button? _sanctuaryButton;
         private Button? _stasisButton;
+        private Button? _melodyButton;
         private Button? _enlargeButton;
         private bool _enlarged;
         private bool _autoPlaying;
@@ -65,6 +66,7 @@ namespace STS2_WineFox.Nodes
             _dragging = false;
             NPreservedDomainVfx.DebugForcePreview = false;
             NArcaneStasisVfx.DebugForcePreview = false;
+            NEternalMelodyVfx.DebugForcePreview = false;
         }
 
         public override void _Input(InputEvent @event)
@@ -322,14 +324,6 @@ namespace STS2_WineFox.Nodes
             _autoPlayButton.Pressed += ToggleAutoPlay;
             controls.AddChild(_autoPlayButton);
 
-            _sanctuaryButton = new Button { Text = "保存神域:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            _sanctuaryButton.Pressed += ToggleSanctuary;
-            controls.AddChild(_sanctuaryButton);
-
-            _stasisButton = new Button { Text = "魔力静滞:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            _stasisButton.Pressed += ToggleStasis;
-            controls.AddChild(_stasisButton);
-
             _enlargeButton = new Button { Text = "人物放大:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
             _enlargeButton.Pressed += ToggleEnlarge;
             controls.AddChild(_enlargeButton);
@@ -339,6 +333,23 @@ namespace STS2_WineFox.Nodes
             controls.AddChild(attackBtn);
 
             bodyBox.AddChild(controls);
+
+            var persistentControls = new HBoxContainer();
+            persistentControls.AddThemeConstantOverride("separation", 6);
+
+            _sanctuaryButton = new Button { Text = "保存神域:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _sanctuaryButton.Pressed += ToggleSanctuary;
+            persistentControls.AddChild(_sanctuaryButton);
+
+            _stasisButton = new Button { Text = "魔力静滞:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _stasisButton.Pressed += ToggleStasis;
+            persistentControls.AddChild(_stasisButton);
+
+            _melodyButton = new Button { Text = "永恒旋律:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _melodyButton.Pressed += ToggleMelody;
+            persistentControls.AddChild(_melodyButton);
+
+            bodyBox.AddChild(persistentControls);
 
             var grid = new GridContainer { Columns = 3 };
             grid.AddThemeConstantOverride("h_separation", 6);
@@ -463,6 +474,14 @@ namespace STS2_WineFox.Nodes
             if (_stasisButton != null)
                 _stasisButton.Text = NArcaneStasisVfx.DebugForcePreview ? "魔力静滞:开" : "魔力静滞:关";
             SetStatus(NArcaneStasisVfx.DebugForcePreview ? "已开启魔力静滞持续特效" : "已关闭魔力静滞持续特效");
+        }
+
+        private void ToggleMelody()
+        {
+            NEternalMelodyVfx.DebugForcePreview = !NEternalMelodyVfx.DebugForcePreview;
+            if (_melodyButton != null)
+                _melodyButton.Text = NEternalMelodyVfx.DebugForcePreview ? "永恒旋律:开" : "永恒旋律:关";
+            SetStatus(NEternalMelodyVfx.DebugForcePreview ? "已开启永恒旋律持续特效" : "已关闭永恒旋律持续特效");
         }
 
         private void ToggleEnlarge()

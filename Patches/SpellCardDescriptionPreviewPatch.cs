@@ -1,9 +1,13 @@
 using System.Reflection;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Patching.Models;
 using STS2_WineFox.Cards.MagicWineFoxCard;
+using STS2_WineFox.Combat.Magic;
+using STS2_WineFox.Commands;
 
 namespace STS2_WineFox.Patches
 {
@@ -70,7 +74,11 @@ namespace STS2_WineFox.Patches
         ///     会被当成原方法参数去匹配，导致 "Parameter ... does not contain a valid index" 补丁失败。
         ///     因此把伤害与格挡两个还原值打包进同一个 <c>__state</c>。
         /// </summary>
-        public static void Prefix(CardModel __instance, out (decimal Damage, decimal Block) __state)
+        public static void Prefix(
+            CardModel __instance,
+            PileType pileType,
+            Creature? target,
+            out (decimal Damage, decimal Block) __state)
         {
             __state = (-1m, -1m);
 
@@ -81,13 +89,33 @@ namespace STS2_WineFox.Patches
             var block = -1m;
 
             if (spell.PreviewDamageOverride is { } value)
+            {
                 damage = spell.BeginDisplayOverride(value);
+            }
             else if (spell.PreviewDamage > 0m)
-                // 有些法术的伤害随战斗进程推导（如【汇聚之光】按本场释放次数加成），
-                // 卡面必须跟着走，否则手里那张永远显示基础值。
-                damage = spell.BeginDisplayOverride(spell.PreviewDamage);
+            {
+                var inHandOrPlay = pileType is PileType.Hand or PileType.Play
+                    || spell.Pile?.Type is PileType.Hand or PileType.Play;
 
-            // 只有带格挡变量的法术才做格挡覆盖：否则 DynamicVars["Block"] 会抛异常。
+                if (inHandOrPlay && spell._owner?.Creature?.CombatState is { } combatState)
+                {
+                    var magicTarget = target is { IsAlive: true }
+                        ? target
+                        : combatState.HittableEnemies.FirstOrDefault();
+                    var previewDamage = MagicDamage.Resolve(spell, spell.PreviewDamage, magicTarget);
+                    previewDamage = MagicWineFoxSpellCmd.ApplyCardDamagePreviewHooks(spell, previewDamage, target);
+                    damage = spell.BeginDisplayOverride(previewDamage);
+                }
+                else if (spell.DynamicVars.TryGetValue("Damage", out var damageVar)
+                         && spell.PreviewDamage != damageVar.BaseValue)
+                {
+                    var props = damageVar is DamageVar dv ? dv.Props : ValueProp.Move;
+                    var previewDamage = MagicWineFoxSpellCmd.ApplyEnchantmentDamagePreview(
+                        spell, spell.PreviewDamage, props);
+                    damage = spell.BeginDisplayOverride(previewDamage);
+                }
+            }
+
             if (spell.HasBlockVar && spell.PreviewBlockOverride is { } blockValue)
                 block = spell.BeginBlockDisplayOverride(blockValue);
 

@@ -11,6 +11,7 @@ using STS2_WineFox.Commands;
 using STS2_WineFox.Mechanics;
 using STS2_WineFox.Cards.MagicWineFoxCard;
 using STS2_WineFox.Cards.WineFoxCard;
+using STS2_WineFox.Relics;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -80,16 +81,20 @@ namespace STS2_WineFox.Powers
             private set => DynamicVars["CastCount"].BaseValue = Math.Max(1, value);
         }
 
-        /// <summary>本回合首次装填费用减 1是否已被使用。</summary>
-        public bool FirstLoadDiscountUsed
+        public int FirstLoadDiscountsUsed
         {
-            get => DynamicVars["FirstLoadDiscountUsed"].BaseValue > 0m;
+            get => Math.Max(0, (int)DynamicVars["FirstLoadDiscountUsed"].BaseValue);
             private set
             {
-                DynamicVars["FirstLoadDiscountUsed"].BaseValue = value ? 1m : 0m;
+                DynamicVars["FirstLoadDiscountUsed"].BaseValue = Math.Max(0, value);
                 InvokeDisplayAmountChanged();
             }
         }
+
+        public int FirstLoadDiscountLimit =>
+            Owner?.Player?.Relics.OfType<MagicWineFoxWand>().Sum(wand => wand.FirstLoadDiscountCount) ?? 0;
+
+        public bool FirstLoadDiscountUsed => FirstLoadDiscountsUsed >= FirstLoadDiscountLimit;
 
         /// <summary>是否已执行过唯一升级。</summary>
         public bool Upgraded { get; private set; }
@@ -151,7 +156,7 @@ namespace STS2_WineFox.Powers
         ///     本回合首次装填费用减 1是否可用。非消耗式查询——是否消费由
         ///     <see cref="ConsumeFirstLoadDiscount" /> 决定。
         /// </summary>
-        public bool CanDiscountFirstLoad => !FirstLoadDiscountUsed;
+        public bool CanDiscountFirstLoad => FirstLoadDiscountsUsed < FirstLoadDiscountLimit;
 
         public bool HasPendingSpellModifiers => _pendingModifiers.Count > 0;
 
@@ -305,8 +310,8 @@ namespace STS2_WineFox.Powers
 
         public void ConsumeFirstLoadDiscount()
         {
-            if (FirstLoadDiscountUsed) return;
-            FirstLoadDiscountUsed = true;
+            if (!CanDiscountFirstLoad) return;
+            FirstLoadDiscountsUsed++;
         }
 
         public override bool TryModifyEnergyCostInCombat(
@@ -315,9 +320,6 @@ namespace STS2_WineFox.Powers
             out decimal modifiedCost)
         {
             modifiedCost = originalCost;
-
-            if (!MagicWineFoxSpellCmd.HasWandRelic(Owner.Player))
-                return false;
 
             if (!CanDiscountFirstLoad)
                 return false;
@@ -365,13 +367,14 @@ namespace STS2_WineFox.Powers
             PlayerChoiceContext choiceContext,
             Player player)
         {
-            FirstLoadDiscountUsed = false;
-            SpellsCastThisTurn = 0;
-            ModifiersPlayedThisTurn = 0;
-            ClearPendingCastBonus();
-
             if (player.Creature == Owner)
+            {
+                FirstLoadDiscountsUsed = 0;
+                SpellsCastThisTurn = 0;
+                ModifiersPlayedThisTurn = 0;
+                ClearPendingCastBonus();
                 MagicWineFoxSpellCmd.RefreshWandCardValues(this);
+            }
 
             if (_pendingModifiers.Count > 0 && player.Creature == Owner && Owner.Player is { } owner)
             {

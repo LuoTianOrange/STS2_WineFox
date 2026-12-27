@@ -27,7 +27,9 @@ namespace STS2_WineFox.Relics
 
         public virtual int RelicBonusSlots => 0;
 
-        public int SlotCapacity => Owner != null
+        public virtual int FirstLoadDiscountCount => 1;
+
+        public int SlotCapacity => IsMutable && Owner != null
             ? MagicWineFoxSpellCmd.ResolveDefaultCapacity(Owner)
             : BaseSlotCapacity;
 
@@ -39,6 +41,9 @@ namespace STS2_WineFox.Relics
         {
             get
             {
+                if (!IsMutable || Owner == null)
+                    return [];
+
                 var title = new LocString("relics", "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.title");
                 var description = new LocString("relics", "STS2_WINE_FOX_RELIC_SPELL_SLOT_EXPANSION.description");
                 description.Add("Bonus", MagicWineFoxSpellCmd.GetPermanentBonusSlots(Owner));
@@ -48,7 +53,15 @@ namespace STS2_WineFox.Relics
 
         public void ExpandSlot()
         {
-            MagicWineFoxSpellCmd.ExpandPermanentSlots(Owner);
+            if (IsMutable && Owner != null)
+                MagicWineFoxSpellCmd.ExpandPermanentSlots(Owner);
+        }
+
+        public override Task AfterRemoved()
+        {
+            if (IsMutable && Owner != null && BonusSlots > 0)
+                MagicWineFoxSpellCmd.SyncLegacyBonusSlots(Owner, BonusSlots);
+            return Task.CompletedTask;
         }
 
         protected override IEnumerable<DynamicVar> CanonicalVars =>

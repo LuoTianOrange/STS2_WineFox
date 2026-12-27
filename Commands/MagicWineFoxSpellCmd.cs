@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
+using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -80,6 +82,16 @@ namespace STS2_WineFox.Commands
             var relicBonus = owner.Relics.OfType<MagicWineFoxWand>().Sum(w => w.RelicBonusSlots);
             var permanentBonus = GetPermanentBonusSlots(owner);
             return Math.Clamp(baseSlots + relicBonus + permanentBonus, 0, MagicWineFoxSpellSlotPower.HardSlotCap);
+        }
+
+        public static void SyncLegacyBonusSlots(Player? player, int legacyBonusSlots)
+        {
+            if (player?.RunState == null || legacyBonusSlots <= 0)
+                return;
+
+            var current = SpellSlotBonusState.Get(player).BonusSlots;
+            if (legacyBonusSlots > current)
+                SpellSlotBonusState.Modify(player, data => data.BonusSlots = legacyBonusSlots);
         }
 
         public static void ExpandPermanentSlots(Player? player, int amount = 1)
@@ -798,7 +810,8 @@ namespace STS2_WineFox.Commands
                                 replayOrigin,
                                 replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
                                     ? replayUsed
-                                    : 0);
+                                    : 0,
+                                cast[rewind].Target);
                             total += replayDamage * replayHits;
                             totalBlock += EstimateBlock(cast[rewind].Card, replayState);
 
@@ -893,7 +906,7 @@ namespace STS2_WineFox.Commands
                         : 0;
 
                     var (damage, hits) = EstimateDamage(
-                        snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts);
+                        snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts, snapshot.Target);
                     total += damage * hits;
                     totalBlock += EstimateBlock(snapshot.Card, modifiers);
 
@@ -995,13 +1008,76 @@ namespace STS2_WineFox.Commands
             return perCast * state.CastCount;
         }
 
+        internal static decimal ApplyCardDamagePreviewHooks(CardModel card, decimal damage, Creature? target)
+        {
+            if (damage <= 0m)
+                return 0m;
+
+            var props = card.DynamicVars.TryGetValue("Damage", out var damageVar) && damageVar is DamageVar dv
+                ? dv.Props
+                : ValueProp.Move;
+
+            var owner = card._owner;
+            var dealer = owner?.Creature;
+            var combatState = dealer?.CombatState;
+
+            if (owner == null || dealer == null || combatState == null)
+                return ApplyEnchantmentDamagePreview(card, damage, props);
+
+            var effectiveTarget = props.HasFlag(ValueProp.IsAoe)
+                || (card is MagicWineFoxSpellCard spell && spell.Traits.AreaOfEffect)
+                ? null
+                : target;
+
+            var modified = Hook.ModifyDamage(
+                owner.RunState,
+                combatState,
+                effectiveTarget,
+                dealer,
+                damage,
+                props,
+                card,
+                null,
+                ModifyDamageHookType.All,
+                CardPreviewMode.Normal,
+                out _);
+
+            if (effectiveTarget != null)
+            {
+                var results = CreatureCmd.GetDamageResultsPreview(
+                    owner.RunState,
+                    combatState,
+                    effectiveTarget,
+                    modified,
+                    props,
+                    dealer,
+                    card,
+                    DamagePreviewTiming.Immediate);
+                modified = results.Sum(result => result.TotalDamage + result.OverkillDamage);
+            }
+
+            return Math.Max(0m, modified);
+        }
+
+        internal static decimal ApplyEnchantmentDamagePreview(CardModel card, decimal damage, ValueProp props)
+        {
+            var enchantment = card.Enchantment;
+            if (enchantment == null)
+                return Math.Max(0m, damage);
+
+            var modified = damage + enchantment.EnchantDamageAdditive(damage, props);
+            modified *= enchantment.EnchantDamageMultiplicative(modified, props);
+            return Math.Max(0m, modified);
+        }
+
         private static (decimal Damage, int Hits) EstimateDamage(
             CardModel card,
             MagicWineFoxSpellModifierState state,
             int enemyCount,
             int spellCount = 0,
             CardModel? sourceCard = null,
-            int extraCasts = 0)
+            int extraCasts = 0,
+            Creature? target = null)
         {
             var baseDamage = card is MagicWineFoxSpellCard spell
                 ? spell.PreviewDamageFor(sourceCard, extraCasts) + spell.PreviewExtraDamage(spellCount)
@@ -1016,15 +1092,24 @@ namespace STS2_WineFox.Commands
                     0,
                     MidpointRounding.AwayFromZero));
 
-            // 与 DamageWithModifiers 保持一致：把 IMagicDamageModifier（如【压缩施法】）
-            // 的加成也算进来，否则卡面/槽位预览显示不出这部分伤害。
+            var traits = card is MagicWineFoxSpellCard spellTraits ? spellTraits.Traits : SpellTraits.Default;
+
             if (card._owner?.Creature?.CombatState is { } combatState)
             {
-                var previewTarget = combatState.HittableEnemies.FirstOrDefault();
+                var previewTarget = target is { IsAlive: true }
+                    ? target
+                    : combatState.HittableEnemies.FirstOrDefault();
                 perHit = MagicDamage.Resolve(card, perHit, previewTarget);
+                var hookTarget = state.TargetsAllEnemies || traits.AreaOfEffect ? null : previewTarget;
+                perHit = ApplyCardDamagePreviewHooks(card, perHit, hookTarget);
             }
-
-            var traits = card is MagicWineFoxSpellCard spellTraits ? spellTraits.Traits : SpellTraits.Default;
+            else if (card.Enchantment != null)
+            {
+                var props = card.DynamicVars.TryGetValue("Damage", out var damageVar) && damageVar is DamageVar dv
+                    ? dv.Props
+                    : ValueProp.Move;
+                perHit = ApplyEnchantmentDamagePreview(card, perHit, props);
+            }
 
             var strikeMultiplier = traits.AcceptsExtraStrikes
                 ? 1 + Math.Max(0, state.ExtraDamageStrikes)

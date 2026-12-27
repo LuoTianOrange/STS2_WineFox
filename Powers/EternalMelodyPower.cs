@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 using STS2_WineFox.Mechanics;
+using STS2_WineFox.Nodes;
 
 namespace STS2_WineFox.Powers
 {
@@ -29,6 +30,7 @@ namespace STS2_WineFox.Powers
                 return;
 
             Flash();
+            NEternalMelodyVfx.PlayCosmicDrainBurst(Owner, targets);
 
             foreach (var enemy in targets)
             {

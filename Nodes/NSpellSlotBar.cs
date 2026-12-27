@@ -57,6 +57,14 @@ namespace STS2_WineFox.Nodes
 
         private const int LingerBadgeOutlineSize = 5;
 
+        private const int DamageBadgeFontSize = 20;
+
+        private const int DamageBadgeOutlineSize = 5;
+
+        private const int DamageRefreshFrames = 12;
+
+        private static readonly Color DamageBadgeColor = new(1f, 0.86f, 0.45f);
+
         private const string LabelFontPath = "res://themes/kreon_bold_shared.tres";
 
 
@@ -84,6 +92,14 @@ namespace STS2_WineFox.Nodes
 
         /// <summary>上一次重绘时各槽位的滞留剩余次数，与 <see cref="_lastSlots" /> 一一对应。</summary>
         private readonly List<int> _lastLinger = [];
+
+        private readonly List<int> _lastDamages = [];
+
+        private readonly List<int> _pendingDamages = [];
+
+        private int _lastPreviewVersion = -1;
+
+        private int _damageRefreshCountdown;
 
         /// <summary>
         ///     角色可视节点的缓存：只在角色节点更换时遍历一次树（缓存为空时有限次重试，
@@ -340,6 +356,36 @@ namespace STS2_WineFox.Nodes
                 }
             }
 
+            var needDamageScan = changed
+                || _lastPreviewVersion != _power.SpellPreviewVersion
+                || (_power.LoadedCount > 0 && --_damageRefreshCountdown <= 0);
+
+            if (needDamageScan)
+            {
+                _damageRefreshCountdown = DamageRefreshFrames;
+                _lastPreviewVersion = _power.SpellPreviewVersion;
+                ComputeSlotDamages(_power, slots, _pendingDamages);
+
+                if (!changed)
+                {
+                    if (_lastDamages.Count != _pendingDamages.Count)
+                    {
+                        changed = true;
+                    }
+                    else
+                    {
+                        for (var i = 0; i < _pendingDamages.Count; i++)
+                        {
+                            if (_lastDamages[i] == _pendingDamages[i])
+                                continue;
+
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
             if (!changed)
                 return false;
 
@@ -348,14 +394,58 @@ namespace STS2_WineFox.Nodes
             _lastLoaded = _power.LoadedCount;
             _lastSlots.Clear();
             _lastLinger.Clear();
+            _lastDamages.Clear();
 
-            foreach (var slot in slots)
+            for (var i = 0; i < slots.Count; i++)
             {
+                var slot = slots[i];
                 _lastSlots.Add(slot?.Card);
                 _lastLinger.Add(ResolveLinger(slot));
+                _lastDamages.Add(i < _pendingDamages.Count ? _pendingDamages[i] : 0);
             }
 
             return true;
+        }
+
+        private static void ComputeSlotDamages(
+            MagicWineFoxSpellSlotPower power,
+            IReadOnlyList<MagicWineFoxSpellSlotSnapshot?> slots,
+            List<int> output)
+        {
+            output.Clear();
+            if (slots.Count == 0)
+                return;
+
+            var totals = new Dictionary<CardModel, decimal>(ReferenceEqualityComparer.Instance);
+            if (power.LoadedCount > 0)
+            {
+                var preview = MagicWineFoxSpellCmd.PreviewRelease(power);
+                foreach (var segment in preview.Segments)
+                {
+                    foreach (var step in segment.Steps)
+                    {
+                        if (step.Kind is not (MagicWineFoxSpellPreviewKind.Cast or MagicWineFoxSpellPreviewKind.Replay))
+                            continue;
+
+                        var stepDamage = step.DamagePerHit * step.Hits;
+                        if (stepDamage <= 0m)
+                            continue;
+
+                        totals[step.Card] = totals.TryGetValue(step.Card, out var existing)
+                            ? existing + stepDamage
+                            : stepDamage;
+                    }
+                }
+            }
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                var card = slots[i]?.Card;
+                if (card != null && totals.TryGetValue(card, out var total))
+                    output.Add((int)Math.Round(total, 0, MidpointRounding.AwayFromZero));
+                else
+                    output.Add(0);
+            }
         }
 
         private void Rebuild()
@@ -380,7 +470,8 @@ namespace STS2_WineFox.Nodes
             for (var i = 0; i < capacity; i++)
             {
                 var snapshot = i < slots.Count ? slots[i] : null;
-                AddChild(BuildSlot(snapshot, i, columns, rows, centerX));
+                var slotDamage = i < _lastDamages.Count ? _lastDamages[i] : 0;
+                AddChild(BuildSlot(snapshot, slotDamage, i, columns, rows, centerX));
             }
         }
 
@@ -393,7 +484,7 @@ namespace STS2_WineFox.Nodes
             return local.X;
         }
 
-        private static Control BuildSlot(MagicWineFoxSpellSlotSnapshot? snapshot, int index, int columns, int rows,
+        private static Control BuildSlot(MagicWineFoxSpellSlotSnapshot? snapshot, int slotDamage, int index, int columns, int rows,
             float centerX)
         {
             var side = new Vector2(SlotSpacing, SlotSpacing);
@@ -427,6 +518,9 @@ namespace STS2_WineFox.Nodes
             var linger = ResolveLinger(snapshot);
             if (linger > 0)
                 box.AddChild(BuildLingerBadge(linger));
+
+            if (slotDamage > 0)
+                box.AddChild(BuildDamageBadge(slotDamage));
 
             if (snapshot?.Card != null)
                 AttachHoverTip(box, snapshot);
@@ -579,6 +673,37 @@ namespace STS2_WineFox.Nodes
         /// <summary>
         ///     槽位右下角的滞留次数：白色加粗数字、黑色描边，靠对齐方式贴住右下角。
         /// </summary>
+        private static Label BuildDamageBadge(int damage)
+        {
+            var label = new Label
+            {
+                Text = damage.ToString(),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                MouseFilter = MouseFilterEnum.Ignore,
+                Position = new(4f, 0f),
+                Size = new(SlotSpacing - 4f, SlotSpacing - 2f),
+            };
+
+            var font = PreloadManager.Cache.GetAsset<Font>(LabelFontPath);
+            if (font != null && GodotObject.IsInstanceValid(font))
+            {
+                try
+                {
+                    label.AddThemeFontOverride("font", font);
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
+
+            label.AddThemeFontSizeOverride("font_size", DamageBadgeFontSize);
+            label.AddThemeColorOverride("font_color", DamageBadgeColor);
+            label.AddThemeColorOverride("font_outline_color", Colors.Black);
+            label.AddThemeConstantOverride("outline_size", DamageBadgeOutlineSize);
+            return label;
+        }
+
         private static Label BuildLingerBadge(int remaining)
         {
             var label = new Label

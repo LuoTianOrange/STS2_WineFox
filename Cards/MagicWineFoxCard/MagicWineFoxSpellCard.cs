@@ -266,19 +266,17 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (!DynamicVars.TryGetValue("Block", out var block))
                 return -1m;
 
-            var trueBase = block.BaseValue;
-            block.BaseValue = value;
+            var truePreview = block.PreviewValue;
             block.PreviewValue = value;
-            return trueBase;
+            return truePreview;
         }
 
-        public void EndBlockDisplayOverride(decimal trueBase)
+        public void EndBlockDisplayOverride(decimal truePreview)
         {
             if (!DynamicVars.TryGetValue("Block", out var block))
                 return;
 
-            block.BaseValue = trueBase;
-            block.PreviewValue = trueBase;
+            block.PreviewValue = truePreview;
         }
 
         public decimal BeginDisplayOverride(decimal value)
@@ -286,20 +284,17 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (!DynamicVars.TryGetValue("Damage", out var damage))
                 return -1m;
 
-            var trueBase = damage.BaseValue;
-            damage.BaseValue = value;
+            var truePreview = damage.PreviewValue;
             damage.PreviewValue = value;
-            return trueBase;
+            return truePreview;
         }
 
-        /// <summary>描述渲染结束：把变量还原成真实基础值。</summary>
-        public void EndDisplayOverride(decimal trueBase)
+        public void EndDisplayOverride(decimal truePreview)
         {
             if (!DynamicVars.TryGetValue("Damage", out var damage))
                 return;
 
-            damage.BaseValue = trueBase;
-            damage.PreviewValue = trueBase;
+            damage.PreviewValue = truePreview;
         }
 
         /// <summary>
