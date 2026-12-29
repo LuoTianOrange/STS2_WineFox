@@ -35,22 +35,31 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         {
             var owner = context.Owner;
             var target = ResolveSpellTarget(context);
-            if (owner?.Creature == null || target == null)
+            if (owner?.Creature is not { CombatState: { } combatState } caster || target == null)
                 return;
 
             var bonus = DynamicVars["Bonus"].BaseValue;
             var hits = ResolveHitCount(context);
+            if (hits <= 0)
+                return;
 
-            MagicBeamAndStrikeSpellVfx.PlayLightsaberTriBeam(owner.Creature, target, hits);
+            MagicBeamAndStrikeSpellVfx.PlayLightsaberTriBeam(caster, target, hits);
+
+            await using var attackContext = await SpellAttackContext.CreateAsync(
+                combatState, context.ChoiceContext, context.SourceCard, context.Play);
+
+            await MagicWineFoxSpellCmd.TriggerSpellAttackAnimAsync(caster);
 
             for (var hit = 0; hit < hits; hit++)
             {
+                if (!target.IsAlive)
+                    break;
+
                 var blockBefore = target.Block;
 
-                await DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
-                    .FromCard(context.SourceCard, context.Play)
-                    .Targeting(target)
-                    .Execute(context.ChoiceContext);
+                await attackContext.DealDamageAsync(
+                    [target],
+                    context.DamageWithModifiers(DynamicVars.Damage.BaseValue));
 
                 if (!target.IsAlive)
                     break;
@@ -58,10 +67,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 if (target.Block >= blockBefore)
                     continue;
 
-                await DamageCmd.Attack(context.DamageWithModifiers(bonus))
-                    .FromCard(context.SourceCard, context.Play)
-                    .Targeting(target)
-                    .Execute(context.ChoiceContext);
+                await attackContext.DealDamageAsync(
+                    [target],
+                    context.DamageWithModifiers(bonus));
             }
         }
 

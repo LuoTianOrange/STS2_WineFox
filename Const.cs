@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.5.2";
+        public const string Version = "1.3.5.3";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -141,6 +141,7 @@ namespace STS2_WineFox
             public const string SpellIconWeaknessCurse = Root + "/ui/spell_icons/spell_weakness_curse.png";
             public const string SpellIconMeteor = Root + "/ui/spell_icons/spell_meteor.png";
             public const string SpellIconChainsaw = Root + "/ui/spell_icons/spell_chainsaw.png";
+            public const string SpellIconTerminalHorizon = Root + "/ui/spell_icons/spell_terminal_horizon.png";
 
             public const string SpellAttrTypeIcon = Root + "/ui/spell_attrs/attr_type.png";
             public const string SpellAttrCostIcon = Root + "/ui/spell_attrs/attr_cost.png";
@@ -546,6 +547,7 @@ namespace STS2_WineFox
             public const string CardArcaneFinale = Root + "/cards/magic_winefox/magic_common/card_arcane_finale.png";
             public const string CardManaIgnition = Root + "/cards/magic_winefox/magic_common/card_mana_ignition.png";
             public const string CardManaBurst = Root + "/cards/magic_winefox/magic_common/card_mana_burst.png";
+            public const string CardTerminalHorizon = Root + "/cards/magic_winefox/magic_common/card_terminal_horizon.png";
 
             //Enchantments
             public const string EnchantmentFireAspectIcon = Root + "/enchantments/fire_aspect_icon.png";

@@ -491,5 +491,7 @@
   "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "魔力起動",
   "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。",
   "STS2_WINE_FOX_CARD_MANA_BURST.title": "魔力迸発",
-  "STS2_WINE_FOX_CARD_MANA_BURST.description": "このターンの次の[gold]解放[/gold]の回数+{CastCount:diff()}。術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。"
+  "STS2_WINE_FOX_CARD_MANA_BURST.description": "このターンの次の[gold]解放[/gold]の回数+{CastCount:diff()}。術スロット内のすべての呪文を即座に[gold]解放[/gold]する。[gold]解放[/gold]した呪文1つにつき[gold]ブロック[/gold]を{Block:diff()}得る。",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.title": "終焉視界",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.description": "[gold]装填[/gold]：このカードより後ろの[gold]術スロット[/gold]をすべて失い、失った1つごとにこの戦闘中このカードの攻撃回数+1。敵全体に{Damage:diff()}ダメージを{Hits:diff()}回与える。"
 }

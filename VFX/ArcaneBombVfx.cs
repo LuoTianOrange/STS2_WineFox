@@ -21,6 +21,7 @@ namespace STS2_WineFox.VFX
         private static readonly Color FuseGold = new(1.0f, 0.82f, 0.32f, 1.0f);
         private static readonly Color FuseOrange = new(1.0f, 0.48f, 0.16f, 0.95f);
         private static readonly Color SmokeViolet = new(0.32f, 0.16f, 0.48f, 0.55f);
+        private static Texture2D? _bombTexture;
 
         public static void Play(Creature caster, IReadOnlyList<Creature> targets)
         {
@@ -32,7 +33,9 @@ namespace STS2_WineFox.VFX
             if (casterNode == null)
                 return;
 
-            var texture = ResourceLoader.Load<Texture2D>(Const.Paths.SpellIconArcaneBomb);
+            if (_bombTexture == null || !GodotObject.IsInstanceValid(_bombTexture))
+                _bombTexture = ResourceLoader.Load<Texture2D>(Const.Paths.SpellIconArcaneBomb);
+            var texture = _bombTexture;
             if (texture == null)
                 return;
 

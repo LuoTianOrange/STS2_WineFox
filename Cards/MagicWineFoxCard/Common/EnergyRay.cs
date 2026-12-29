@@ -52,21 +52,41 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (targets.Count == 0)
                 return;
 
-            var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
-                .FromCard(context.SourceCard, context.Play)
-                .WithAttackerAnim("Cast", 0.35f)
-                .BeforeDamage(async () =>
+            var totalHits = ResolveHitCount(context);
+            if (totalHits > 0)
+            {
+                if (context.TargetsAllEnemies && context.OthersDamageRatio > 0m)
                 {
                     var beamTarget = targets[^1];
                     await EnergyRayVfx.PlayAsync(owner.Creature, beamTarget, targets);
-                });
+                    await DealSpellDamage(context, DynamicVars.Damage.BaseValue);
+                }
+                else
+                {
+                    var playedBeam = false;
+                    var attack = MagicWineFoxSpellCmd.PrepareSpellAttack(
+                        DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue))
+                            .FromCard(context.SourceCard, context.Play)
+                            .WithHitCount(totalHits)
+                            .WithAttackerAnim("Cast", 0.35f)
+                            .BeforeDamage(async () =>
+                            {
+                                if (playedBeam)
+                                    return;
 
-            if (context.TargetsAllEnemies)
-                await attack.TargetingAllOpponents(combatState).Execute(context.ChoiceContext);
-            else
-                await attack.Targeting(targets[0]).Execute(context.ChoiceContext);
+                                playedBeam = true;
+                                var beamTarget = targets[^1];
+                                await EnergyRayVfx.PlayAsync(owner.Creature, beamTarget, targets);
+                            }));
 
-            await DealExtraDamageStrikes(context, DynamicVars.Damage.BaseValue);
+                    if (context.TargetsAllEnemies)
+                        await attack.TargetingAllOpponents(combatState).Execute(context.ChoiceContext);
+                    else if (context.RandomTargets)
+                        await attack.TargetingRandomOpponents(combatState).Execute(context.ChoiceContext);
+                    else
+                        await attack.Targeting(targets[0]).Execute(context.ChoiceContext);
+                }
+            }
 
             await ChargePower.Gain(
                 context.ChoiceContext,

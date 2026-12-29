@@ -202,6 +202,7 @@ namespace STS2_WineFox.Nodes
             _entries.Add(("召唤巨石", (c, t, _) => MagicBeamAndStrikeSpellVfx.PlaySummonBoulder(c, t)));
             _entries.Add(("战术核弹", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayNuclearWeapon(c, all, 3)));
             _entries.Add(("引力奇点", (c, t, _) => MagicBeamAndStrikeSpellVfx.PlayGravitationalSingularity(c, [t])));
+            _entries.Add(("终焉视界(5段)", (c, _, all) => TerminalHorizonVfx.Play(c, all, 5)));
             _entries.Add(("混乱光环(X1)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 1, [(int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X2)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 2, [(int)(GD.Randi() % 3), (int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X4)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 4)));

@@ -26,12 +26,12 @@ namespace STS2_WineFox.Cards.WineFoxCard
             ArgumentNullException.ThrowIfNull(play.Target, nameof(play.Target));
 
             var hits = DynamicVars["Hits"].IntValue;
-            for (var i = 0; i < hits; i++)
-                await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
-                    .FromCard(this, play)
-                    .Targeting(play.Target)
-                    .WithHitFx("vfx/vfx_attack_slash")
-                    .Execute(choiceContext);
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+                .WithHitCount(hits)
+                .FromCard(this, play)
+                .Targeting(play.Target)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(choiceContext);
 
             await PowerCmd.Apply<SnowBallOverwhelmingPower>(new ThrowingPlayerChoiceContext(), Owner.Creature, 1m,
                 Owner.Creature, this);

@@ -1,5 +1,7 @@
+using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -44,6 +46,35 @@ namespace STS2_WineFox.Commands
 
         /// <summary>起始遗物：每回合第一次装填减免的费用。</summary>
         public const int FirstLoadDiscount = 1;
+
+        private const ulong SpellAttackAnimCooldownMs = 480;
+
+        private static int _activeReleaseDepth;
+        private static ulong _lastSpellAttackAnimMsec;
+        private static readonly AttackCommand SuppressedPreviewCommand = new(0m);
+
+        internal static bool IsReleasingSpellChain => _activeReleaseDepth > 0;
+
+        internal static AttackCommand PrepareSpellAttack(AttackCommand command)
+        {
+            var now = Time.GetTicksMsec();
+            if (_lastSpellAttackAnimMsec != 0 && now - _lastSpellAttackAnimMsec < SpellAttackAnimCooldownMs)
+                return command.WithNoAttackerAnim();
+
+            _lastSpellAttackAnimMsec = now;
+            return command.OnlyPlayAnimOnce();
+        }
+
+        internal static async Task TriggerSpellAttackAnimAsync(Creature caster)
+        {
+            var now = Time.GetTicksMsec();
+            if (_lastSpellAttackAnimMsec != 0 && now - _lastSpellAttackAnimMsec < SpellAttackAnimCooldownMs)
+                return;
+
+            _lastSpellAttackAnimMsec = now;
+            var delay = caster.Player?.Character?.AttackAnimDelay ?? 0f;
+            await CreatureCmd.TriggerAnim(caster, "Attack", delay);
+        }
 
         private static readonly PlayerRunSavedData<SpellSlotBonusSaveState> SpellSlotBonusState =
             RunSavedDataStore.For(Const.ModId).RegisterPerPlayer(
@@ -315,10 +346,12 @@ namespace STS2_WineFox.Commands
             var power = GetPower(owner);
             if (power == null) return;
 
-            // 战斗已经收尾时不再释放，否则后续攻击会在没有战斗状态时抛异常。
             if (CombatManager.Instance.ShouldSkipCombatEffect)
                 return;
 
+            _activeReleaseDepth++;
+            try
+            {
             var loaded = power.DrainLoadedSpells();
 
             power.ReleaseSpellCount = loaded.Count(snapshot =>
@@ -377,6 +410,11 @@ namespace STS2_WineFox.Commands
                 $"release end reloaded={carried.Count + preserved.Count} reloaded_ok={power.LoadedCount}");
             power.ReleaseSpellCount = 0;
             power.ReleaseOverloadCount = 0;
+            }
+            finally
+            {
+                _activeReleaseDepth = Math.Max(0, _activeReleaseDepth - 1);
+            }
         }
 
         /// <summary>把【序列回响】绑定的法术自动装回法杖。</summary>
@@ -433,23 +471,31 @@ namespace STS2_WineFox.Commands
             power.ReleaseSpellCount = 1 + power.Slots.Count(slot =>
                 slot?.Card is IMagicWineFoxSpellCard and not IMagicWineFoxSpellModifierCard);
 
-            var preserved = await ResolveSpellChain(
-                choiceContext,
-                owner,
-                fallbackTarget,
-                sourceCard,
-                chain,
-                1,
-                1);
+            _activeReleaseDepth++;
+            try
+            {
+                var preserved = await ResolveSpellChain(
+                    choiceContext,
+                    owner,
+                    fallbackTarget,
+                    sourceCard,
+                    chain,
+                    1,
+                    1);
 
-            foreach (var snapshot in preserved)
-                if (!power.TryLoad(snapshot))
-                    break;
+                foreach (var snapshot in preserved)
+                    if (!power.TryLoad(snapshot))
+                        break;
 
-            EnsureEchoLoaded(owner);
-            RefreshWandCardValues(power);
+                EnsureEchoLoaded(owner);
+                RefreshWandCardValues(power);
 
-            power.ReleaseSpellCount = 0;
+                power.ReleaseSpellCount = 0;
+            }
+            finally
+            {
+                _activeReleaseDepth = Math.Max(0, _activeReleaseDepth - 1);
+            }
         }
 
         public static void ClearLoaded(Player owner)
@@ -740,6 +786,7 @@ namespace STS2_WineFox.Commands
             var total = 0m;
 
             var enemyCount = Math.Max(1, power.Owner?.CombatState?.HittableEnemies.Count ?? 1);
+            var buffBudget = PreviewAttackBuffBudget.FromOwner(power.Owner);
 
             var previewSpellCount = spells.Count(snapshot => snapshot.Card is IMagicWineFoxSpellCard
                 and not IMagicWineFoxSpellModifierCard);
@@ -805,18 +852,18 @@ namespace STS2_WineFox.Commands
                         for (var rewind = cast.Count - 1; rewind >= 0; rewind--)
                         {
                             var replayOrigin = cast[rewind].SourceCard;
-                            var (replayDamage, replayHits) = EstimateDamage(
-                                cast[rewind].Card, replayState, enemyCount, previewSpellCount,
+                            var (replayDamage, replayHits, replayTotal) = EstimateDamage(
+                                cast[rewind].Card, replayState, enemyCount, buffBudget, previewSpellCount,
                                 replayOrigin,
                                 replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
                                     ? replayUsed
                                     : 0,
                                 cast[rewind].Target);
-                            total += replayDamage * replayHits;
+                            total += replayTotal;
                             totalBlock += EstimateBlock(cast[rewind].Card, replayState);
 
                             replay.Add(new(
-                                cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits));
+                                cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits, replayTotal));
 
                             replayState = CreateReplayState(modifiers);
                         }
@@ -905,13 +952,13 @@ namespace STS2_WineFox.Commands
                         ? alreadyUsed
                         : 0;
 
-                    var (damage, hits) = EstimateDamage(
-                        snapshot.Card, modifiers, enemyCount, previewSpellCount, origin, extraCasts, snapshot.Target);
-                    total += damage * hits;
+                    var (damage, hits, stepTotal) = EstimateDamage(
+                        snapshot.Card, modifiers, enemyCount, buffBudget, previewSpellCount, origin, extraCasts, snapshot.Target);
+                    total += stepTotal;
                     totalBlock += EstimateBlock(snapshot.Card, modifiers);
 
                     roundSteps.Add(new(
-                        snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits));
+                        snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits, stepTotal));
 
                     if (origin != null)
                         simulatedCasts[origin] = extraCasts + 1;
@@ -944,12 +991,13 @@ namespace STS2_WineFox.Commands
                 return;
 
             var version = power.SpellPreviewVersion;
-            var preview = power.CachedSpellPreview;
+            var signature = ComputeCombatPreviewSignature(power);
+            var preview = power.CachedSpellPreviewSignature == signature ? power.CachedSpellPreview : null;
 
             if (preview == null)
             {
                 preview = PreviewRelease(power);
-                power.CacheSpellPreview(version, preview);
+                power.CacheSpellPreview(version, signature, preview);
             }
 
             var adjusted = new HashSet<CardModel>();
@@ -1008,7 +1056,61 @@ namespace STS2_WineFox.Commands
             return perCast * state.CastCount;
         }
 
-        internal static decimal ApplyCardDamagePreviewHooks(CardModel card, decimal damage, Creature? target)
+        private static int ComputeCombatPreviewSignature(MagicWineFoxSpellSlotPower power)
+        {
+            var hash = new HashCode();
+            hash.Add(power.SpellPreviewVersion);
+
+            if (power.Owner is { } owner)
+            {
+                foreach (var p in owner.Powers)
+                {
+                    hash.Add(p.Id);
+                    hash.Add(p.Amount);
+                }
+
+                if (owner.CombatState is { } combatState)
+                {
+                    hash.Add(combatState.HittableEnemies.Count);
+                    foreach (var enemy in combatState.HittableEnemies)
+                    {
+                        hash.Add(enemy.IsAlive);
+                        foreach (var p in enemy.Powers)
+                        {
+                            hash.Add(p.Id);
+                            hash.Add(p.Amount);
+                        }
+                    }
+                }
+            }
+
+            return hash.ToHashCode();
+        }
+
+        private sealed class PreviewAttackBuffBudget
+        {
+            public int GigantificationRemaining { get; set; }
+            public int VigorRemaining { get; set; }
+
+            public static PreviewAttackBuffBudget FromOwner(Creature? owner)
+            {
+                if (owner == null)
+                    return new PreviewAttackBuffBudget();
+
+                return new PreviewAttackBuffBudget
+                {
+                    GigantificationRemaining = Math.Max(0, owner.GetPowerAmount<GigantificationPower>()),
+                    VigorRemaining = owner.GetPowerAmount<VigorPower>() > 0 ? 1 : 0,
+                };
+            }
+        }
+
+        internal static decimal ApplyCardDamagePreviewHooks(
+            CardModel card,
+            decimal damage,
+            Creature? target,
+            bool allowGigantification = true,
+            bool allowVigor = true)
         {
             if (damage <= 0m)
                 return 0m;
@@ -1029,34 +1131,64 @@ namespace STS2_WineFox.Commands
                 ? null
                 : target;
 
-            var modified = Hook.ModifyDamage(
-                owner.RunState,
-                combatState,
-                effectiveTarget,
-                dealer,
-                damage,
-                props,
-                card,
-                null,
-                ModifyDamageHookType.All,
-                CardPreviewMode.Normal,
-                out _);
+            GigantificationPower.Data? suppressedGigantification = null;
+            AttackCommand? prevGigantificationCmd = null;
+            VigorPower.Data? suppressedVigor = null;
+            AttackCommand? prevVigorCmd = null;
 
-            if (effectiveTarget != null)
+            if (!allowGigantification && dealer.Powers.OfType<GigantificationPower>().FirstOrDefault() is { } gigantification)
             {
-                var results = CreatureCmd.GetDamageResultsPreview(
+                suppressedGigantification = gigantification.GetInternalData<GigantificationPower.Data>();
+                prevGigantificationCmd = suppressedGigantification.commandToModify;
+                suppressedGigantification.commandToModify = SuppressedPreviewCommand;
+            }
+
+            if (!allowVigor && dealer.Powers.OfType<VigorPower>().FirstOrDefault() is { } vigor)
+            {
+                suppressedVigor = vigor.GetInternalData<VigorPower.Data>();
+                prevVigorCmd = suppressedVigor.commandToModify;
+                suppressedVigor.commandToModify = SuppressedPreviewCommand;
+            }
+
+            try
+            {
+                var modified = Hook.ModifyDamage(
                     owner.RunState,
                     combatState,
                     effectiveTarget,
-                    modified,
-                    props,
                     dealer,
+                    damage,
+                    props,
                     card,
-                    DamagePreviewTiming.Immediate);
-                modified = results.Sum(result => result.TotalDamage + result.OverkillDamage);
-            }
+                    null,
+                    ModifyDamageHookType.All,
+                    CardPreviewMode.Normal,
+                    out _);
 
-            return Math.Max(0m, modified);
+                if (effectiveTarget != null)
+                {
+                    var results = CreatureCmd.GetDamageResultsPreview(
+                        owner.RunState,
+                        combatState,
+                        effectiveTarget,
+                        modified,
+                        props,
+                        dealer,
+                        card,
+                        DamagePreviewTiming.Immediate);
+                    modified = results.Sum(result => result.TotalDamage + result.OverkillDamage);
+                }
+
+                return Math.Max(0m, modified);
+            }
+            finally
+            {
+                if (suppressedGigantification != null)
+                    suppressedGigantification.commandToModify = prevGigantificationCmd;
+
+                if (suppressedVigor != null)
+                    suppressedVigor.commandToModify = prevVigorCmd;
+            }
         }
 
         internal static decimal ApplyEnchantmentDamagePreview(CardModel card, decimal damage, ValueProp props)
@@ -1070,22 +1202,38 @@ namespace STS2_WineFox.Commands
             return Math.Max(0m, modified);
         }
 
-        private static (decimal Damage, int Hits) EstimateDamage(
+        private static (decimal FirstPerHit, int TotalHits, decimal TotalDamage) EstimateDamage(
             CardModel card,
             MagicWineFoxSpellModifierState state,
             int enemyCount,
+            PreviewAttackBuffBudget budget,
             int spellCount = 0,
             CardModel? sourceCard = null,
             int extraCasts = 0,
             Creature? target = null)
         {
+            if (card is SummonBoulder)
+            {
+                var rockCasts = Math.Max(0, state.CastCount);
+                if (rockCasts > 0)
+                {
+                    budget.GigantificationRemaining = Math.Max(0, budget.GigantificationRemaining - rockCasts);
+                    budget.VigorRemaining = 0;
+                }
+
+                return (0m, 0, 0m);
+            }
+
+            if (card is NuclearWeapon && state.CurrentX <= 0)
+                return (0m, 0, 0m);
+
             var baseDamage = card is MagicWineFoxSpellCard spell
                 ? spell.PreviewDamageFor(sourceCard, extraCasts) + spell.PreviewExtraDamage(spellCount)
                 : 0m;
             if (baseDamage <= 0m)
-                return (0m, 0);
+                return (0m, 0, 0m);
 
-            var perHit = Math.Max(
+            var rawPerHit = Math.Max(
                 0m,
                 Math.Round(
                     (baseDamage + state.DamageBonus) * state.DamageMultiplier,
@@ -1093,43 +1241,73 @@ namespace STS2_WineFox.Commands
                     MidpointRounding.AwayFromZero));
 
             var traits = card is MagicWineFoxSpellCard spellTraits ? spellTraits.Traits : SpellTraits.Default;
-
-            if (card._owner?.Creature?.CombatState is { } combatState)
-            {
-                var previewTarget = target is { IsAlive: true }
-                    ? target
-                    : combatState.HittableEnemies.FirstOrDefault();
-                perHit = MagicDamage.Resolve(card, perHit, previewTarget);
-                var hookTarget = state.TargetsAllEnemies || traits.AreaOfEffect ? null : previewTarget;
-                perHit = ApplyCardDamagePreviewHooks(card, perHit, hookTarget);
-            }
-            else if (card.Enchantment != null)
-            {
-                var props = card.DynamicVars.TryGetValue("Damage", out var damageVar) && damageVar is DamageVar dv
-                    ? dv.Props
-                    : ValueProp.Move;
-                perHit = ApplyEnchantmentDamagePreview(card, perHit, props);
-            }
-
             var strikeMultiplier = traits.AcceptsExtraStrikes
                 ? 1 + Math.Max(0, state.ExtraDamageStrikes)
                 : 1;
 
-            var hits = state.CastCount * Math.Max(0, traits.HitCount) * strikeMultiplier;
+            var hitsPerCast = Math.Max(0, traits.HitCount) * strikeMultiplier;
+            var isAoe = state.TargetsAllEnemies || traits.AreaOfEffect;
+            var effectiveHitsPerCast = isAoe ? hitsPerCast * enemyCount : hitsPerCast;
+            var casts = Math.Max(0, state.CastCount);
 
-            if (state.TargetsAllEnemies || traits.AreaOfEffect)
+            if (effectiveHitsPerCast <= 0 || casts <= 0)
+                return (0m, 0, 0m);
+
+            var combatState = card._owner?.Creature?.CombatState;
+            var previewTarget = combatState != null
+                ? target is { IsAlive: true } ? target : combatState.HittableEnemies.FirstOrDefault()
+                : null;
+            var magicResolved = combatState != null
+                ? MagicDamage.Resolve(card, rawPerHit, previewTarget)
+                : rawPerHit;
+            var hookTarget = isAoe ? null : previewTarget;
+            var isAttackCard = card.Type == CardType.Attack;
+            var spreadRatio = state.TargetsAllEnemies && state.OthersDamageRatio > 0m && enemyCount > 1
+                ? (1m + (enemyCount - 1) * state.OthersDamageRatio) / enemyCount
+                : 1m;
+
+            decimal firstPerHit = 0m;
+            decimal totalDamage = 0m;
+
+            for (var castIndex = 0; castIndex < casts; castIndex++)
             {
-                // 穿刺魔弹这类「主目标全额、其余按比例」的全体结算，总伤害按比例折算。
-                if (state.TargetsAllEnemies && state.OthersDamageRatio > 0m && enemyCount > 1)
+                var useGigantification = isAttackCard && budget.GigantificationRemaining > 0;
+                var useVigor = budget.VigorRemaining > 0;
+
+                decimal castPerHit;
+                if (combatState != null)
                 {
-                    var spread = 1m + (enemyCount - 1) * state.OthersDamageRatio;
-                    perHit = Math.Round(perHit * spread / enemyCount, 0, MidpointRounding.AwayFromZero);
+                    castPerHit = ApplyCardDamagePreviewHooks(
+                        card, magicResolved, hookTarget, useGigantification, useVigor);
+                }
+                else if (card.Enchantment != null)
+                {
+                    var props = card.DynamicVars.TryGetValue("Damage", out var damageVar) && damageVar is DamageVar dv
+                        ? dv.Props
+                        : ValueProp.Move;
+                    castPerHit = ApplyEnchantmentDamagePreview(card, magicResolved, props);
+                }
+                else
+                {
+                    castPerHit = magicResolved;
                 }
 
-                hits *= enemyCount;
+                if (spreadRatio != 1m)
+                    castPerHit = Math.Round(castPerHit * spreadRatio, 0, MidpointRounding.AwayFromZero);
+
+                if (useGigantification)
+                    budget.GigantificationRemaining--;
+
+                if (useVigor)
+                    budget.VigorRemaining--;
+
+                if (castIndex == 0)
+                    firstPerHit = castPerHit;
+
+                totalDamage += castPerHit * effectiveHitsPerCast;
             }
 
-            return (perHit, hits);
+            return (firstPerHit, effectiveHitsPerCast * casts, totalDamage);
         }
 
         private static async Task CastSpellEntry(

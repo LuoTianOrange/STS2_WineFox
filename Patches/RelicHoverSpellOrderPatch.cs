@@ -31,6 +31,8 @@ namespace STS2_WineFox.Patches
         private static readonly Color DamageBadgeColor = new(1f, 0.86f, 0.45f);
 
         private static readonly HashSet<Control> HandledThisFrame = [];
+        private static readonly Dictionary<string, Texture2D> TextureCache = new(StringComparer.Ordinal);
+        private static Font? _badgeFont;
         private static ulong _frame;
         public static string PatchId => "winefox_relic_hover_spell_order";
         public static string Description => "Append damage line and spell cards to the starter relic hover tip";
@@ -177,7 +179,7 @@ namespace STS2_WineFox.Patches
 
                     var totalDamage = showDamageBadge && step.Kind is MagicWineFoxSpellPreviewKind.Cast
                         or MagicWineFoxSpellPreviewKind.Replay
-                        ? (int)Math.Round(step.DamagePerHit * step.Hits, 0, MidpointRounding.AwayFromZero)
+                        ? (int)Math.Round(step.TotalDamage, 0, MidpointRounding.AwayFromZero)
                         : 0;
 
                     row.AddChild(BuildIconCell(iconPath, size, totalDamage));
@@ -285,22 +287,8 @@ namespace STS2_WineFox.Patches
 
         private static void ApplyBadgeFont(Label label, int fontSize, int outlineSize, Color color)
         {
-            Font? font = null;
-            try
-            {
-                font = PreloadManager.Cache.GetAsset<Font>(LabelFontPath);
-            }
-            catch
-            {
-            }
-
-            if (font == null || !GodotObject.IsInstanceValid(font))
-            {
-                if (ResourceLoader.Exists(LabelFontPath))
-                    font = ResourceLoader.Load<Font>(LabelFontPath);
-            }
-
-            if (font != null && GodotObject.IsInstanceValid(font))
+            var font = ResolveBadgeFont();
+            if (font != null)
             {
                 try
                 {
@@ -308,6 +296,7 @@ namespace STS2_WineFox.Patches
                 }
                 catch (ObjectDisposedException)
                 {
+                    _badgeFont = null;
                 }
             }
 
@@ -317,13 +306,41 @@ namespace STS2_WineFox.Patches
             label.AddThemeConstantOverride("outline_size", outlineSize);
         }
 
+        private static Font? ResolveBadgeFont()
+        {
+            if (_badgeFont != null && GodotObject.IsInstanceValid(_badgeFont))
+                return _badgeFont;
+
+            if (!ResourceLoader.Exists(LabelFontPath))
+                return null;
+
+            var font = ResourceLoader.Load<Font>(LabelFontPath);
+            if (font != null && GodotObject.IsInstanceValid(font))
+            {
+                _badgeFont = font;
+                return font;
+            }
+
+            return null;
+        }
+
         private static Texture2D? LoadTexture(string path)
         {
-            if (string.IsNullOrWhiteSpace(path) || !ResourceLoader.Exists(path))
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+
+            if (TextureCache.TryGetValue(path, out var cached) && GodotObject.IsInstanceValid(cached))
+                return cached;
+
+            if (!ResourceLoader.Exists(path))
                 return null;
 
             var texture = ResourceLoader.Load<Texture2D>(path);
-            return texture != null && GodotObject.IsInstanceValid(texture) ? texture : null;
+            if (texture == null || !GodotObject.IsInstanceValid(texture))
+                return null;
+
+            TextureCache[path] = texture;
+            return texture;
         }
 
         private static string BuildOrderRows(MagicWineFoxSpellReleasePreview preview)

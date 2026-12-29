@@ -491,5 +491,7 @@
   "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "魔力激发",
   "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "立即[gold]释放[/gold]法术槽中的所有法术。每[gold]释放[/gold]1个法术，获得{Block:diff()}点[gold]格挡[/gold]。",
   "STS2_WINE_FOX_CARD_MANA_BURST.title": "魔力迸发",
-  "STS2_WINE_FOX_CARD_MANA_BURST.description": "本回合下一次释放的[gold]释放轮数[/gold]+{CastCount:diff()}。立即[gold]释放[/gold]法术槽中的所有法术。每[gold]释放[/gold]1个法术，获得{Block:diff()}点[gold]格挡[/gold]。"
+  "STS2_WINE_FOX_CARD_MANA_BURST.description": "本回合下一次释放的[gold]释放轮数[/gold]+{CastCount:diff()}。立即[gold]释放[/gold]法术槽中的所有法术。每[gold]释放[/gold]1个法术，获得{Block:diff()}点[gold]格挡[/gold]。",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.title": "终焉视界",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.description": "[gold]装填[/gold]：移除本牌之后的所有[gold]法术槽[/gold]，每移除1个，本场战斗中本牌的攻击次数+1。对所有敌人造成{Damage:diff()}点伤害{Hits:diff()}次。"
 }

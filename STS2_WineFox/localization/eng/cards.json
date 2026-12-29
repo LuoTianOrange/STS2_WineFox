@@ -491,5 +491,7 @@
   "STS2_WINE_FOX_CARD_MANA_IGNITION.title": "Mana Ignition",
   "STS2_WINE_FOX_CARD_MANA_IGNITION.description": "Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold].",
   "STS2_WINE_FOX_CARD_MANA_BURST.title": "Mana Burst",
-  "STS2_WINE_FOX_CARD_MANA_BURST.description": "The next [gold]Release[/gold] this turn has +{CastCount:diff()} round. Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold]."
+  "STS2_WINE_FOX_CARD_MANA_BURST.description": "The next [gold]Release[/gold] this turn has +{CastCount:diff()} round. Immediately [gold]Release[/gold] all spells in your spell slots. Gain {Block:diff()} [gold]Block[/gold] for each spell [gold]Released[/gold].",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.title": "Terminal Horizon",
+  "STS2_WINE_FOX_CARD_TERMINAL_HORIZON.description": "[gold]Load[/gold]: Remove all [gold]Spell Slots[/gold] after this card; increase this card's hit count by 1 this combat for each slot removed. Deal {Damage:diff()} damage to ALL enemies {Hits:diff()} times."
 }

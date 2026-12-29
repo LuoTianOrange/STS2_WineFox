@@ -140,7 +140,8 @@ namespace STS2_WineFox.Powers
         /// </summary>
         public int SpellPreviewVersion { get; private set; }
 
-        /// <summary>缓存住的预览结果，与 <see cref="SpellPreviewVersion" /> 配套。</summary>
+        public int CachedSpellPreviewSignature { get; private set; }
+
         public MagicWineFoxSpellReleasePreview? CachedSpellPreview { get; private set; }
 
         public IReadOnlyList<MagicWineFoxSpellSlotSnapshot?> Slots
@@ -191,12 +192,12 @@ namespace STS2_WineFox.Powers
             CachedSpellPreview = null;
         }
 
-        /// <summary>写入缓存结果（仅当版本号仍然匹配时有效）。</summary>
-        public void CacheSpellPreview(int version, MagicWineFoxSpellReleasePreview preview)
+        public void CacheSpellPreview(int version, int signature, MagicWineFoxSpellReleasePreview preview)
         {
             if (version != SpellPreviewVersion)
                 return;
 
+            CachedSpellPreviewSignature = signature;
             CachedSpellPreview = preview;
         }
 

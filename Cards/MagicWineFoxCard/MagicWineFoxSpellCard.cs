@@ -335,29 +335,106 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             MagicWineFoxSpellCastContext context,
             decimal baseDamage)
         {
-            var commands = new List<AttackCommand>();
-            var baseHits = BaseHitCount(context);
-
-            for (var i = 0; i < baseHits; i++)
-                await ExecuteHit(context, baseDamage, commands);
-
-            commands.AddRange(await DealExtraDamageStrikes(context, baseDamage));
-            return commands;
+            return await DealSpellDamageHits(context, baseDamage, ResolveHitCount(context));
         }
 
-        /// <summary>
-        ///     追加修正符带来的额外段数。每份额外段数按 Traits 的 HitCount 放大。
-        /// </summary>
         protected static async Task<IReadOnlyList<AttackCommand>> DealExtraDamageStrikes(
             MagicWineFoxSpellCastContext context,
             decimal baseDamage)
         {
+            return await DealSpellDamageHits(context, baseDamage, ExtraHitCount(context));
+        }
+
+        private static async Task<IReadOnlyList<AttackCommand>> DealSpellDamageHits(
+            MagicWineFoxSpellCastContext context,
+            decimal baseDamage,
+            int hits)
+        {
             var commands = new List<AttackCommand>();
-            var extraHits = ExtraHitCount(context);
+            if (hits <= 0)
+                return commands;
 
-            for (var i = 0; i < extraHits; i++)
-                await ExecuteHit(context, baseDamage, commands);
+            if (context.Owner?.Creature is not { } caster || caster.CombatState is not { } combatState)
+                return commands;
 
+            if (context.IgnoresBlock)
+            {
+                for (var i = 0; i < hits; i++)
+                {
+                    if (context.Owner?.Creature?.CombatState is null)
+                        break;
+
+                    context.Target = context.RandomTargets
+                        ? PickRandomEnemy(context.Owner)
+                        : ResolveSpellTarget(context);
+
+                    await DealUnblockableDamage(context, context.DamageWithModifiers(baseDamage));
+                }
+
+                return commands;
+            }
+
+            if (context.TargetsAllEnemies)
+            {
+                var ratio = context.OthersDamageRatio;
+                if (ratio > 0m)
+                {
+                    await using var attackContext = await SpellAttackContext.CreateAsync(
+                        combatState, context.ChoiceContext, context.SourceCard, context.Play);
+
+                    await MagicWineFoxSpellCmd.TriggerSpellAttackAnimAsync(caster);
+
+                    for (var i = 0; i < hits; i++)
+                    {
+                        if (context.Owner?.Creature?.CombatState is null)
+                            break;
+
+                        var primary = ResolveSpellTarget(context);
+                        context.Target = primary;
+                        var full = context.DamageWithModifiers(baseDamage);
+
+                        foreach (var enemy in combatState.HittableEnemies.ToList())
+                        {
+                            var amount = ReferenceEquals(enemy, primary) ? full : full * ratio;
+                            await attackContext.DealDamageAsync([enemy], amount);
+                        }
+                    }
+
+                    commands.Add(attackContext.Command);
+                    return commands;
+                }
+
+                var aoeAttack = MagicWineFoxSpellCmd.PrepareSpellAttack(
+                    DamageCmd.Attack(context.DamageWithModifiers(baseDamage))
+                        .FromCard(context.SourceCard, context.Play)
+                        .WithHitCount(hits));
+                commands.Add(await aoeAttack.TargetingAllOpponents(combatState).Execute(context.ChoiceContext));
+                return commands;
+            }
+
+            if (context.RandomTargets)
+            {
+                var randomAttack = MagicWineFoxSpellCmd.PrepareSpellAttack(
+                    DamageCmd.Attack(context.DamageWithModifiers(baseDamage))
+                        .FromCard(context.SourceCard, context.Play)
+                        .WithHitCount(hits));
+                var executed = await randomAttack.TargetingRandomOpponents(combatState).Execute(context.ChoiceContext);
+                if (executed.Results.SelectMany(result => result).LastOrDefault()?.OriginalTarget is { } lastTarget)
+                    context.Target = lastTarget;
+                commands.Add(executed);
+                return commands;
+            }
+
+            var target = ResolveSpellTarget(context);
+            context.Target = target;
+            if (target == null)
+                return commands;
+
+            var singleAttack = MagicWineFoxSpellCmd.PrepareSpellAttack(
+                DamageCmd.Attack(context.DamageWithModifiers(baseDamage))
+                    .FromCard(context.SourceCard, context.Play)
+                    .WithHitCount(hits));
+            commands.Add(await singleAttack.Targeting(target).Execute(context.ChoiceContext));
             return commands;
         }
 
@@ -387,69 +464,6 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         private static SpellTraits ResolveTraits(MagicWineFoxSpellCastContext context)
         {
             return (context.SourceCard as MagicWineFoxSpellCard)?.Traits ?? SpellTraits.Default;
-        }
-
-        private static async Task ExecuteHit(
-            MagicWineFoxSpellCastContext context,
-            decimal baseDamage,
-            List<AttackCommand> commands)
-        {
-            // 战斗已经收尾（敌人全灭）时不再结算，避免攻击指令在没有战斗状态时抛异常。
-            if (context.Owner?.Creature?.CombatState is null)
-                return;
-
-            // 目标在卡牌侧确定：随机目标只在这里抽一次，随后统一写回上下文，
-            // 让伤害结算、命中统计与旁听者看到的是同一个目标。
-            context.Target = context.RandomTargets
-                ? PickRandomEnemy(context.Owner)
-                : ResolveSpellTarget(context);
-
-            if (context.IgnoresBlock)
-            {
-                await DealUnblockableDamage(context, context.DamageWithModifiers(baseDamage));
-                return;
-            }
-
-            var attack = DamageCmd.Attack(context.DamageWithModifiers(baseDamage))
-                .FromCard(context.SourceCard, context.Play);
-
-            if (context.TargetsAllEnemies)
-            {
-                if (context.Owner?.Creature?.CombatState is { } combatState)
-                {
-                    var ratio = context.OthersDamageRatio;
-
-                    if (ratio > 0m)
-                    {
-                        var primary = ResolveSpellTarget(context);
-                        var full = context.DamageWithModifiers(baseDamage);
-
-                        foreach (var enemy in combatState.HittableEnemies.ToList())
-                        {
-                            var amount = ReferenceEquals(enemy, primary) ? full : full * ratio;
-
-                            commands.Add(await DamageCmd.Attack(amount)
-                                .FromCard(context.SourceCard, context.Play)
-                                .Targeting(enemy)
-                                .Execute(context.ChoiceContext));
-                        }
-
-                        return;
-                    }
-
-                    commands.Add(await attack.TargetingAllOpponents(combatState)
-                        .Execute(context.ChoiceContext));
-                }
-
-                return;
-            }
-
-            var target = context.Target;
-
-            if (target != null)
-            {
-                commands.Add(await attack.Targeting(target).Execute(context.ChoiceContext));
-            }
         }
 
         private static async Task DealUnblockableDamage(

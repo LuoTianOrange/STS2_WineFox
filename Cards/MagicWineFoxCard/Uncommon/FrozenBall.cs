@@ -59,8 +59,9 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             MagicProjectileSpellVfx.PlayFrozenBall(caster, target, removed > 0m);
 
-            await DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue + bonus))
-                .FromCard(context.SourceCard, context.Play)
+            await MagicWineFoxSpellCmd.PrepareSpellAttack(
+                DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue + bonus))
+                    .FromCard(context.SourceCard, context.Play))
                 .Targeting(target)
                 .Execute(context.ChoiceContext);
 

@@ -62,9 +62,10 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             if (vfxTargets.Count > 0)
                 MagicBeamAndStrikeSpellVfx.PlayNuclearWeapon(owner.Creature, vfxTargets, x);
 
-            var attack = DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue * x))
-                .FromCard(context.SourceCard, context.Play)
-                .WithHitCount(hits);
+            var attack = MagicWineFoxSpellCmd.PrepareSpellAttack(
+                DamageCmd.Attack(context.DamageWithModifiers(DynamicVars.Damage.BaseValue * x))
+                    .FromCard(context.SourceCard, context.Play)
+                    .WithHitCount(hits));
 
             if (context.TargetsAllEnemies && owner.Creature.CombatState is { } damageState)
                 await attack.TargetingAllOpponents(damageState).Execute(context.ChoiceContext);

@@ -82,6 +82,8 @@ namespace STS2_WineFox.Nodes
 
 
         private static Texture2D? _outline;
+        private static readonly Dictionary<string, Texture2D> TextureCache = new(StringComparer.Ordinal);
+        private static Font? _badgeFont;
 
         private static NTargetingArrow? _arrowNode;
 
@@ -440,7 +442,7 @@ namespace STS2_WineFox.Nodes
                         if (step.Kind is not (MagicWineFoxSpellPreviewKind.Cast or MagicWineFoxSpellPreviewKind.Replay))
                             continue;
 
-                        var stepDamage = step.DamagePerHit * step.Hits;
+                        var stepDamage = step.TotalDamage;
                         if (stepDamage <= 0m)
                             continue;
 
@@ -665,11 +667,36 @@ namespace STS2_WineFox.Nodes
             if (string.IsNullOrWhiteSpace(path))
                 return null;
 
+            if (TextureCache.TryGetValue(path, out var cached) && GodotObject.IsInstanceValid(cached))
+                return cached;
+
             if (!ResourceLoader.Exists(path))
                 return null;
 
             var texture = ResourceLoader.Load<Texture2D>(path);
-            return texture != null && GodotObject.IsInstanceValid(texture) ? texture : null;
+            if (texture == null || !GodotObject.IsInstanceValid(texture))
+                return null;
+
+            TextureCache[path] = texture;
+            return texture;
+        }
+
+        private static Font? ResolveBadgeFont()
+        {
+            if (_badgeFont != null && GodotObject.IsInstanceValid(_badgeFont))
+                return _badgeFont;
+
+            if (!ResourceLoader.Exists(LabelFontPath))
+                return null;
+
+            var font = ResourceLoader.Load<Font>(LabelFontPath);
+            if (font != null && GodotObject.IsInstanceValid(font))
+            {
+                _badgeFont = font;
+                return font;
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -698,8 +725,8 @@ namespace STS2_WineFox.Nodes
                 Size = new(SlotSpacing - 4f, SlotSpacing - 2f),
             };
 
-            var font = PreloadManager.Cache.GetAsset<Font>(LabelFontPath);
-            if (font != null && GodotObject.IsInstanceValid(font))
+            var font = ResolveBadgeFont();
+            if (font != null)
             {
                 try
                 {
@@ -707,6 +734,7 @@ namespace STS2_WineFox.Nodes
                 }
                 catch (ObjectDisposedException)
                 {
+                    _badgeFont = null;
                 }
             }
 
@@ -729,11 +757,8 @@ namespace STS2_WineFox.Nodes
                 Size = new(SlotSpacing - 4f, SlotSpacing - 2f),
             };
 
-            // 字体每次现取：PreloadManager 会在战斗结束时卸载缓存资源，
-            // 静态持有 Font 会拿到已经释放的 FontVariation，给主题赋值时抛异常，
-            // 进而打断 Rebuild，表现为「少了几个槽位」。
-            var font = PreloadManager.Cache.GetAsset<Font>(LabelFontPath);
-            if (font != null && GodotObject.IsInstanceValid(font))
+            var font = ResolveBadgeFont();
+            if (font != null)
             {
                 try
                 {
@@ -741,6 +766,7 @@ namespace STS2_WineFox.Nodes
                 }
                 catch (ObjectDisposedException)
                 {
+                    _badgeFont = null;
                 }
             }
 

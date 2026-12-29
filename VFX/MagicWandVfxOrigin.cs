@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -10,6 +11,13 @@ namespace STS2_WineFox.VFX
     public static class MagicWandVfxOrigin
     {
         private const string WandGemBoneName = "法杖宝石";
+        private static readonly ConditionalWeakTable<MagicWineFoxCreatureVisuals, CachedBoneLookup> BoneCache = new();
+
+        private sealed class CachedBoneLookup
+        {
+            public bool Checked;
+            public bool HasWandBone;
+        }
 
         public static bool TryResolveWandOrigin(NCreature? casterNode, out Vector2 origin)
         {
@@ -20,9 +28,16 @@ namespace STS2_WineFox.VFX
                 visuals.HasSpineAnimation &&
                 visuals.SpineBody is { } spineBody)
             {
-                using var skeleton = spineBody.GetSkeleton();
-                using var bone = skeleton?.FindBone(WandGemBoneName);
-                if (bone != null && spineBody.GetGlobalBoneTransform(WandGemBoneName) is { } boneTransform)
+                var cache = BoneCache.GetOrCreateValue(visuals);
+                if (!cache.Checked)
+                {
+                    using var skeleton = spineBody.GetSkeleton();
+                    using var bone = skeleton?.FindBone(WandGemBoneName);
+                    cache.HasWandBone = bone != null;
+                    cache.Checked = true;
+                }
+
+                if (cache.HasWandBone && spineBody.GetGlobalBoneTransform(WandGemBoneName) is { } boneTransform)
                 {
                     origin = boneTransform.Origin;
                     return true;

@@ -795,9 +795,24 @@ namespace STS2_WineFox.VFX
             }));
         }
 
+        private static void WriteRgba(byte[] data, int width, int x, int y, float r, float g, float b, float a)
+        {
+            var idx = (y * width + x) * 4;
+            data[idx] = (byte)Mathf.Clamp(Mathf.RoundToInt(r * 255f), 0, 255);
+            data[idx + 1] = (byte)Mathf.Clamp(Mathf.RoundToInt(g * 255f), 0, 255);
+            data[idx + 2] = (byte)Mathf.Clamp(Mathf.RoundToInt(b * 255f), 0, 255);
+            data[idx + 3] = (byte)Mathf.Clamp(Mathf.RoundToInt(a * 255f), 0, 255);
+        }
+
+        private static ImageTexture CreateTextureFromRgba(int width, int height, byte[] data)
+        {
+            var image = Image.CreateFromData(width, height, false, Image.Format.Rgba8, data);
+            return ImageTexture.CreateFromImage(image);
+        }
+
         private static ImageTexture BuildRadialGlowTexture(int size, float falloff)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+            var data = new byte[size * size * 4];
             var center = (size - 1) * 0.5f;
 
             for (var y = 0; y < size; y++)
@@ -808,16 +823,16 @@ namespace STS2_WineFox.VFX
                     var dy = (y - center) / center;
                     var dist = Mathf.Sqrt(dx * dx + dy * dy);
                     var alpha = dist >= 1f ? 0f : Mathf.Pow(1f - dist, falloff);
-                    image.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                    WriteRgba(data, size, x, y, 1f, 1f, 1f, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildSoftDiscTexture(int size)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+            var data = new byte[size * size * 4];
             var center = (size - 1) * 0.5f;
 
             for (var y = 0; y < size; y++)
@@ -828,16 +843,16 @@ namespace STS2_WineFox.VFX
                     var dy = (y - center) / center;
                     var dist = Mathf.Sqrt(dx * dx + dy * dy);
                     var alpha = dist >= 1f ? 0f : dist <= 0.82f ? 1f : Mathf.Clamp((1f - dist) / 0.18f, 0f, 1f);
-                    image.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                    WriteRgba(data, size, x, y, 1f, 1f, 1f, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildRingTexture(int size, float radius, float thickness)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+            var data = new byte[size * size * 4];
             var center = (size - 1) * 0.5f;
 
             for (var y = 0; y < size; y++)
@@ -849,16 +864,16 @@ namespace STS2_WineFox.VFX
                     var dist = Mathf.Sqrt(dx * dx + dy * dy);
                     var delta = Mathf.Abs(dist - radius);
                     var alpha = delta >= thickness ? 0f : Mathf.Pow(1f - delta / thickness, 1.8f);
-                    image.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                    WriteRgba(data, size, x, y, 1f, 1f, 1f, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildStarFlareTexture(int size)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+            var data = new byte[size * size * 4];
             var center = (size - 1) * 0.5f;
 
             for (var y = 0; y < size; y++)
@@ -873,42 +888,38 @@ namespace STS2_WineFox.VFX
                     var hRay = dx >= 1f ? 0f : Mathf.Pow(1f - dx, 1.5f) * Mathf.Exp(-dy * 16f);
                     var vRay = dy >= 1f ? 0f : Mathf.Pow(1f - dy, 1.5f) * Mathf.Exp(-dx * 16f);
                     var alpha = Mathf.Clamp(core + (hRay + vRay) * 0.9f, 0f, 1f);
-                    image.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                    WriteRgba(data, size, x, y, 1f, 1f, 1f, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildPixelSquareTexture(int size)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
-            image.Fill(Colors.White);
-            return ImageTexture.CreateFromImage(image);
+            var data = new byte[size * size * 4];
+            Array.Fill(data, (byte)255);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildPixelCrossTexture()
         {
-            var image = Image.CreateEmpty(5, 5, false, Image.Format.Rgba8);
-            image.Fill(new Color(0f, 0f, 0f, 0f));
-
-            var mid = new Color(1f, 1f, 1f, 0.85f);
-            image.SetPixel(2, 0, mid);
-            image.SetPixel(2, 1, Colors.White);
-            image.SetPixel(2, 2, Colors.White);
-            image.SetPixel(2, 3, Colors.White);
-            image.SetPixel(2, 4, mid);
-            image.SetPixel(0, 2, mid);
-            image.SetPixel(1, 2, Colors.White);
-            image.SetPixel(3, 2, Colors.White);
-            image.SetPixel(4, 2, mid);
-
-            return ImageTexture.CreateFromImage(image);
+            var data = new byte[5 * 5 * 4];
+            WriteRgba(data, 5, 2, 0, 1f, 1f, 1f, 0.85f);
+            WriteRgba(data, 5, 2, 1, 1f, 1f, 1f, 1f);
+            WriteRgba(data, 5, 2, 2, 1f, 1f, 1f, 1f);
+            WriteRgba(data, 5, 2, 3, 1f, 1f, 1f, 1f);
+            WriteRgba(data, 5, 2, 4, 1f, 1f, 1f, 0.85f);
+            WriteRgba(data, 5, 0, 2, 1f, 1f, 1f, 0.85f);
+            WriteRgba(data, 5, 1, 2, 1f, 1f, 1f, 1f);
+            WriteRgba(data, 5, 3, 2, 1f, 1f, 1f, 1f);
+            WriteRgba(data, 5, 4, 2, 1f, 1f, 1f, 0.85f);
+            return CreateTextureFromRgba(5, 5, data);
         }
 
         private static ImageTexture BuildCloudPuffTexture(int size)
         {
-            var image = Image.CreateEmpty(size, size, false, Image.Format.Rgba8);
+            var data = new byte[size * size * 4];
             var half = (size - 1) * 0.5f;
             (float X, float Y, float R)[] lobes =
             [
@@ -941,16 +952,16 @@ namespace STS2_WineFox.VFX
 
                     var alpha = Mathf.Clamp(density * 1.15f, 0f, 1f);
                     var shade = Mathf.Clamp(0.74f + 0.26f * density - ny * 0.14f, 0.55f, 1f);
-                    image.SetPixel(x, y, new Color(shade, shade, shade, alpha));
+                    WriteRgba(data, size, x, y, shade, shade, shade, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(size, size, data);
         }
 
         private static ImageTexture BuildTeardropFlameTexture(int width, int height)
         {
-            var image = Image.CreateEmpty(width, height, false, Image.Format.Rgba8);
+            var data = new byte[width * height * 4];
             var cx = (width - 1) * 0.5f;
 
             for (var y = 0; y < height; y++)
@@ -976,29 +987,25 @@ namespace STS2_WineFox.VFX
                     var nx = (x - cx) / cx - sway;
                     var absX = Mathf.Abs(nx);
                     if (halfW <= 0.01f || absX >= halfW)
-                    {
-                        image.SetPixel(x, y, new Color(1f, 1f, 1f, 0f));
                         continue;
-                    }
 
                     var edge = 1f - absX / halfW;
                     var bottomSoft = fromBottom < 0.16f ? fromBottom / 0.16f : 1f;
                     var tipSoft = fromBottom > 0.82f ? (1f - fromBottom) / 0.18f : 1f;
                     var alpha = Mathf.Clamp(Mathf.Pow(edge, 0.75f) * Mathf.Sqrt(bottomSoft) * tipSoft, 0f, 1f);
                     var bright = Mathf.Clamp(0.80f + 0.20f * edge, 0.75f, 1f);
-                    image.SetPixel(x, y, new Color(bright, bright, bright, alpha));
+                    WriteRgba(data, width, x, y, bright, bright, bright, alpha);
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(width, height, data);
         }
 
         private static ImageTexture BuildPixelNukeTexture()
         {
             const int w = 24;
             const int h = 44;
-            var image = Image.CreateEmpty(w, h, false, Image.Format.Rgba8);
-            image.Fill(new Color(0f, 0f, 0f, 0f));
+            var data = new byte[w * h * 4];
 
             var outline = new Color(0.10f, 0.11f, 0.12f, 1f);
             var steelDark = new Color(0.22f, 0.26f, 0.23f, 1f);
@@ -1023,7 +1030,8 @@ namespace STS2_WineFox.VFX
                         var isBoxStrut = y <= 2 || x <= 12 - finHalf + 2 || x >= 11 + finHalf - 2 || (x >= 10 && x <= 13);
                         if (!isBoxStrut)
                             continue;
-                        image.SetPixel(x, y, isBorder ? outline : x < 12 ? finLight : finDark);
+                        var c = isBorder ? outline : x < 12 ? finLight : finDark;
+                        WriteRgba(data, w, x, y, c.R, c.G, c.B, c.A);
                     }
                 }
 
@@ -1048,7 +1056,7 @@ namespace STS2_WineFox.VFX
                         var isEdge = x == x0 || x == x1 || y == 42;
                         if (isEdge)
                         {
-                            image.SetPixel(x, y, outline);
+                            WriteRgba(data, w, x, y, outline.R, outline.G, outline.B, outline.A);
                             continue;
                         }
 
@@ -1074,12 +1082,12 @@ namespace STS2_WineFox.VFX
                                 : steelDark;
                         }
 
-                        image.SetPixel(x, y, col);
+                        WriteRgba(data, w, x, y, col.R, col.G, col.B, col.A);
                     }
                 }
             }
 
-            return ImageTexture.CreateFromImage(image);
+            return CreateTextureFromRgba(w, h, data);
         }
     }
 }

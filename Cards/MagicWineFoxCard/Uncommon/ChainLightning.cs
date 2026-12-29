@@ -61,31 +61,37 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 .TakeWhile((_, index) => damage - decay * index > 0m)
                 .ToList();
             if (hitChain.Count > 0)
+            {
                 MagicBeamAndStrikeSpellVfx.PlayChainLightning(ownerCreature, hitChain);
 
-            for (var index = 0; index < targets.Count; index++)
-            {
-                var amount = damage - decay * index;
+                await using var attackContext = await SpellAttackContext.CreateAsync(
+                    combatState, context.ChoiceContext, context.SourceCard, context.Play);
 
-                if (amount <= 0m)
-                    break;
+                await MagicWineFoxSpellCmd.TriggerSpellAttackAnimAsync(ownerCreature);
 
-                var target = targets[index];
+                for (var index = 0; index < targets.Count; index++)
+                {
+                    var amount = damage - decay * index;
 
-                await DamageCmd.Attack(context.DamageWithModifiers(amount))
-                    .FromCard(context.SourceCard, context.Play)
-                    .Targeting(target)
-                    .Execute(context.ChoiceContext);
+                    if (amount <= 0m)
+                        break;
 
-                if (!target.IsAlive)
-                    continue;
+                    var target = targets[index];
 
-                await PowerCmd.Apply<VulnerablePower>(
-                    new ThrowingPlayerChoiceContext(),
-                    target,
-                    vulnerable,
-                    ownerCreature,
-                    context.SourceCard);
+                    await attackContext.DealDamageAsync(
+                        [target],
+                        context.DamageWithModifiers(amount));
+
+                    if (!target.IsAlive)
+                        continue;
+
+                    await PowerCmd.Apply<VulnerablePower>(
+                        new ThrowingPlayerChoiceContext(),
+                        target,
+                        vulnerable,
+                        ownerCreature,
+                        context.SourceCard);
+                }
             }
         }
 

@@ -97,7 +97,9 @@ namespace STS2_WineFox.Patches
                 var inHandOrPlay = pileType is PileType.Hand or PileType.Play
                     || spell.Pile?.Type is PileType.Hand or PileType.Play;
 
-                if (inHandOrPlay && spell._owner?.Creature?.CombatState is { } combatState)
+                if (!MagicWineFoxSpellCmd.IsReleasingSpellChain
+                    && inHandOrPlay
+                    && spell._owner?.Creature?.CombatState is { } combatState)
                 {
                     var magicTarget = target is { IsAlive: true }
                         ? target

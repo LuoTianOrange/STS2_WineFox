@@ -10,6 +10,7 @@ namespace STS2_WineFox.VFX
 {
     public static class MagicProjectileSpellVfx
     {
+        private static Texture2D? _circularSawTexture;
         public static void PlayRechargeableSpear(Creature caster, IReadOnlyList<Creature> targets)
         {
             var container = NCombatRoom.Instance?.CombatVfxContainer;
@@ -402,7 +403,9 @@ namespace STS2_WineFox.VFX
                 return;
 
             var start = MagicWandVfxOrigin.Resolve(casterNode);
-            var tex = ResourceLoader.Load<Texture2D>(Const.Paths.SpellIconCircularSaw);
+            if (_circularSawTexture == null || !GodotObject.IsInstanceValid(_circularSawTexture))
+                _circularSawTexture = ResourceLoader.Load<Texture2D>(Const.Paths.SpellIconCircularSaw);
+            var tex = _circularSawTexture;
             var steelSilver = new Color(0.88f, 0.94f, 1f, 0.95f);
             var sparkOrange = new Color(1f, 0.62f, 0.18f, 0.98f);
             var crimson = new Color(1f, 0.25f, 0.22f, 0.92f);

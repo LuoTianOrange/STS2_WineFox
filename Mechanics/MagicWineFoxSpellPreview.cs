@@ -25,7 +25,11 @@ namespace STS2_WineFox.Mechanics
         CardModel Card,
         MagicWineFoxSpellPreviewKind Kind,
         decimal DamagePerHit,
-        int Hits);
+        int Hits,
+        decimal? TotalDamageOverride = null)
+    {
+        public decimal TotalDamage => TotalDamageOverride ?? DamagePerHit * Hits;
+    }
 
     /// <summary>一段结算链。</summary>
     public sealed record MagicWineFoxSpellPreviewSegment(
