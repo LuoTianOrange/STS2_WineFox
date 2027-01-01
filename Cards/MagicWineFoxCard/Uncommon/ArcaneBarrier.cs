@@ -15,7 +15,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     public class ArcaneBarrier() : MagicWineFoxSpellCard(
-        1, CardType.Skill, CardRarity.Common, TargetType.Self), IMagicWineFoxSpellCard
+        1, CardType.Skill, CardRarity.Uncommon, TargetType.Self), IMagicWineFoxSpellCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
@@ -27,6 +27,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
         public override SpellTraits Traits => new() { AttackSpell = false, TargetSelf = true };
 
         public override decimal PreviewBlock => MagicBlock.Resolve(this, DynamicVars.Block.BaseValue);
+
+        public override decimal PreviewBlockFor(int spellCount, int wandModifierCount)
+        {
+            return DynamicVars.Block.BaseValue + spellCount * 2m;
+        }
 
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardArcaneBarrier);
 
@@ -40,7 +45,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
             MagicSupportAndShieldSpellVfx.PlayArcaneBarrier(owner);
 
-            var extra = MagicWineFoxSpellCmd.CountLoadedSpells(context.Owner) * 3m;
+            var extra = MagicWineFoxSpellCmd.CountLoadedSpells(context.Owner) * 2m;
 
             await CreatureCmd.GainBlock(
                 owner,

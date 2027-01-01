@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Godot;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -6,11 +7,13 @@ using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
+using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Combat.Magic;
 using STS2_WineFox.Mechanics;
@@ -300,10 +303,19 @@ namespace STS2_WineFox.Commands
             var power = await EnsurePower(owner, choiceContext);
             if (power == null) return false;
 
+            var mirrorExtraApplies = 0;
+            if ((isModifier || card is IMagicWineFoxSpellModifierCard)
+                && !play.IsAutoPlay
+                && owner?.Creature?.Powers.OfType<MirrorArrayPower>().FirstOrDefault() is { } mirrorPower
+                && mirrorPower.TryConsumeForTurn(out var extraApplies))
+                mirrorExtraApplies = extraApplies;
+
             var snapshot = new MagicWineFoxSpellSlotSnapshot(
                 card.CreateClone(), play.Target, isModifier, xValue, card)
             {
-                SourcePlay = play
+                SourcePlay = play,
+                PenNibArmed = SpellPenNibContext.TryConsumeArmedPlay(owner, play),
+                MirrorExtraApplies = mirrorExtraApplies,
             };
 
             // 序列回响：把这张法术记为「始终释放」的法术。
@@ -388,12 +400,15 @@ namespace STS2_WineFox.Commands
             var spells = loaded;
 
             var castCount = power.ResolveCastCountForRelease();
+            power.LastReleaseActivatedCount = 0;
 
+            var activatedCounter = new int[1];
             var preserved = spells.Count > 0
                 ? await ResolveSpellChain(
                     choiceContext, owner, fallbackTarget, sourceCard, spells,
-                    power.SlotCapacity * castCount, castCount, isTurnEnd)
+                    power.SlotCapacity * castCount, castCount, isTurnEnd, activatedCounter)
                 : [];
+            power.LastReleaseActivatedCount = activatedCounter[0];
 
             if (owner.Creature is { } refluxSource &&
                 refluxSource.Powers.OfType<ManaRefluxPower>().FirstOrDefault() is { } reflux)
@@ -560,6 +575,54 @@ namespace STS2_WineFox.Commands
                 sourceCard);
         }
 
+        internal static async Task ReleaseSubChainAsync(
+            PlayerChoiceContext choiceContext,
+            Player owner,
+            Creature? fallbackTarget,
+            CardModel? sourceCard,
+            IReadOnlyList<MagicWineFoxSpellSlotSnapshot> sealedChain,
+            bool isTurnEnd = false)
+        {
+            if (sealedChain.Count == 0 || CombatManager.Instance.ShouldSkipCombatEffect)
+                return;
+
+            var clones = sealedChain
+                .Where(snapshot => snapshot.Card is not Convergence)
+                .Select(snapshot => new MagicWineFoxSpellSlotSnapshot(
+                    snapshot.Card.CreateClone(),
+                    snapshot.Target,
+                    snapshot.IsModifier,
+                    snapshot.XValue,
+                    snapshot.SourceCard)
+                {
+                    LingerRemaining = snapshot.LingerRemaining,
+                    SourcePlay = snapshot.SourcePlay,
+                    MirrorExtraApplies = snapshot.MirrorExtraApplies,
+                })
+                .ToList();
+
+            if (clones.Count == 0)
+                return;
+
+            _activeReleaseDepth++;
+            try
+            {
+                await ResolveSpellChain(
+                    choiceContext,
+                    owner,
+                    fallbackTarget,
+                    sourceCard,
+                    clones,
+                    Math.Max(clones.Count, 1),
+                    1,
+                    isTurnEnd);
+            }
+            finally
+            {
+                _activeReleaseDepth = Math.Max(0, _activeReleaseDepth - 1);
+            }
+        }
+
         private static async Task<IReadOnlyList<MagicWineFoxSpellSlotSnapshot>> ResolveSpellChain(
             PlayerChoiceContext choiceContext,
             Player owner,
@@ -568,7 +631,8 @@ namespace STS2_WineFox.Commands
             IReadOnlyList<MagicWineFoxSpellSlotSnapshot> spells,
             int releaseBudget,
             int rounds,
-            bool isTurnEnd = false)
+            bool isTurnEnd = false,
+            int[]? activatedCounter = null)
         {
             var modifiers = new MagicWineFoxSpellModifierState();
             var used = 0;
@@ -586,10 +650,16 @@ namespace STS2_WineFox.Commands
             {
                 if (snapshot.Card is IMagicWineFoxSpellWandModifierCard wandModifier)
                 {
-                    modifiers.SetCurrentX(snapshot.XValue);
-                    modifiers.SetCurrentTarget(snapshot.Target);
-                    wandModifier.ApplyModifier(modifiers);
-                    modifiers.MarkWandModifierApplied();
+                    var applyTimes = 1 + Math.Max(0, snapshot.MirrorExtraApplies);
+                    for (var m = 0; m < applyTimes; m++)
+                    {
+                        modifiers.SetCurrentX(snapshot.XValue);
+                        modifiers.SetCurrentTarget(snapshot.Target);
+                        wandModifier.ApplyModifier(modifiers);
+                        modifiers.MarkWandModifierApplied();
+                        if (activatedCounter != null)
+                            activatedCounter[0]++;
+                    }
                 }
             }
 
@@ -642,9 +712,15 @@ namespace STS2_WineFox.Commands
                         if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
                             not IMagicWineFoxSpellWandModifierCard)
                         {
-                            modifiers.SetCurrentX(snapshot.XValue);
-                            modifierEntry.ApplyModifier(modifiers);
-                            modifiers.MarkModifierApplied();
+                            var applyTimes = 1 + Math.Max(0, snapshot.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(snapshot.XValue);
+                                modifierEntry.ApplyModifier(modifiers);
+                                modifiers.MarkModifierApplied();
+                                if (activatedCounter != null)
+                                    activatedCounter[0]++;
+                            }
                         }
 
                         SpellCastTrace.Step($"apply modifier {SpellCastTrace.Name(snapshot)}");
@@ -669,18 +745,30 @@ namespace STS2_WineFox.Commands
                             if (!wrapModifiers.Contains(wrapSnapshot))
                                 continue;
 
-                            modifiers.SetCurrentX(wrapSnapshot.XValue);
-                            (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
-                            modifiers.MarkModifierApplied();
+                            var applyTimes = 1 + Math.Max(0, wrapSnapshot.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(wrapSnapshot.XValue);
+                                (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                                modifiers.MarkModifierApplied();
+                                if (activatedCounter != null)
+                                    activatedCounter[0]++;
+                            }
                         }
                     }
 
                     if (lookBehind.TryGetValue(index, out var attached))
                         foreach (var extra in attached)
                         {
-                            modifiers.SetCurrentX(extra.XValue);
-                            (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
-                            modifiers.MarkModifierApplied();
+                            var applyTimes = 1 + Math.Max(0, extra.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(extra.XValue);
+                                (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                                modifiers.MarkModifierApplied();
+                                if (activatedCounter != null)
+                                    activatedCounter[0]++;
+                            }
                         }
 
                     modifiers.SetCurrentX(snapshot.XValue);
@@ -694,6 +782,8 @@ namespace STS2_WineFox.Commands
                         break;
 
                     await CastSpellEntry(choiceContext, owner, sourceCard, fallbackTarget, snapshot, modifiers, isTurnEnd);
+                    if (activatedCounter != null)
+                        activatedCounter[0]++;
                     cast.Add(snapshot);
 
                     used += modifiers.BudgetCost;
@@ -786,7 +876,7 @@ namespace STS2_WineFox.Commands
             var total = 0m;
 
             var enemyCount = Math.Max(1, power.Owner?.CombatState?.HittableEnemies.Count ?? 1);
-            var buffBudget = PreviewAttackBuffBudget.FromOwner(power.Owner);
+            var buffBudget = PreviewAttackBuffBudget.FromOwner(power.Owner, power);
 
             var previewSpellCount = spells.Count(snapshot => snapshot.Card is IMagicWineFoxSpellCard
                 and not IMagicWineFoxSpellModifierCard);
@@ -801,9 +891,13 @@ namespace STS2_WineFox.Commands
             {
                 if (snapshot.Card is IMagicWineFoxSpellWandModifierCard wandModifier)
                 {
-                    modifiers.SetCurrentX(snapshot.XValue);
-                    modifiers.SetCurrentTarget(snapshot.Target);
-                    wandModifier.ApplyModifier(modifiers);
+                    var applyTimes = 1 + Math.Max(0, snapshot.MirrorExtraApplies);
+                    for (var m = 0; m < applyTimes; m++)
+                    {
+                        modifiers.SetCurrentX(snapshot.XValue);
+                        modifiers.SetCurrentTarget(snapshot.Target);
+                        wandModifier.ApplyModifier(modifiers);
+                    }
                 }
             }
 
@@ -858,12 +952,15 @@ namespace STS2_WineFox.Commands
                                 replayOrigin != null && simulatedCasts.TryGetValue(replayOrigin, out var replayUsed)
                                     ? replayUsed
                                     : 0,
-                                cast[rewind].Target);
+                                cast[rewind].Target,
+                                cast[rewind]);
+                            var (replayBlockPerCast, replayTotalBlock) = EstimateBlock(
+                                cast[rewind].Card, replayState, buffBudget, previewSpellCount);
                             total += replayTotal;
-                            totalBlock += EstimateBlock(cast[rewind].Card, replayState);
+                            totalBlock += replayTotalBlock;
 
                             replay.Add(new(
-                                cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits, replayTotal));
+                                cast[rewind].Card, MagicWineFoxSpellPreviewKind.Replay, replayDamage, replayHits, replayTotal, replayBlockPerCast));
 
                             replayState = CreateReplayState(modifiers);
                         }
@@ -898,9 +995,13 @@ namespace STS2_WineFox.Commands
                         if (snapshot.Card is not IMagicWineFoxSpellLookBehindModifierCard and
                             not IMagicWineFoxSpellWandModifierCard)
                         {
-                            modifiers.SetCurrentX(snapshot.XValue);
-                            modifierEntry.ApplyModifier(modifiers);
-                            modifiers.MarkModifierApplied();
+                            var applyTimes = 1 + Math.Max(0, snapshot.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(snapshot.XValue);
+                                modifierEntry.ApplyModifier(modifiers);
+                                modifiers.MarkModifierApplied();
+                            }
                             pending.Add(snapshot.Card);
                         }
 
@@ -925,8 +1026,12 @@ namespace STS2_WineFox.Commands
                             if (!previewWrapModifiers.Contains(wrapSnapshot))
                                 continue;
 
-                            modifiers.SetCurrentX(wrapSnapshot.XValue);
-                            (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                            var applyTimes = 1 + Math.Max(0, wrapSnapshot.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(wrapSnapshot.XValue);
+                                (wrapSnapshot.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                            }
 
                             roundSteps.Add(new(
                                 wrapSnapshot.Card, MagicWineFoxSpellPreviewKind.Modifier, 0m, 0));
@@ -936,8 +1041,12 @@ namespace STS2_WineFox.Commands
                     if (lookBehind.TryGetValue(index, out var attached))
                         foreach (var extra in attached)
                         {
-                            modifiers.SetCurrentX(extra.XValue);
-                            (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                            var applyTimes = 1 + Math.Max(0, extra.MirrorExtraApplies);
+                            for (var m = 0; m < applyTimes; m++)
+                            {
+                                modifiers.SetCurrentX(extra.XValue);
+                                (extra.Card as IMagicWineFoxSpellModifierCard)?.ApplyModifier(modifiers);
+                            }
                         }
 
                     modifiers.SetCurrentX(snapshot.XValue);
@@ -953,12 +1062,14 @@ namespace STS2_WineFox.Commands
                         : 0;
 
                     var (damage, hits, stepTotal) = EstimateDamage(
-                        snapshot.Card, modifiers, enemyCount, buffBudget, previewSpellCount, origin, extraCasts, snapshot.Target);
+                        snapshot.Card, modifiers, enemyCount, buffBudget, previewSpellCount, origin, extraCasts, snapshot.Target, snapshot);
+                    var (blockPerCast, stepTotalBlock) = EstimateBlock(
+                        snapshot.Card, modifiers, buffBudget, previewSpellCount);
                     total += stepTotal;
-                    totalBlock += EstimateBlock(snapshot.Card, modifiers);
+                    totalBlock += stepTotalBlock;
 
                     roundSteps.Add(new(
-                        snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits, stepTotal));
+                        snapshot.Card, MagicWineFoxSpellPreviewKind.Cast, damage, hits, stepTotal, blockPerCast));
 
                     if (origin != null)
                         simulatedCasts[origin] = extraCasts + 1;
@@ -1001,6 +1112,7 @@ namespace STS2_WineFox.Commands
             }
 
             var adjusted = new HashSet<CardModel>();
+            var adjustedBlock = new HashSet<CardModel>();
 
             foreach (var segment in preview.Segments)
             {
@@ -1011,6 +1123,9 @@ namespace STS2_WineFox.Commands
 
                     if (step.Hits > 0 && adjusted.Add(step.Card))
                         spell.ApplyPreviewDamage(step.DamagePerHit);
+
+                    if (step.BlockPerCast > 0m && spell.HasBlockVar && adjustedBlock.Add(step.Card))
+                        spell.ApplyPreviewBlock(step.BlockPerCast);
                 }
             }
 
@@ -1020,11 +1135,12 @@ namespace STS2_WineFox.Commands
                     spell.ClearPreviewDamage();
             }
 
-            // 格挡类法术：把 IMagicBlockModifier（如【压缩施法】）的加成算进显示。
-            // 没有格挡变量的法术（如【狐火弹】）必须跳过——DynamicVars["Block"] 会抛异常。
             foreach (var slot in power.Slots)
             {
                 if (slot?.Card is not MagicWineFoxSpellCard spell || !spell.HasBlockVar)
+                    continue;
+
+                if (adjustedBlock.Contains(slot.Card))
                     continue;
 
                 if (spell.PreviewBlock > 0m)
@@ -1034,32 +1150,122 @@ namespace STS2_WineFox.Commands
             }
         }
 
-        private static decimal EstimateBlock(CardModel card, MagicWineFoxSpellModifierState state)
+        private static (decimal FirstPerCast, decimal TotalBlock) EstimateBlock(
+            CardModel card,
+            MagicWineFoxSpellModifierState state,
+            PreviewAttackBuffBudget budget,
+            int spellCount)
         {
             if (card is not MagicWineFoxSpellCard spell)
-                return 0m;
+                return (0m, 0m);
 
-            if (!spell.DynamicVars.TryGetValue("Block", out var blockVar))
-                return 0m;
+            if (!spell.DynamicVars.TryGetValue("Block", out _))
+                return (0m, 0m);
 
-            var baseBlock = blockVar.BaseValue;
+            var baseBlock = spell.PreviewBlockFor(spellCount, state.WandModifierCount);
             if (baseBlock <= 0m)
-                return 0m;
+                return (0m, 0m);
 
-            var perCast = Math.Max(
+            var rawPerCast = Math.Max(
                 0m,
                 Math.Round(
                     (baseBlock + state.DamageBonus + state.BlockBonus) * state.DamageMultiplier,
                     0,
                     MidpointRounding.AwayFromZero));
 
-            return perCast * state.CastCount;
+            if (rawPerCast <= 0m)
+                return (0m, 0m);
+
+            var casts = Math.Max(0, state.CastCount);
+            if (casts <= 0)
+                return (0m, 0m);
+
+            var combatState = card._owner?.Creature?.CombatState;
+            var magicResolved = combatState != null
+                ? MagicBlock.Resolve(card, rawPerCast)
+                : rawPerCast;
+            var isBlockCard = spell.GainsBlock || (spell.Enchantment?.GainsBlock ?? false);
+
+            decimal firstPerCast = 0m;
+            decimal totalBlock = 0m;
+
+            for (var castIndex = 0; castIndex < casts; castIndex++)
+            {
+                var useStretch = isBlockCard && budget.StretchRemaining > 0;
+                var useVambrace = isBlockCard && budget.VambraceRemaining > 0;
+
+                var castBlock = combatState != null
+                    ? ApplyCardBlockPreviewHooks(card, magicResolved, useStretch, useVambrace)
+                    : magicResolved;
+
+                if (castBlock > 0m)
+                {
+                    if (useStretch)
+                        budget.StretchRemaining--;
+
+                    if (useVambrace)
+                        budget.VambraceRemaining--;
+                }
+
+                if (castIndex == 0)
+                    firstPerCast = castBlock;
+
+                totalBlock += castBlock;
+            }
+
+            return (firstPerCast, totalBlock);
+        }
+
+        internal static decimal ApplyCardBlockPreviewHooks(
+            CardModel card,
+            decimal block,
+            bool allowStretch = true,
+            bool allowVambrace = true)
+        {
+            if (block <= 0m)
+                return 0m;
+
+            var props = card.DynamicVars.TryGetValue("Block", out var blockVar) && blockVar is BlockVar bv
+                ? bv.Props
+                : ValueProp.Move;
+
+            var owner = card._owner;
+            var defender = owner?.Creature;
+            var combatState = defender?.CombatState;
+
+            if (owner == null || defender == null || combatState == null)
+                return Math.Max(0m, block);
+
+            var stretchOverride = allowStretch ? SpellBlockOverride.ForceAllow : SpellBlockOverride.ForceSuppress;
+            var vambraceOverride = allowVambrace ? SpellBlockOverride.ForceAllow : SpellBlockOverride.ForceSuppress;
+
+            using var blockScope = SpellBlockContext.Push(
+                defender, card, true, stretchOverride, vambraceOverride);
+
+            var modified = Hook.ModifyBlock(
+                combatState,
+                defender,
+                block,
+                props,
+                card,
+                null,
+                out _);
+
+            return Math.Max(0m, modified);
         }
 
         private static int ComputeCombatPreviewSignature(MagicWineFoxSpellSlotPower power)
         {
             var hash = new HashCode();
             hash.Add(power.SpellPreviewVersion);
+            hash.Add(power.LethalityConsumedThisTurn);
+            hash.Add(RuntimeHelpers.GetHashCode(power.ConsumedLethalityPlay));
+
+            foreach (var slot in power.Slots)
+            {
+                hash.Add(slot?.PenNibArmed ?? false);
+                hash.Add(slot?.MirrorExtraApplies ?? 0);
+            }
 
             if (power.Owner is { } owner)
             {
@@ -1069,8 +1275,24 @@ namespace STS2_WineFox.Commands
                     hash.Add(p.Amount);
                 }
 
+                if (owner.Player is { } player)
+                {
+                    foreach (var relic in player.Relics)
+                    {
+                        if (relic is PenNib penNib)
+                            hash.Add(penNib.AttacksPlayed);
+                        else if (relic is Vambrace vambrace)
+                            hash.Add(vambrace.BlockGainedThisCombat);
+                    }
+                }
+
                 if (owner.CombatState is { } combatState)
                 {
+                    var firstAttackPlay = SpellLethalityContext.GetFirstAttackPlayThisTurn(
+                        combatState, owner.Player, out var attackPlayCount);
+                    hash.Add(attackPlayCount);
+                    hash.Add(RuntimeHelpers.GetHashCode(firstAttackPlay));
+
                     hash.Add(combatState.HittableEnemies.Count);
                     foreach (var enemy in combatState.HittableEnemies)
                     {
@@ -1091,16 +1313,49 @@ namespace STS2_WineFox.Commands
         {
             public int GigantificationRemaining { get; set; }
             public int VigorRemaining { get; set; }
+            public int StretchRemaining { get; set; }
+            public int VambraceRemaining { get; set; }
+            public CardPlay? LethalityFirstAttackPlay { get; set; }
+            public bool LethalityFreeAttackAvailable { get; set; }
+            public HashSet<MagicWineFoxSpellSlotSnapshot> ConsumedPenNibSnapshots { get; } =
+                new(ReferenceEqualityComparer.Instance);
 
-            public static PreviewAttackBuffBudget FromOwner(Creature? owner)
+            public static PreviewAttackBuffBudget FromOwner(Creature? owner, MagicWineFoxSpellSlotPower? slotPower)
             {
                 if (owner == null)
                     return new PreviewAttackBuffBudget();
+
+                CardPlay? lethalityFirstAttackPlay = null;
+                var lethalityFreeAttackAvailable = false;
+
+                if (owner.GetPowerAmount<LethalityPower>() > 0
+                    && owner.CombatState is { } combatState
+                    && owner.Player is { } player)
+                {
+                    var firstAttackPlay = SpellLethalityContext.GetFirstAttackPlayThisTurn(
+                        combatState, player, out var attackCount);
+                    if (attackCount > 0)
+                    {
+                        if (firstAttackPlay != null && slotPower?.HasConsumedLethalityPlay(firstAttackPlay) != true)
+                            lethalityFirstAttackPlay = firstAttackPlay;
+                    }
+                    else if (slotPower?.LethalityConsumedThisTurn != true)
+                    {
+                        lethalityFreeAttackAvailable = true;
+                    }
+                }
+
+                var vambraceAvailable = owner.Player?.Relics.OfType<Vambrace>()
+                    .Any(relic => !relic.BlockGainedThisCombat) == true;
 
                 return new PreviewAttackBuffBudget
                 {
                     GigantificationRemaining = Math.Max(0, owner.GetPowerAmount<GigantificationPower>()),
                     VigorRemaining = owner.GetPowerAmount<VigorPower>() > 0 ? 1 : 0,
+                    StretchRemaining = owner.GetPowerAmount<StretchPower>() > 0 ? 1 : 0,
+                    VambraceRemaining = vambraceAvailable ? 1 : 0,
+                    LethalityFirstAttackPlay = lethalityFirstAttackPlay,
+                    LethalityFreeAttackAvailable = lethalityFreeAttackAvailable,
                 };
             }
         }
@@ -1110,7 +1365,9 @@ namespace STS2_WineFox.Commands
             decimal damage,
             Creature? target,
             bool allowGigantification = true,
-            bool allowVigor = true)
+            bool allowVigor = true,
+            SpellLethalityOverride lethalityOverride = SpellLethalityOverride.None,
+            SpellPenNibOverride penNibOverride = SpellPenNibOverride.None)
         {
             if (damage <= 0m)
                 return 0m;
@@ -1149,6 +1406,14 @@ namespace STS2_WineFox.Commands
                 prevVigorCmd = suppressedVigor.commandToModify;
                 suppressedVigor.commandToModify = SuppressedPreviewCommand;
             }
+
+            using var lethalityScope = lethalityOverride != SpellLethalityOverride.None
+                ? SpellLethalityContext.Push(dealer, card, lethalityOverride)
+                : default;
+
+            using var penNibScope = penNibOverride != SpellPenNibOverride.None
+                ? SpellPenNibContext.Push(dealer, card, penNibOverride)
+                : default;
 
             try
             {
@@ -1210,8 +1475,10 @@ namespace STS2_WineFox.Commands
             int spellCount = 0,
             CardModel? sourceCard = null,
             int extraCasts = 0,
-            Creature? target = null)
+            Creature? target = null,
+            MagicWineFoxSpellSlotSnapshot? snapshot = null)
         {
+            var sourcePlay = snapshot?.SourcePlay;
             if (card is SummonBoulder)
             {
                 var rockCasts = Math.Max(0, state.CastCount);
@@ -1219,6 +1486,7 @@ namespace STS2_WineFox.Commands
                 {
                     budget.GigantificationRemaining = Math.Max(0, budget.GigantificationRemaining - rockCasts);
                     budget.VigorRemaining = 0;
+                    budget.LethalityFreeAttackAvailable = false;
                 }
 
                 return (0m, 0, 0m);
@@ -1273,12 +1541,25 @@ namespace STS2_WineFox.Commands
             {
                 var useGigantification = isAttackCard && budget.GigantificationRemaining > 0;
                 var useVigor = budget.VigorRemaining > 0;
+                var useLethality = isAttackCard
+                    && ((budget.LethalityFirstAttackPlay != null
+                         && ReferenceEquals(sourcePlay, budget.LethalityFirstAttackPlay))
+                        || budget.LethalityFreeAttackAvailable);
+                var lethalityOverride = isAttackCard
+                    ? useLethality ? SpellLethalityOverride.ForceAllow : SpellLethalityOverride.ForceSuppress
+                    : SpellLethalityOverride.None;
+                var usePenNib = isAttackCard
+                    && snapshot is { PenNibArmed: true }
+                    && !budget.ConsumedPenNibSnapshots.Contains(snapshot);
+                var penNibOverride = isAttackCard
+                    ? usePenNib ? SpellPenNibOverride.ForceAllow : SpellPenNibOverride.ForceSuppress
+                    : SpellPenNibOverride.None;
 
                 decimal castPerHit;
                 if (combatState != null)
                 {
                     castPerHit = ApplyCardDamagePreviewHooks(
-                        card, magicResolved, hookTarget, useGigantification, useVigor);
+                        card, magicResolved, hookTarget, useGigantification, useVigor, lethalityOverride, penNibOverride);
                 }
                 else if (card.Enchantment != null)
                 {
@@ -1300,6 +1581,15 @@ namespace STS2_WineFox.Commands
 
                 if (useVigor)
                     budget.VigorRemaining--;
+
+                if (useLethality)
+                {
+                    budget.LethalityFirstAttackPlay = null;
+                    budget.LethalityFreeAttackAvailable = false;
+                }
+
+                if (usePenNib && snapshot != null)
+                    budget.ConsumedPenNibSnapshots.Add(snapshot);
 
                 if (castIndex == 0)
                     firstPerHit = castPerHit;
@@ -1391,7 +1681,82 @@ namespace STS2_WineFox.Commands
 
                     SpellHitCounter.Begin(snapshot.Card, sourceCard ?? snapshot.SourceCard, owner?.Creature);
 
-                    await spellCard.CastAsSpell(castContext);
+                    var slotPower = GetPower(casterPlayer);
+                    var isAttackSpellCard = snapshot.Card.Type == CardType.Attack;
+                    var isBlockSpellCard = snapshot.Card.GainsBlock || (snapshot.Card.Enchantment?.GainsBlock ?? false);
+                    var primaryLethalityMode = SpellLethalityOverride.None;
+                    var primaryPenNibMode = isAttackSpellCard
+                        ? snapshot.PenNibArmed ? SpellPenNibOverride.ForceAllow : SpellPenNibOverride.ForceSuppress
+                        : SpellPenNibOverride.None;
+                    var primaryBlockMode = isBlockSpellCard
+                        ? SpellBlockOverride.ForceAllow
+                        : SpellBlockOverride.None;
+                    CardPlay? firstAttackPlay = null;
+
+                    if (isAttackSpellCard)
+                    {
+                        firstAttackPlay = SpellLethalityContext.GetFirstAttackPlayThisTurn(
+                            casterCreature.CombatState, casterPlayer, out var attackCount);
+                        if (attackCount > 0)
+                        {
+                            primaryLethalityMode = snapshot.SourcePlay != null
+                                && ReferenceEquals(snapshot.SourcePlay, firstAttackPlay)
+                                && slotPower?.HasConsumedLethalityPlay(firstAttackPlay) != true
+                                    ? SpellLethalityOverride.ForceAllow
+                                    : SpellLethalityOverride.ForceSuppress;
+                        }
+                        else
+                        {
+                            primaryLethalityMode = slotPower?.LethalityConsumedThisTurn != true
+                                ? SpellLethalityOverride.ForceAllow
+                                : SpellLethalityOverride.ForceSuppress;
+                        }
+                    }
+
+                    SpellBlockScopeState? primaryBlockState;
+                    using (SpellLethalityContext.Push(casterCreature, snapshot.Card, primaryLethalityMode))
+                    using (SpellPenNibContext.Push(casterCreature, snapshot.Card, primaryPenNibMode))
+                    using (var blockScope = SpellBlockContext.Push(
+                        casterCreature, snapshot.Card, false, primaryBlockMode, primaryBlockMode))
+                    {
+                        primaryBlockState = blockScope.State;
+                        await spellCard.CastAsSpell(castContext);
+                    }
+
+                    if (primaryLethalityMode == SpellLethalityOverride.ForceAllow
+                        && (snapshot.Card is not NuclearWeapon || state.CurrentX > 0))
+                        slotPower?.MarkLethalityConsumed(firstAttackPlay ?? snapshot.SourcePlay);
+
+                    if (primaryPenNibMode == SpellPenNibOverride.ForceAllow
+                        && (snapshot.Card is not NuclearWeapon || state.CurrentX > 0))
+                    {
+                        snapshot.PenNibArmed = false;
+                        casterPlayer.Relics.OfType<PenNib>().FirstOrDefault()?.Flash();
+                    }
+
+                    if (primaryBlockState?.TriggeredVambrace is { } triggeredVambrace)
+                    {
+                        triggeredVambrace.BlockGainedThisCombat = true;
+                        triggeredVambrace.Status = RelicStatus.Normal;
+                    }
+
+                    if (primaryBlockState?.AppliedStretchPower is { } appliedStretch
+                        && primaryBlockState.AppliedStretchAmount > 0)
+                    {
+                        appliedStretch.Flash();
+                        var stretchData = appliedStretch.GetInternalData<StretchPower.Data>();
+                        if (stretchData.cardPlay != null)
+                            stretchData.amountWhenCardStarted = Math.Max(
+                                0,
+                                stretchData.amountWhenCardStarted - primaryBlockState.AppliedStretchAmount);
+
+                        await PowerCmd.ModifyAmount(
+                            choiceContext,
+                            appliedStretch,
+                            -primaryBlockState.AppliedStretchAmount,
+                            null,
+                            null);
+                    }
 
                     if (state.SecondaryCastRatio > 0m && owner is { } secondaryOwner &&
                         owner.Creature?.CombatState is { } secondaryState)
@@ -1414,7 +1779,21 @@ namespace STS2_WineFox.Commands
                                 IsTurnEnd = isTurnEnd
                             };
 
-                            await spellCard.CastAsSpell(secondaryContext);
+                            var secondaryLethalityMode = isAttackSpellCard
+                                ? SpellLethalityOverride.ForceSuppress
+                                : SpellLethalityOverride.None;
+                            var secondaryPenNibMode = isAttackSpellCard
+                                ? SpellPenNibOverride.ForceSuppress
+                                : SpellPenNibOverride.None;
+                            var secondaryBlockMode = isBlockSpellCard
+                                ? SpellBlockOverride.ForceSuppress
+                                : SpellBlockOverride.None;
+
+                            using (SpellLethalityContext.Push(casterCreature, snapshot.Card, secondaryLethalityMode))
+                            using (SpellPenNibContext.Push(casterCreature, snapshot.Card, secondaryPenNibMode))
+                            using (SpellBlockContext.Push(
+                                casterCreature, snapshot.Card, false, secondaryBlockMode, secondaryBlockMode))
+                                await spellCard.CastAsSpell(secondaryContext);
                         }
                     }
 

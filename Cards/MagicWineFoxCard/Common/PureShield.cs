@@ -15,12 +15,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 {
     [RegisterCard(typeof(MagicWineFoxCardPool))]
     public class PureShield() : MagicWineFoxSpellCard(
-        1, CardType.Skill, CardRarity.Uncommon, TargetType.None), IMagicWineFoxSpellCard
+        1, CardType.Skill, CardRarity.Common, TargetType.None), IMagicWineFoxSpellCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new BlockVar(14m, ValueProp.Move),
-            new("BlockLossPerModifier", 4m),
+            new BlockVar(10m, ValueProp.Move),
+            new("BlockLossPerModifier", 2m),
         ];
 
         public override bool GainsBlock => true;
@@ -42,6 +42,12 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                     ? afterPenalty
                     : MagicBlock.Resolve(this, afterPenalty);
             }
+        }
+
+        public override decimal PreviewBlockFor(int spellCount, int wandModifierCount)
+        {
+            var penalty = DynamicVars["BlockLossPerModifier"].BaseValue * wandModifierCount;
+            return Math.Max(0m, DynamicVars.Block.BaseValue - penalty);
         }
 
         private int WandModifierCount

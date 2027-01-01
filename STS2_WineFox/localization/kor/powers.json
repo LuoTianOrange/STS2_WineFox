@@ -189,8 +189,8 @@
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.smartDescription": "[blue]{Amount}[/blue]개의 추가 주문 슬롯. {BoundSpellClause}",
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.boundClause": "바인딩된 주문: [gold]{SpellName}[/gold]",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.title": "영원한 선율",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "주문을 해방할 때마다 그것이 공격한 적이 최대 HP를 {Amount} 잃고, 최대 HP가 현재 HP까지 낮아집니다.",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "주문을 해방할 때마다 그 주문이 공격한 적이 최대 HP를 [blue]{Amount}[/blue] 잃습니다.",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "해방한 주문이 적에게 적중할 때마다 그 적의 최대 HP를 현재 HP까지 낮춘 뒤, 최대 HP를 {Amount} 잃게 합니다.",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "해방한 주문이 적에게 적중할 때마다 그 적의 최대 HP를 현재 HP까지 낮춘 뒤, 최대 HP를 [blue]{Amount}[/blue] 잃게 합니다.",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.title": "중력 특이점",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.description": "이 적이 피해를 받을 때마다 다른 적도 같은 피해를 받습니다.",
   "STS2_WINE_FOX_POWER_REPRODUCTION_POWER.title": "재현",
@@ -302,5 +302,14 @@
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": ", ",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "비전의 종장",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "지팡이의 기본 방출 횟수 +1. 매 턴 시작 시 주문 슬롯을 1개 잃습니다 (최소 1).",
-  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "지팡이의 기본 [gold]방출[/gold] 횟수 +[blue]{CastCount}[/blue]. 매 턴 시작 시 [gold]주문 슬롯[/gold]을 [blue]{Amount}[/blue]개 잃습니다 (최소 1)."
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "지팡이의 기본 [gold]방출[/gold] 횟수 +[blue]{CastCount}[/blue]. 매 턴 시작 시 [gold]주문 슬롯[/gold]을 [blue]{Amount}[/blue]개 잃습니다 (최소 1).",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.title": "원소 대재앙",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.description": "적에게 해로운 효과를 부여할 때마다 다른 무작위 해로운 효과를 {Amount} 추가로 부여합니다. 매 턴 종료 시 모든 적의 연소가 1회 추가로 발동합니다.",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.smartDescription": "적에게 해로운 효과를 부여할 때마다 다른 무작위 해로운 효과를 [blue]{Amount}[/blue] 추가로 부여합니다. 매 턴 종료 시 모든 적의 [gold]연소[/gold]가 1회 추가로 발동합니다.",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.title": "공허의 핵",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.description": "카드를 소멸시킬 때마다 방어도를 4 얻고 주문 슬롯의 모든 주문 피해가 2 증가합니다.",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "카드를 [gold]소멸[/gold]시킬 때마다 [gold]방어도[/gold]를 [blue]{BlockGain}[/blue] 얻고 주문 슬롯의 모든 주문 피해가 [blue]{DamageGain}[/blue] 증가합니다.",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "거울 마진",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "매 턴 처음 사용하는 주문 수정이 1회 추가로 발동합니다.",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "매 턴 처음 사용하는 [gold]주문 수정[/gold]이 [blue]{Amount}[/blue]회 추가로 발동합니다."
 }

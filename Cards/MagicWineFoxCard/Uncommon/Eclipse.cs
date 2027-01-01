@@ -22,6 +22,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             new("StealPercent", 50m),
         ];
 
+        public override bool GainsBlock => true;
+
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardEclipse);
 
         public override string SpellIconPath => Const.Paths.SpellIconEclipse;

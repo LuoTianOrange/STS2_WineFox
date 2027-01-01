@@ -189,8 +189,8 @@
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.smartDescription": "[blue]{Amount}[/blue] extra spell slot(s). {BoundSpellClause}",
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.boundClause": "Bound spell: [gold]{SpellName}[/gold]",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.title": "Eternal Melody",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "Whenever you release a spell, the enemies it attacks lose {Amount} Max HP and their Max HP is lowered to their current HP.",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "Whenever you release a spell, the enemies it attacks lose [blue]{Amount}[/blue] Max HP.",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "Whenever a released spell hits an enemy, lower its Max HP to its current HP, then it loses {Amount} Max HP.",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "Whenever a released spell hits an enemy, lower its Max HP to its current HP, then it loses [blue]{Amount}[/blue] Max HP.",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.title": "Gravitational Singularity",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.description": "Whenever this enemy takes damage, other enemies take the same damage.",
   "STS2_WINE_FOX_POWER_REPRODUCTION_POWER.title": "Reproduction",
@@ -302,5 +302,14 @@
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": ", ",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "Arcane Finale",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "Increase your staff's base Release rounds by 1. At the start of each turn, lose 1 Spell Slot (minimum 1).",
-  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "Increase your staff's base [gold]Release[/gold] rounds by [blue]{CastCount}[/blue]. At the start of each turn, lose [blue]{Amount}[/blue] [gold]Spell Slot[/gold](s) (minimum 1)."
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "Increase your staff's base [gold]Release[/gold] rounds by [blue]{CastCount}[/blue]. At the start of each turn, lose [blue]{Amount}[/blue] [gold]Spell Slot[/gold](s) (minimum 1).",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.title": "Elemental Cataclysm",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.description": "Whenever you apply a debuff to an enemy, also apply {Amount} of another random debuff. At the end of each turn, Burn on ALL enemies triggers 1 additional time.",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.smartDescription": "Whenever you apply a debuff to an enemy, also apply [blue]{Amount}[/blue] of another random debuff. At the end of each turn, [gold]Burn[/gold] on ALL enemies triggers 1 additional time.",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.title": "Void Core",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.description": "Whenever you Exhaust a card, gain 4 Block and increase the damage of all spells in your spell slots by 2.",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "Whenever you [gold]Exhaust[/gold] a card, gain [blue]{BlockGain}[/blue] [gold]Block[/gold] and increase the damage of all spells in your spell slots by [blue]{DamageGain}[/blue].",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "Mirror Array",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "The first Spell Modifier you play each turn takes effect an additional time.",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "The first [gold]Spell Modifier[/gold] you play each turn takes effect [blue]{Amount}[/blue] additional time(s)."
 }

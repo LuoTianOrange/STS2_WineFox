@@ -96,6 +96,8 @@ namespace STS2_WineFox.Nodes
         /// <summary>上一次重绘时各槽位的滞留剩余次数，与 <see cref="_lastSlots" /> 一一对应。</summary>
         private readonly List<int> _lastLinger = [];
 
+        private readonly List<int> _lastMirrored = [];
+
         private readonly List<int> _lastDamages = [];
 
         private readonly List<int> _pendingDamages = [];
@@ -355,7 +357,9 @@ namespace STS2_WineFox.Nodes
             {
                 for (var i = 0; i < slots.Count; i++)
                 {
-                    if (_lastLinger[i] == ResolveLinger(slots[i]))
+                    if (_lastLinger[i] == ResolveLinger(slots[i])
+                        && i < _lastMirrored.Count
+                        && _lastMirrored[i] == (slots[i]?.MirrorExtraApplies ?? 0))
                         continue;
 
                     changed = true;
@@ -409,6 +413,7 @@ namespace STS2_WineFox.Nodes
             _lastLoaded = _power.LoadedCount;
             _lastSlots.Clear();
             _lastLinger.Clear();
+            _lastMirrored.Clear();
             _lastDamages.Clear();
 
             for (var i = 0; i < slots.Count; i++)
@@ -416,6 +421,7 @@ namespace STS2_WineFox.Nodes
                 var slot = slots[i];
                 _lastSlots.Add(slot?.Card);
                 _lastLinger.Add(ResolveLinger(slot));
+                _lastMirrored.Add(slot?.MirrorExtraApplies ?? 0);
                 _lastDamages.Add(i < _pendingDamages.Count ? _pendingDamages[i] : 0);
             }
 
@@ -522,6 +528,9 @@ namespace STS2_WineFox.Nodes
                 _outline = LoadTexture(Const.Paths.SpellSlotOutline);
 
             box.AddChild(BuildLayer(_outline, SlotOutlineFill, Colors.White));
+
+            if (snapshot is { MirrorExtraApplies: > 0 })
+                box.AddChild(new RainbowSlotBorder { Size = side });
 
             // 空槽不贴图标层，只剩边框——避免显示任何占位图。
             // 图标一律用中性 Modulate，不做偏色：颜色相乘会污染图标本身的配色，
@@ -775,6 +784,67 @@ namespace STS2_WineFox.Nodes
             label.AddThemeColorOverride("font_outline_color", Colors.Black);
             label.AddThemeConstantOverride("outline_size", LingerBadgeOutlineSize);
             return label;
+        }
+
+        private sealed partial class RainbowSlotBorder : Control
+        {
+            private const int SegmentsPerEdge = 8;
+            private float _elapsed;
+
+            public RainbowSlotBorder()
+            {
+                MouseFilter = MouseFilterEnum.Ignore;
+            }
+
+            public override void _Process(double delta)
+            {
+                _elapsed += (float)delta;
+                QueueRedraw();
+            }
+
+            public override void _Draw()
+            {
+                var w = Size.X;
+                var h = Size.Y;
+                if (w <= 4f || h <= 4f)
+                    return;
+
+                const float inset = 2.5f;
+                var left = inset;
+                var top = inset;
+                var right = w - inset;
+                var bottom = h - inset;
+
+                const int totalSegs = SegmentsPerEdge * 4;
+                var prev = SamplePerimeter(0f, left, top, right, bottom);
+
+                for (var i = 1; i <= totalSegs; i++)
+                {
+                    var t = (float)i / totalSegs;
+                    var curr = SamplePerimeter(t, left, top, right, bottom);
+                    var hue = (t - _elapsed * 0.72f) % 1f;
+                    if (hue < 0f)
+                        hue += 1f;
+
+                    var glow = Color.FromHsv(hue, 0.92f, 1f, 0.42f);
+                    var core = Color.FromHsv(hue, 0.88f, 1f, 0.98f);
+                    DrawLine(prev, curr, glow, 7.5f, true);
+                    DrawLine(prev, curr, core, 2.8f, true);
+                    prev = curr;
+                }
+            }
+
+            private static Vector2 SamplePerimeter(float t, float left, float top, float right, float bottom)
+            {
+                var p = (t % 1f + 1f) % 1f * 4f;
+                if (p < 1f)
+                    return new Vector2(Mathf.Lerp(left, right, p), top);
+                if (p < 2f)
+                    return new Vector2(right, Mathf.Lerp(top, bottom, p - 1f));
+                if (p < 3f)
+                    return new Vector2(Mathf.Lerp(right, left, p - 2f), bottom);
+                return new Vector2(left, Mathf.Lerp(bottom, top, p - 3f));
+            }
         }
     }
 }

@@ -52,6 +52,25 @@ namespace STS2_WineFox.Powers
             return GetTickDamageAfterHooks();
         }
 
+        public async Task TriggerExtraTickAsync(PlayerChoiceContext choiceContext)
+        {
+            if (Owner == null || !Owner.IsAlive || Amount <= 0)
+                return;
+
+            Flash();
+            var tickDamage = (decimal)GetTickDamageAfterHooks();
+            if (tickDamage <= 0m)
+                return;
+
+            await CreatureCmd.Damage(
+                choiceContext,
+                Owner,
+                tickDamage,
+                ValueProp.Unblockable | ValueProp.Unpowered,
+                null,
+                null);
+        }
+
         public override Task AfterPowerAmountChanged(
             PlayerChoiceContext choiceContext,
             PowerModel power,

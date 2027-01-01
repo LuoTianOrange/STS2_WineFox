@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.5.3";
+        public const string Version = "1.3.5.4";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -177,6 +177,7 @@ namespace STS2_WineFox
             public const string EmergencyProcedurePowerIcon = Root + "/powers/emergency_procedure_power.png";
             public const string SpellIconDoubleReleaseSigil = Root + "/ui/spell_icons/spell_double_release_sigil.png";
             public const string SpellIconChainReaction = Root + "/ui/spell_icons/spell_chain_reaction.png";
+            public const string SpellIconConvergence = Root + "/ui/spell_icons/spell_convergence.png";
             public const string CharacterMerchantAnimScene = ScenesRoot + "/shop/winefox_shop.tscn";
             public const string ArmPointingTexturePath = Root + "/winefox/arm/winefox_point.png";
             public const string ArmRockTexturePath = Root + "/winefox/arm/winefox_rock.png";
@@ -306,6 +307,9 @@ namespace STS2_WineFox
             public const string ArcaneStasisPowerIcon = Root + "/powers/arcane_stasis_power.png";
             public const string ArcaneFinalePowerIcon = Root + "/powers/arcane_finale_power.png";
             public const string MidasTouchPowerIcon = Root + "/powers/midas_touch_power.png";
+            public const string ElementalCataclysmPowerIcon = Root + "/powers/elemental_cataclysm_power.png";
+            public const string VoidCorePowerIcon = Root + "/powers/void_core_power.png";
+            public const string MirrorArrayPowerIcon = Root + "/powers/mirror_array_power.png";
 
             //Card
             public const string CardStonePickaxe = Root + "/cards/card_stone_pickaxe.png";
@@ -548,6 +552,11 @@ namespace STS2_WineFox
             public const string CardManaIgnition = Root + "/cards/magic_winefox/magic_common/card_mana_ignition.png";
             public const string CardManaBurst = Root + "/cards/magic_winefox/magic_common/card_mana_burst.png";
             public const string CardTerminalHorizon = Root + "/cards/magic_winefox/magic_common/card_terminal_horizon.png";
+            public const string CardElementalCataclysm = Root + "/cards/magic_winefox/magic_common/card_elemental_cataclysm.png";
+            public const string CardConvergence = Root + "/cards/magic_winefox/magic_common/card_convergence.png";
+            public const string CardVoidCore = Root + "/cards/magic_winefox/magic_common/card_void_core.png";
+            public const string CardMirrorArray = Root + "/cards/magic_winefox/magic_common/card_mirror_array.png";
+            public const string CardAstralVerdict = Root + "/cards/magic_winefox/magic_common/card_astral_verdict.png";
 
             //Enchantments
             public const string EnchantmentFireAspectIcon = Root + "/enchantments/fire_aspect_icon.png";

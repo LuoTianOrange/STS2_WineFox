@@ -116,15 +116,18 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 return;
 
             var trailingSlots = Math.Max(0, power.SlotCapacity - (loadedIndex + 1));
-            var removable = Math.Min(trailingSlots, Math.Max(0, power.BaseSlotCapacity - 1));
+            var removable = await power.ConsumeSlotsForCombatAsync(choiceContext, trailingSlots);
             if (removable <= 0)
                 return;
 
-            power.ChangeBaseCapacity(-removable);
+            DynamicVars.Damage.BaseValue += removable;
             DynamicVars["Hits"].BaseValue += removable;
 
             if (loadedSnapshot?.Card is TerminalHorizon clone && !ReferenceEquals(clone, this))
+            {
+                clone.DynamicVars.Damage.BaseValue = DynamicVars.Damage.BaseValue;
                 clone.DynamicVars["Hits"].BaseValue = DynamicVars["Hits"].BaseValue;
+            }
 
             power.InvalidateSpellPreview();
             MagicWineFoxSpellCmd.RefreshWandCardValues(power);

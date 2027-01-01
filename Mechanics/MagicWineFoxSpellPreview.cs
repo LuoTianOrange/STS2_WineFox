@@ -26,7 +26,8 @@ namespace STS2_WineFox.Mechanics
         MagicWineFoxSpellPreviewKind Kind,
         decimal DamagePerHit,
         int Hits,
-        decimal? TotalDamageOverride = null)
+        decimal? TotalDamageOverride = null,
+        decimal BlockPerCast = 0m)
     {
         public decimal TotalDamage => TotalDamageOverride ?? DamagePerHit * Hits;
     }

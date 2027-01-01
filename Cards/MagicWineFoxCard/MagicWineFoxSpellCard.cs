@@ -238,6 +238,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             return PreviewDamage;
         }
 
+        public virtual decimal PreviewBlockFor(int spellCount, int wandModifierCount)
+        {
+            return DynamicVars.TryGetValue("Block", out var blockVar) ? blockVar.BaseValue : 0m;
+        }
+
         /// <summary>记录计入修正符后的单次伤害。</summary>
         public void ApplyPreviewDamage(decimal value)
         {

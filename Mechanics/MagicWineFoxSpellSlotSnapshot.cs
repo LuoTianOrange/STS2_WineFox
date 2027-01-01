@@ -34,5 +34,9 @@ namespace STS2_WineFox.Mechanics
         ///     自动装回的路径没有可用的打出记录，因此可能为 null。
         /// </summary>
         public CardPlay? SourcePlay { get; init; }
+
+        public bool PenNibArmed { get; set; }
+
+        public int MirrorExtraApplies { get; set; }
     }
 }

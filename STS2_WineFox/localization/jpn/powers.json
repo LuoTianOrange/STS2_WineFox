@@ -189,8 +189,8 @@
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.smartDescription": "追加で[blue]{Amount}[/blue]個の術スロット。{BoundSpellClause}",
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.boundClause": "バインド中：[gold]{SpellName}[/gold]",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.title": "エターナルメロディ",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "術を解放するたび、それが攻撃した敵は最大HPを{Amount}失い、最大HPは現在HPまで下がる。",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "術を解放するたび、その術が攻撃した敵は最大HPを[blue]{Amount}[/blue]失う。",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "解放した術が敵に命中するたび、その最大HPを現在HPまで下げ、さらに最大HPを{Amount}失わせる。",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "解放した術が敵に命中するたび、その最大HPを現在HPまで下げ、さらに最大HPを[blue]{Amount}[/blue]失わせる。",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.title": "重力特異点",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.description": "この敵がダメージを受けるたび、他の敵も同じダメージを受ける。",
   "STS2_WINE_FOX_POWER_REPRODUCTION_POWER.title": "再現",
@@ -302,5 +302,14 @@
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": "、",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法の終章",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "法杖の基礎解放回数+1。毎ターン開始時、術スロットを1つ失う（最小1）。",
-  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "法杖の基礎[gold]解放[/gold]回数+[blue]{CastCount}[/blue]。毎ターン開始時、[gold]術スロット[/gold]を[blue]{Amount}[/blue]つ失う（最小1）。"
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "法杖の基礎[gold]解放[/gold]回数+[blue]{CastCount}[/blue]。毎ターン開始時、[gold]術スロット[/gold]を[blue]{Amount}[/blue]つ失う（最小1）。",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.title": "元素災変",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.description": "敵にデバフを付与するたび、別のランダムなデバフを{Amount}追加で付与する。毎ターン終了時、敵全体の燃焼が追加で1回発動する。",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.smartDescription": "敵にデバフを付与するたび、別のランダムなデバフを[blue]{Amount}[/blue]追加で付与する。毎ターン終了時、敵全体の[gold]燃焼[/gold]が追加で1回発動する。",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.title": "虚空コア",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.description": "カードを廃棄するたび、ブロック4を得て、術スロット内のすべての呪文のダメージ+2。",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "カードを[gold]廃棄[/gold]するたび、[gold]ブロック[/gold][blue]{BlockGain}[/blue]を得て、術スロット内のすべての呪文のダメージ+[blue]{DamageGain}[/blue]。",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "鏡面魔陣",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "毎ターン最初にプレイしたスペル修正が追加で1回発動する。",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "毎ターン最初にプレイした[gold]スペル修正[/gold]が追加で[blue]{Amount}[/blue]回発動する。"
 }

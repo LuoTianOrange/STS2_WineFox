@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Multiplayer;
@@ -38,6 +39,10 @@ namespace STS2_WineFox.Powers
 
         private List<MagicWineFoxSpellSlotSnapshot?> _slots = [];
 
+        private int _combatSlotLoss;
+        private bool _lethalityConsumedThisTurn;
+        private CardPlay? _consumedLethalityPlay;
+
         protected override void DeepCloneFields()
         {
             base.DeepCloneFields();
@@ -49,6 +54,9 @@ namespace STS2_WineFox.Powers
         {
             _pendingModifiers.Clear();
             _slots.Clear();
+            _combatSlotLoss = 0;
+            _lethalityConsumedThisTurn = false;
+            _consumedLethalityPlay = null;
             return base.AfterRemoved(oldOwner);
         }
 
@@ -110,8 +118,19 @@ namespace STS2_WineFox.Powers
                   + (Owner.Player?.Relics.OfType<ISpellSlotOffsetProvider>()
                       .Sum(provider => provider.SlotCapacityOffset) ?? 0);
 
+        private int PersistentSlotCapacityOffset =>
+            Owner == null
+                ? 0
+                : Owner.Powers.OfType<ISpellSlotOffsetProvider>()
+                      .Where(provider => provider is not TemporarySlotGainPower
+                          and not TemporarySlotLossPower
+                          and not CompressionCastingPower)
+                      .Sum(provider => provider.SlotCapacityOffset)
+                  + (Owner.Player?.Relics.OfType<ISpellSlotOffsetProvider>()
+                      .Sum(provider => provider.SlotCapacityOffset) ?? 0);
+
         public int SlotCapacity =>
-            Math.Max(0, Math.Min(BaseSlotCapacity + SlotCapacityOffset, HardSlotCap));
+            Math.Max(0, Math.Min(BaseSlotCapacity + SlotCapacityOffset - _combatSlotLoss, HardSlotCap));
 
         public int LoadedCount
         {
@@ -169,6 +188,8 @@ namespace STS2_WineFox.Powers
         /// <summary>本次法杖释放包含的法术过载数量，供释放中的法术读取。</summary>
         public int ReleaseOverloadCount { get; set; }
 
+        public int LastReleaseActivatedCount { get; set; }
+
 
 
         /// <summary>永久增减槽位容量</summary>
@@ -177,7 +198,34 @@ namespace STS2_WineFox.Powers
             EnsureCapacity(BaseSlotCapacity + delta);
         }
 
-        /// <summary>临时偏移变化后同步槽位与预览。</summary>
+        public async Task<int> ConsumeSlotsForCombatAsync(PlayerChoiceContext choiceContext, int amount)
+        {
+            var removable = Math.Min(Math.Max(0, amount), Math.Max(0, SlotCapacity - 1));
+            if (removable <= 0)
+                return 0;
+
+            var remaining = removable;
+            if (Owner?.Powers.OfType<TemporarySlotGainPower>().FirstOrDefault() is { Amount: > 0 } tempGain)
+            {
+                var tempConsumed = Math.Min(remaining, tempGain.Amount);
+                if (tempConsumed > 0)
+                {
+                    remaining -= tempConsumed;
+                    await PowerCmd.ModifyAmount(choiceContext, tempGain, -tempConsumed, null, null);
+                }
+            }
+
+            if (remaining > 0)
+            {
+                var persistentCapacity = BaseSlotCapacity + PersistentSlotCapacityOffset - _combatSlotLoss;
+                var maxCombatLoss = Math.Max(0, persistentCapacity - 1);
+                _combatSlotLoss += Math.Min(remaining, maxCombatLoss);
+            }
+
+            RefreshSlotCapacity();
+            return removable;
+        }
+
         public void RefreshSlotCapacity()
         {
             SyncSlotCount();
@@ -252,6 +300,66 @@ namespace STS2_WineFox.Powers
 
             ClearSlots();
             return spells;
+        }
+
+        public List<MagicWineFoxSpellSlotSnapshot> DrainNonConvergenceForAbsorb(int maxCount)
+        {
+            SyncSlotCount();
+
+            var absorbed = new List<MagicWineFoxSpellSlotSnapshot>();
+            if (maxCount <= 0)
+                return absorbed;
+
+            var remaining = new List<MagicWineFoxSpellSlotSnapshot?>(_slots.Count);
+            for (var i = 0; i < _slots.Count; i++)
+            {
+                var slot = _slots[i];
+                if (slot != null && absorbed.Count < maxCount && slot.Card is not Convergence)
+                {
+                    absorbed.Add(slot);
+                    continue;
+                }
+
+                if (slot != null)
+                    remaining.Add(slot);
+            }
+
+            if (absorbed.Count == 0)
+                return absorbed;
+
+            for (var i = 0; i < _slots.Count; i++)
+                _slots[i] = i < remaining.Count ? remaining[i] : null;
+
+            SyncLoadedVar();
+            InvalidateSpellPreview();
+            return absorbed;
+        }
+
+        public void BoostLoadedSpellDamage(decimal delta)
+        {
+            if (delta <= 0m)
+                return;
+
+            SyncSlotCount();
+            var changed = false;
+            for (var i = 0; i < _slots.Count; i++)
+            {
+                var slot = _slots[i];
+                if (slot == null || slot.IsModifier)
+                    continue;
+
+                if (slot.Card.DynamicVars.TryGetValue("Damage", out var damageVar))
+                {
+                    damageVar.BaseValue += delta;
+                    changed = true;
+                }
+            }
+
+            if (changed)
+            {
+                InvalidateSpellPreview();
+                MagicWineFoxSpellCmd.RefreshWandCardValues(this);
+            }
         }
 
         /// <summary>移除槽内全部过载，返回移除的数量。</summary>
@@ -356,10 +464,31 @@ namespace STS2_WineFox.Powers
             return true;
         }
 
+        public bool LethalityConsumedThisTurn => _lethalityConsumedThisTurn;
+
+        public CardPlay? ConsumedLethalityPlay => _consumedLethalityPlay;
+
+        public bool HasConsumedLethalityPlay(CardPlay? play)
+        {
+            return _lethalityConsumedThisTurn
+                || (play != null && ReferenceEquals(_consumedLethalityPlay, play));
+        }
+
+        public void MarkLethalityConsumed(CardPlay? play)
+        {
+            _lethalityConsumedThisTurn = true;
+            if (play != null)
+                _consumedLethalityPlay = play;
+            InvalidateSpellPreview();
+        }
+
         public override Task AfterApplied(Creature? applier, CardModel? cardSource)
         {
             _slots = [];
             _pendingModifiers.Clear();
+            _combatSlotLoss = 0;
+            _lethalityConsumedThisTurn = false;
+            _consumedLethalityPlay = null;
             return Task.CompletedTask;
         }
 
@@ -373,6 +502,8 @@ namespace STS2_WineFox.Powers
                 FirstLoadDiscountsUsed = 0;
                 SpellsCastThisTurn = 0;
                 ModifiersPlayedThisTurn = 0;
+                _lethalityConsumedThisTurn = false;
+                _consumedLethalityPlay = null;
                 ClearPendingCastBonus();
                 MagicWineFoxSpellCmd.RefreshWandCardValues(this);
             }

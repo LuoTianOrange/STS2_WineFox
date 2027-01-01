@@ -21,6 +21,8 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             new BlockVar(5m, ValueProp.Move),
         ];
 
+        public override bool GainsBlock => true;
+
         public override CardAssetProfile AssetProfile => Art(Const.Paths.CardRuneWard);
 
         public override string SpellIconPath => Const.Paths.SpellIconRuneWard;

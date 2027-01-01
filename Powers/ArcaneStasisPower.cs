@@ -3,8 +3,10 @@ using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.Models.Powers;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
@@ -34,6 +36,9 @@ namespace STS2_WineFox.Powers
         ];
 
         private List<SuspendedBuff> _suspended = [];
+        private bool _discardedOnTransition;
+        private int _capturedTestSubjectRespawns = -1;
+        private bool _capturedCeremonialBeastSecondPhase;
 
         public override PowerType Type => PowerType.Debuff;
 
@@ -62,6 +67,9 @@ namespace STS2_WineFox.Powers
 
         internal void RecordSuspended(IEnumerable<SuspendedBuff> entries)
         {
+            if (_discardedOnTransition || Owner is not { IsAlive: true } || !Owner.Powers.Contains(this))
+                return;
+
             _suspended.AddRange(entries);
             InvokeDisplayAmountChanged();
             Flash();
@@ -133,6 +141,52 @@ namespace STS2_WineFox.Powers
             _suspended = [.. _suspended];
         }
 
+        public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+        {
+            _discardedOnTransition = false;
+            CapturePhaseSnapshot(Owner);
+            return base.AfterApplied(applier, cardSource);
+        }
+
+        public override Task AfterCurrentHpChanged(Creature creature, decimal delta)
+        {
+            if (creature == Owner && creature.IsDead)
+                DiscardSuspended();
+
+            return Task.CompletedTask;
+        }
+
+        public override Task BeforeDeath(Creature creature)
+        {
+            if (creature == Owner)
+                DiscardSuspended();
+
+            return Task.CompletedTask;
+        }
+
+        public override async Task AfterDeath(
+            PlayerChoiceContext choiceContext,
+            Creature creature,
+            CardModel? source,
+            bool wasRemovalPrevented,
+            float deathAnimLength)
+        {
+            if (creature != Owner)
+                return;
+
+            DiscardSuspended();
+
+            if (!creature.Powers.Contains(this))
+                return;
+
+            var staysInCombat = wasRemovalPrevented
+                || (creature.CombatState != null
+                    && !Hook.ShouldCreatureBeRemovedFromCombatAfterDeath(creature.CombatState, creature));
+
+            if (staysInCombat)
+                await PowerCmd.Remove(this);
+        }
+
         public override Task AfterRemoved(Creature oldOwner)
         {
             _suspended.Clear();
@@ -147,9 +201,13 @@ namespace STS2_WineFox.Powers
             if (side != CombatSide.Player)
                 return;
 
-            if (Owner is not { IsAlive: true } owner || !ReferenceEquals(owner.CombatState, combatState))
+            if (Owner is not { IsAlive: true } owner
+                || !ReferenceEquals(owner.CombatState, combatState)
+                || HasRevivePhaseTransitioned(owner))
             {
-                _suspended.Clear();
+                DiscardSuspended();
+                if (Owner != null && Owner.Powers.Contains(this))
+                    await PowerCmd.Remove(this);
                 return;
             }
 
@@ -163,10 +221,14 @@ namespace STS2_WineFox.Powers
             var entries = _suspended.ToList();
             _suspended.Clear();
 
+            if (owner.Monster is CeremonialBeast { IsInSecondPhase: true }
+                && !_capturedCeremonialBeastSecondPhase)
+                entries.RemoveAll(entry => entry.PowerId == ModelDb.Power<StrengthPower>().Id);
+
             Flash();
             await PowerCmd.Remove(this);
 
-            if (CombatManager.Instance.ShouldSkipCombatEffect || !owner.IsAlive)
+            if (CombatManager.Instance.ShouldSkipCombatEffect || !owner.IsAlive || HasRevivePhaseTransitioned(owner))
                 return;
 
             var choiceContext = new ThrowingPlayerChoiceContext();
@@ -232,6 +294,35 @@ namespace STS2_WineFox.Powers
                     Main.Logger.Error($"[ArcaneStasis] Failed to restore power {entry.PowerId}: {ex.Message}");
                 }
             }
+        }
+
+        private void CapturePhaseSnapshot(Creature owner)
+        {
+            _capturedTestSubjectRespawns = owner.Monster is TestSubject testSubject ? testSubject._respawns : -1;
+            _capturedCeremonialBeastSecondPhase = owner.Monster is CeremonialBeast { IsInSecondPhase: true };
+        }
+
+        private bool HasRevivePhaseTransitioned(Creature owner)
+        {
+            if (_discardedOnTransition)
+                return true;
+
+            if (owner.Monster is TestSubject testSubject
+                && _capturedTestSubjectRespawns >= 0
+                && testSubject._respawns != _capturedTestSubjectRespawns)
+                return true;
+
+            return false;
+        }
+
+        private void DiscardSuspended()
+        {
+            _discardedOnTransition = true;
+            if (_suspended.Count == 0)
+                return;
+
+            _suspended.Clear();
+            InvokeDisplayAmountChanged();
         }
 
         internal readonly record struct SuspendedBuff(

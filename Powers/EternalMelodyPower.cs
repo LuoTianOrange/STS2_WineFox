@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.ValueProps;
@@ -18,27 +19,26 @@ namespace STS2_WineFox.Powers
 
         public async Task AfterSpellCastAsync(MagicWineFoxSpellCastFrame frame)
         {
-            var loss = Amount > 0m ? Amount : 4m;
+            var loss = (decimal)Amount;
             if (loss <= 0m)
                 return;
 
-            var targets = frame.AttackedEnemies
-                .Where(enemy => enemy.IsAlive)
-                .Distinct()
-                .ToList();
-            if (targets.Count == 0)
+            var hitEntries = ResolveHitEntries(frame);
+            if (hitEntries.Count == 0)
                 return;
 
             Flash();
-            NEternalMelodyVfx.PlayCosmicDrainBurst(Owner, targets);
+            NEternalMelodyVfx.PlayCosmicDrainBurst(Owner, hitEntries.Select(entry => entry.Enemy).ToList());
 
-            foreach (var enemy in targets)
+            foreach (var (enemy, hits) in hitEntries)
             {
-                if (!enemy.IsAlive)
+                if (!enemy.IsAlive || hits <= 0)
                     continue;
 
+                var totalLoss = loss * hits;
+
                 await CreatureCmd.SetMaxAndCurrentHp(enemy, enemy.CurrentHp);
-                await CreatureCmd.SetCurrentHp(enemy, Math.Max(0m, enemy.CurrentHp - loss));
+                await CreatureCmd.SetCurrentHp(enemy, Math.Max(0m, enemy.CurrentHp - totalLoss));
 
                 if (!enemy.IsAlive)
                     continue;
@@ -58,6 +58,23 @@ namespace STS2_WineFox.Powers
 
                 await CreatureCmd.SetMaxAndCurrentHp(enemy, enemy.CurrentHp);
             }
+        }
+
+        private static List<(Creature Enemy, int Hits)> ResolveHitEntries(MagicWineFoxSpellCastFrame frame)
+        {
+            if (frame.HitCounts.Count > 0)
+            {
+                return frame.HitCounts
+                    .Where(kv => kv.Key.IsAlive && kv.Key.IsEnemy && kv.Value > 0)
+                    .Select(kv => (kv.Key, kv.Value))
+                    .ToList();
+            }
+
+            return frame.AttackedEnemies
+                .Where(enemy => enemy.IsAlive)
+                .Distinct()
+                .Select(enemy => (enemy, 1))
+                .ToList();
         }
     }
 }

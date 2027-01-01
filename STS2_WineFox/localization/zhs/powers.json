@@ -189,8 +189,8 @@
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.smartDescription": "获得[blue]1[/blue]个额外法术槽。每次释放后自动装填已绑定的法术。\n{BoundSpellClause}",
   "STS2_WINE_FOX_POWER_ECHOES_SEQUENCE_POWER.boundClause": "当前绑定：[purple]{SpellName}[/purple]",
   "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.title": "永恒旋律",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "每次释放法术时，被攻击的敌人失去{Amount}点生命上限，且其生命上限会降至当前生命。",
-  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "每次释放法术时，被法术攻击的敌人失去[blue]{Amount}[/blue]点生命上限。",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.description": "每当释放的法术命中敌人时，将其生命上限降至当前生命，再使其失去{Amount}点生命上限。",
+  "STS2_WINE_FOX_POWER_ETERNAL_MELODY_POWER.smartDescription": "每当释放的法术命中敌人时，将其生命上限降至当前生命，再使其失去[blue]{Amount}[/blue]点生命上限。",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.title": "引力奇点",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.description": "该敌人每次受到伤害时，其他敌人受到等同的伤害。",
   "STS2_WINE_FOX_POWER_GRAVITATIONAL_SINGULARITY_POWER.smartDescription": "该敌人每次受到伤害时，其他敌人受到等同的伤害。",
@@ -302,5 +302,14 @@
   "STS2_WINE_FOX_POWER_ARCANE_STASIS_POWER.separator": "、",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.title": "秘法终章",
   "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.description": "你的法杖基础释放轮数+1。每回合开始时，失去1个法术槽（最低降至1）。",
-  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "你的法杖基础[gold]释放轮数[/gold]+[blue]{CastCount}[/blue]。每回合开始时，失去[blue]{Amount}[/blue]个[gold]法术槽[/gold]（最低降至1）。"
+  "STS2_WINE_FOX_POWER_ARCANE_FINALE_POWER.smartDescription": "你的法杖基础[gold]释放轮数[/gold]+[blue]{CastCount}[/blue]。每回合开始时，失去[blue]{Amount}[/blue]个[gold]法术槽[/gold]（最低降至1）。",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.title": "元素灾变",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.description": "每当你对敌人施加负面效果时，同时额外施加{Amount}层另一种随机异常；且每回合结束时，所有敌人身上的烧伤额外触发1次。",
+  "STS2_WINE_FOX_POWER_ELEMENTAL_CATACLYSM_POWER.smartDescription": "每当你对敌人施加负面效果时，同时额外施加[blue]{Amount}[/blue]层另一种随机异常；且每回合结束时，所有敌人身上的[gold]烧伤[/gold]额外触发1次。",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.title": "虚空核心",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.description": "每当你消耗一张牌，获得4点格挡，并使你法术槽内所有法术的伤害+2。",
+  "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "每当你[gold]消耗[/gold]一张牌，获得[blue]{BlockGain}[/blue]点[gold]格挡[/gold]，并使你法术槽内所有法术的伤害+[blue]{DamageGain}[/blue]。",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "镜面魔阵",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "每回合第一次打出的法术修正额外生效一次。",
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "每回合第一次打出的[gold]法术修正[/gold]额外生效[blue]{Amount}[/blue]次。"
 }

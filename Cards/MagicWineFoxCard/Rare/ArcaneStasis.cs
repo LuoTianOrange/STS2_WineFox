@@ -51,8 +51,11 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
                 caster,
                 this);
 
-            if (suspended.Count > 0)
-                (applied ?? target.GetPower<ArcaneStasisPower>())?.RecordSuspended(suspended);
+            if (!target.IsAlive)
+                return;
+
+            if (suspended.Count > 0 && (applied ?? target.GetPower<ArcaneStasisPower>()) is { } activeStasis && target.Powers.Contains(activeStasis))
+                activeStasis.RecordSuspended(suspended);
         }
 
         protected override void OnUpgrade()
