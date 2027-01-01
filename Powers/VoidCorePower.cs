@@ -6,6 +6,8 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.ValueProps;
 using STS2_WineFox.Commands;
+using STS2_WineFox.Nodes;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -66,6 +68,8 @@ namespace STS2_WineFox.Powers
 
             var stacks = Math.Max(1, Amount);
             Flash();
+            NVoidCoreVfx.PulseFor(Owner);
+            RarePowerSpellVfx.PlayVoidCoreExhaustPulse(Owner);
 
             await CreatureCmd.GainBlock(Owner, stacks * BlockPerStack, ValueProp.Unpowered, null, fast: true);
             MagicWineFoxSpellCmd.GetPower(player)?.BoostLoadedSpellDamage(stacks * DamagePerStack);

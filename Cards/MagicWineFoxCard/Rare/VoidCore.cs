@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using STS2_WineFox.Cards.WineFoxCard;
 using STS2_WineFox.Character;
 using STS2_WineFox.Powers;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -24,6 +25,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
 
         protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay play)
         {
+            RarePowerSpellVfx.PlayVoidCoreCast(Owner.Creature);
             await PowerCmd.Apply<VoidCorePower>(
                 choiceContext,
                 Owner.Creature,

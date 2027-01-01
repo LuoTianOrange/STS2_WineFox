@@ -68,6 +68,9 @@ namespace STS2_WineFox.Settings
                 NPreservedDomainVfx.DebugForcePreview = false;
                 NArcaneStasisVfx.DebugForcePreview = false;
                 NEternalMelodyVfx.DebugForcePreview = false;
+                NElementalCataclysmVfx.DebugForcePreview = false;
+                NVoidCoreVfx.DebugForcePreview = false;
+                NMirrorArrayVfx.DebugForcePreview = false;
             }
         }
 

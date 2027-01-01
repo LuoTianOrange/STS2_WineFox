@@ -5,6 +5,8 @@ using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using STS2_WineFox.Nodes;
+using STS2_WineFox.VFX;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Content;
 
@@ -141,6 +143,8 @@ namespace STS2_WineFox.Powers
             try
             {
                 Flash();
+                NElementalCataclysmVfx.PulseFor(Owner);
+                RarePowerSpellVfx.PlayElementalCataclysmDebuffPulse(target);
                 await chosen.ApplyAsync(choiceContext, target, Owner, Amount);
             }
             finally
@@ -168,6 +172,7 @@ namespace STS2_WineFox.Powers
                 return;
 
             Flash();
+            NElementalCataclysmVfx.PulseFor(Owner);
             foreach (var enemy in enemiesWithBurn)
             {
                 if (!enemy.IsAlive)
@@ -175,7 +180,10 @@ namespace STS2_WineFox.Powers
 
                 var burning = enemy.GetPower<BurningPower>();
                 if (burning != null && burning.Amount > 0)
+                {
+                    RarePowerSpellVfx.PlayElementalCataclysmBurnTrigger(enemy);
                     await burning.TriggerExtraTickAsync(choiceContext);
+                }
             }
         }
     }

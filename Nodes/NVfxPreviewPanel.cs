@@ -34,6 +34,9 @@ namespace STS2_WineFox.Nodes
         private Button? _sanctuaryButton;
         private Button? _stasisButton;
         private Button? _melodyButton;
+        private Button? _cataclysmButton;
+        private Button? _voidCoreButton;
+        private Button? _mirrorArrayButton;
         private Button? _enlargeButton;
         private bool _enlarged;
         private bool _autoPlaying;
@@ -67,6 +70,9 @@ namespace STS2_WineFox.Nodes
             NPreservedDomainVfx.DebugForcePreview = false;
             NArcaneStasisVfx.DebugForcePreview = false;
             NEternalMelodyVfx.DebugForcePreview = false;
+            NElementalCataclysmVfx.DebugForcePreview = false;
+            NVoidCoreVfx.DebugForcePreview = false;
+            NMirrorArrayVfx.DebugForcePreview = false;
         }
 
         public override void _Input(InputEvent @event)
@@ -74,7 +80,8 @@ namespace STS2_WineFox.Nodes
             if (!WineFoxModSettingsStore.DebugModeEnabled)
                 return;
 
-            if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F8 })
+            if (@event is InputEventKey { Pressed: true, Echo: false } key
+                && (key.Keycode == Key.F8 || key.PhysicalKeycode == Key.F8))
             {
                 if (_panel != null)
                 {
@@ -144,7 +151,10 @@ namespace STS2_WineFox.Nodes
                 if (_panel is { Visible: true } || _autoPlaying || _dragging
                     || NPreservedDomainVfx.DebugForcePreview
                     || NArcaneStasisVfx.DebugForcePreview
-                    || NEternalMelodyVfx.DebugForcePreview)
+                    || NEternalMelodyVfx.DebugForcePreview
+                    || NElementalCataclysmVfx.DebugForcePreview
+                    || NVoidCoreVfx.DebugForcePreview
+                    || NMirrorArrayVfx.DebugForcePreview)
                 {
                     _dragging = false;
                     _autoPlaying = false;
@@ -203,6 +213,11 @@ namespace STS2_WineFox.Nodes
             _entries.Add(("战术核弹", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayNuclearWeapon(c, all, 3)));
             _entries.Add(("引力奇点", (c, t, _) => MagicBeamAndStrikeSpellVfx.PlayGravitationalSingularity(c, [t])));
             _entries.Add(("终焉视界(5段)", (c, _, all) => TerminalHorizonVfx.Play(c, all, 5)));
+            _entries.Add(("星坠裁决(6段)", (c, _, all) => AstralVerdictVfx.PlayPreviewBarrage(c, all, 6)));
+            _entries.Add(("万法归一", (c, _, all) => AstralVerdictVfx.PlayConvergenceBurst(c, all, 4)));
+            _entries.Add(("元素灾变", (c, _, all) => RarePowerSpellVfx.PlayElementalCataclysmCast(c, all)));
+            _entries.Add(("虚空核心", (c, _, _) => { RarePowerSpellVfx.PlayVoidCoreCast(c); RarePowerSpellVfx.PlayVoidCoreExhaustPulse(c); }));
+            _entries.Add(("镜面魔阵", (c, _, _) => { RarePowerSpellVfx.PlayMirrorArrayCast(c); RarePowerSpellVfx.PlayMirrorArrayTrigger(c); }));
             _entries.Add(("混乱光环(X1)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 1, [(int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X2)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 2, [(int)(GD.Randi() % 3), (int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X4)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 4)));
@@ -373,7 +388,24 @@ namespace STS2_WineFox.Nodes
 
             bodyBox.AddChild(persistentControls);
 
-            var grid = new GridContainer { Columns = 3 };
+            var rarePersistentControls = new HBoxContainer();
+            rarePersistentControls.AddThemeConstantOverride("separation", 6);
+
+            _cataclysmButton = new Button { Text = "元素灾变:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _cataclysmButton.Pressed += ToggleCataclysm;
+            rarePersistentControls.AddChild(_cataclysmButton);
+
+            _voidCoreButton = new Button { Text = "虚空核心:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _voidCoreButton.Pressed += ToggleVoidCore;
+            rarePersistentControls.AddChild(_voidCoreButton);
+
+            _mirrorArrayButton = new Button { Text = "镜面魔阵:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _mirrorArrayButton.Pressed += ToggleMirrorArray;
+            rarePersistentControls.AddChild(_mirrorArrayButton);
+
+            bodyBox.AddChild(rarePersistentControls);
+
+            var grid = new GridContainer { Columns = 4 };
             grid.AddThemeConstantOverride("h_separation", 6);
             grid.AddThemeConstantOverride("v_separation", 5);
             bodyBox.AddChild(grid);
@@ -506,6 +538,30 @@ namespace STS2_WineFox.Nodes
             SetStatus(NEternalMelodyVfx.DebugForcePreview ? "已开启永恒旋律持续特效" : "已关闭永恒旋律持续特效");
         }
 
+        private void ToggleCataclysm()
+        {
+            NElementalCataclysmVfx.DebugForcePreview = !NElementalCataclysmVfx.DebugForcePreview;
+            if (_cataclysmButton != null)
+                _cataclysmButton.Text = NElementalCataclysmVfx.DebugForcePreview ? "元素灾变:开" : "元素灾变:关";
+            SetStatus(NElementalCataclysmVfx.DebugForcePreview ? "已开启元素灾变持续特效" : "已关闭元素灾变持续特效");
+        }
+
+        private void ToggleVoidCore()
+        {
+            NVoidCoreVfx.DebugForcePreview = !NVoidCoreVfx.DebugForcePreview;
+            if (_voidCoreButton != null)
+                _voidCoreButton.Text = NVoidCoreVfx.DebugForcePreview ? "虚空核心:开" : "虚空核心:关";
+            SetStatus(NVoidCoreVfx.DebugForcePreview ? "已开启虚空核心持续特效" : "已关闭虚空核心持续特效");
+        }
+
+        private void ToggleMirrorArray()
+        {
+            NMirrorArrayVfx.DebugForcePreview = !NMirrorArrayVfx.DebugForcePreview;
+            if (_mirrorArrayButton != null)
+                _mirrorArrayButton.Text = NMirrorArrayVfx.DebugForcePreview ? "镜面魔阵:开" : "镜面魔阵:关";
+            SetStatus(NMirrorArrayVfx.DebugForcePreview ? "已开启镜面魔阵持续特效" : "已关闭镜面魔阵持续特效");
+        }
+
         private void ToggleEnlarge()
         {
             var (caster, _, _) = ResolveParticipants();
@@ -557,12 +613,21 @@ namespace STS2_WineFox.Nodes
             NPreservedDomainVfx.DebugForcePreview = false;
             NArcaneStasisVfx.DebugForcePreview = false;
             NEternalMelodyVfx.DebugForcePreview = false;
+            NElementalCataclysmVfx.DebugForcePreview = false;
+            NVoidCoreVfx.DebugForcePreview = false;
+            NMirrorArrayVfx.DebugForcePreview = false;
             if (_sanctuaryButton != null)
                 _sanctuaryButton.Text = "保存神域:关";
             if (_stasisButton != null)
                 _stasisButton.Text = "魔力静滞:关";
             if (_melodyButton != null)
                 _melodyButton.Text = "永恒旋律:关";
+            if (_cataclysmButton != null)
+                _cataclysmButton.Text = "元素灾变:关";
+            if (_voidCoreButton != null)
+                _voidCoreButton.Text = "虚空核心:关";
+            if (_mirrorArrayButton != null)
+                _mirrorArrayButton.Text = "镜面魔阵:关";
         }
 
         private void SetStatus(string text)

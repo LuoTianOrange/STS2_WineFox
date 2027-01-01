@@ -20,7 +20,7 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
     {
         protected override IEnumerable<DynamicVar> CanonicalVars =>
         [
-            new DamageVar(7m, ValueProp.Move),
+            new DamageVar(9m, ValueProp.Move),
         ];
 
         public override IEnumerable<CardKeyword> CanonicalKeywords =>
@@ -54,6 +54,10 @@ namespace STS2_WineFox.Cards.MagicWineFoxCard
             await MagicWineFoxSpellCmd.TriggerSpellAttackAnimAsync(caster);
 
             var interval = Math.Clamp(0.11f - totalHits * 0.005f, 0.045f, 0.10f);
+            var initialEnemies = combatState.HittableEnemies.Where(enemy => enemy.IsAlive).ToList();
+            if (initialEnemies.Count > 0)
+                AstralVerdictVfx.PlayCastAurora(caster, initialEnemies, totalHits, interval);
+
             for (var i = 0; i < totalHits; i++)
             {
                 if (caster.IsDead || CombatManager.Instance.ShouldSkipCombatEffect)
