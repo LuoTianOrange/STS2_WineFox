@@ -37,6 +37,7 @@ namespace STS2_WineFox.Nodes
         private Button? _cataclysmButton;
         private Button? _voidCoreButton;
         private Button? _mirrorArrayButton;
+        private Button? _painSealingButton;
         private Button? _enlargeButton;
         private bool _enlarged;
         private bool _autoPlaying;
@@ -73,6 +74,7 @@ namespace STS2_WineFox.Nodes
             NElementalCataclysmVfx.DebugForcePreview = false;
             NVoidCoreVfx.DebugForcePreview = false;
             NMirrorArrayVfx.DebugForcePreview = false;
+            NPainSealingVfx.DebugForcePreview = false;
         }
 
         public override void _Input(InputEvent @event)
@@ -154,7 +156,8 @@ namespace STS2_WineFox.Nodes
                     || NEternalMelodyVfx.DebugForcePreview
                     || NElementalCataclysmVfx.DebugForcePreview
                     || NVoidCoreVfx.DebugForcePreview
-                    || NMirrorArrayVfx.DebugForcePreview)
+                    || NMirrorArrayVfx.DebugForcePreview
+                    || NPainSealingVfx.DebugForcePreview)
                 {
                     _dragging = false;
                     _autoPlaying = false;
@@ -218,6 +221,7 @@ namespace STS2_WineFox.Nodes
             _entries.Add(("元素灾变", (c, _, all) => RarePowerSpellVfx.PlayElementalCataclysmCast(c, all)));
             _entries.Add(("虚空核心", (c, _, _) => { RarePowerSpellVfx.PlayVoidCoreCast(c); RarePowerSpellVfx.PlayVoidCoreExhaustPulse(c); }));
             _entries.Add(("镜面魔阵", (c, _, _) => { RarePowerSpellVfx.PlayMirrorArrayCast(c); RarePowerSpellVfx.PlayMirrorArrayTrigger(c); }));
+            _entries.Add(("痛觉封存", (c, _, _) => { RarePowerSpellVfx.PlayPainSealingCast(c); RarePowerSpellVfx.PlayPainSealingDeferPulse(c); RarePowerSpellVfx.PlayPainSealingClearPulse(c); }));
             _entries.Add(("混乱光环(X1)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 1, [(int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X2)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 2, [(int)(GD.Randi() % 3), (int)(GD.Randi() % 3)])));
             _entries.Add(("混乱光环(X4)", (c, _, all) => MagicBeamAndStrikeSpellVfx.PlayAuraOfChaos(c, all, 4)));
@@ -403,6 +407,10 @@ namespace STS2_WineFox.Nodes
             _mirrorArrayButton.Pressed += ToggleMirrorArray;
             rarePersistentControls.AddChild(_mirrorArrayButton);
 
+            _painSealingButton = new Button { Text = "痛觉封存:关", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+            _painSealingButton.Pressed += TogglePainSealing;
+            rarePersistentControls.AddChild(_painSealingButton);
+
             bodyBox.AddChild(rarePersistentControls);
 
             var grid = new GridContainer { Columns = 4 };
@@ -562,6 +570,14 @@ namespace STS2_WineFox.Nodes
             SetStatus(NMirrorArrayVfx.DebugForcePreview ? "已开启镜面魔阵持续特效" : "已关闭镜面魔阵持续特效");
         }
 
+        private void TogglePainSealing()
+        {
+            NPainSealingVfx.DebugForcePreview = !NPainSealingVfx.DebugForcePreview;
+            if (_painSealingButton != null)
+                _painSealingButton.Text = NPainSealingVfx.DebugForcePreview ? "痛觉封存:开" : "痛觉封存:关";
+            SetStatus(NPainSealingVfx.DebugForcePreview ? "已开启痛觉封存持续特效" : "已关闭痛觉封存持续特效");
+        }
+
         private void ToggleEnlarge()
         {
             var (caster, _, _) = ResolveParticipants();
@@ -616,6 +632,7 @@ namespace STS2_WineFox.Nodes
             NElementalCataclysmVfx.DebugForcePreview = false;
             NVoidCoreVfx.DebugForcePreview = false;
             NMirrorArrayVfx.DebugForcePreview = false;
+            NPainSealingVfx.DebugForcePreview = false;
             if (_sanctuaryButton != null)
                 _sanctuaryButton.Text = "保存神域:关";
             if (_stasisButton != null)
@@ -628,6 +645,8 @@ namespace STS2_WineFox.Nodes
                 _voidCoreButton.Text = "虚空核心:关";
             if (_mirrorArrayButton != null)
                 _mirrorArrayButton.Text = "镜面魔阵:关";
+            if (_painSealingButton != null)
+                _painSealingButton.Text = "痛觉封存:关";
         }
 
         private void SetStatus(string text)

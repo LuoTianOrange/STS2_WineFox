@@ -504,5 +504,7 @@
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.title": "거울 마진",
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.description": "매 턴 처음 사용하는 [gold]주문 수정[/gold]이 1회 추가로 발동합니다.",
   "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.title": "성추 재결",
-  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "주문 슬롯의 모든 주문을 즉시 [gold]방출[/gold]한 뒤 무작위 적에게 {Damage:diff()}의 피해를 줍니다. 이번 방출에서 발동한 주문 및 [gold]주문 수정[/gold] 1개마다 추가로 1회 공격합니다."
+  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "주문 슬롯의 모든 주문을 즉시 [gold]방출[/gold]한 뒤 무작위 적에게 {Damage:diff()}의 피해를 줍니다. 이번 방출에서 발동한 주문 및 [gold]주문 수정[/gold] 1개마다 추가로 1회 공격합니다.",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.title": "통각 봉인",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.description": "체력을 잃을 때마다 그중 {DeferPercent:diff()}%를 다음 턴 종료 시로 지연시킵니다. 주문을 [gold]방출[/gold]할 때마다 지연된 피해를 {ClearAmount:diff()} 제거합니다."
 }

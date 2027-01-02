@@ -311,5 +311,8 @@
   "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "每当你[gold]消耗[/gold]一张牌，获得[blue]{BlockGain}[/blue]点[gold]格挡[/gold]，并使你法术槽内所有法术的伤害+[blue]{DamageGain}[/blue]。",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "镜面魔阵",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "每回合第一次打出的法术修正额外生效一次。",
-  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "每回合第一次打出的[gold]法术修正[/gold]额外生效[blue]{Amount}[/blue]次。"
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "每回合第一次打出的[gold]法术修正[/gold]额外生效[blue]{Amount}[/blue]次。",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.title": "痛觉封存",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.description": "每当你即将失去生命时，将其中50%推迟到下回合结束时承受。每次释放法术时，消除2点已推迟的伤害。\n[red](不可叠加)[/red]",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.smartDescription": "每当你即将失去生命时，将其中[blue]{DeferPercent}[/blue]%推迟到下回合结束时承受。每次[gold]释放[/gold]法术时，消除[blue]{ClearAmount}[/blue]点已推迟的伤害。\n已推迟的伤害：[blue]{DeferredDamage}[/blue]\n[red](不可叠加)[/red]"
 }

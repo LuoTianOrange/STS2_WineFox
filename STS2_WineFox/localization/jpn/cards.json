@@ -504,5 +504,7 @@
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.title": "鏡面魔陣",
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.description": "毎ターン最初にプレイした[gold]スペル修正[/gold]が追加で1回発動する。",
   "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.title": "星墜裁決",
-  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]し、ランダムな敵に{Damage:diff()}ダメージを与える。この解放で発動した呪文・[gold]スペル修正[/gold]1つごとに追加で1回攻撃する。"
+  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "術スロット内のすべての呪文を即座に[gold]解放[/gold]し、ランダムな敵に{Damage:diff()}ダメージを与える。この解放で発動した呪文・[gold]スペル修正[/gold]1つごとに追加で1回攻撃する。",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.title": "痛覚封印",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.description": "HPを失うたび、その{DeferPercent:diff()}%を次のターン終了時に先送りする。呪文を[gold]解放[/gold]するたび、先送り中のダメージを{ClearAmount:diff()}軽減する。"
 }

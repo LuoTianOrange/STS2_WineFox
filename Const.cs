@@ -6,7 +6,7 @@ namespace STS2_WineFox
     {
         public const string ModId = "STS2_WineFox";
         public const string Name = "WineFox/酒狐";
-        public const string Version = "1.3.5.4";
+        public const string Version = "1.3.5.5";
         public const string HostSettingsSyncTopic = "winefox_host_settings";
         public const string StandeeSyncTopic = "winefox_standee_variants";
 
@@ -310,6 +310,7 @@ namespace STS2_WineFox
             public const string ElementalCataclysmPowerIcon = Root + "/powers/elemental_cataclysm_power.png";
             public const string VoidCorePowerIcon = Root + "/powers/void_core_power.png";
             public const string MirrorArrayPowerIcon = Root + "/powers/mirror_array_power.png";
+            public const string PainSealingPowerIcon = Root + "/powers/pain_sealing_power.png";
 
             //Card
             public const string CardStonePickaxe = Root + "/cards/card_stone_pickaxe.png";
@@ -557,6 +558,7 @@ namespace STS2_WineFox
             public const string CardVoidCore = Root + "/cards/magic_winefox/magic_common/card_void_core.png";
             public const string CardMirrorArray = Root + "/cards/magic_winefox/magic_common/card_mirror_array.png";
             public const string CardAstralVerdict = Root + "/cards/magic_winefox/magic_common/card_astral_verdict.png";
+            public const string CardPainSealing = Root + "/cards/magic_winefox/magic_common/card_pain_sealing.png";
 
             //Enchantments
             public const string EnchantmentFireAspectIcon = Root + "/enchantments/fire_aspect_icon.png";

@@ -311,5 +311,8 @@
   "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "카드를 [gold]소멸[/gold]시킬 때마다 [gold]방어도[/gold]를 [blue]{BlockGain}[/blue] 얻고 주문 슬롯의 모든 주문 피해가 [blue]{DamageGain}[/blue] 증가합니다.",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "거울 마진",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "매 턴 처음 사용하는 주문 수정이 1회 추가로 발동합니다.",
-  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "매 턴 처음 사용하는 [gold]주문 수정[/gold]이 [blue]{Amount}[/blue]회 추가로 발동합니다."
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "매 턴 처음 사용하는 [gold]주문 수정[/gold]이 [blue]{Amount}[/blue]회 추가로 발동합니다.",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.title": "통각 봉인",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.description": "체력을 잃을 때마다 그중 50%를 다음 턴 종료 시로 지연시킵니다. 주문을 방출할 때마다 지연된 피해를 2 제거합니다.\n[red](중첩 불가)[/red]",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.smartDescription": "체력을 잃을 때마다 그중 [blue]{DeferPercent}[/blue]%를 다음 턴 종료 시로 지연시킵니다. 주문을 [gold]방출[/gold]할 때마다 지연된 피해를 [blue]{ClearAmount}[/blue] 제거합니다.\n지연된 피해: [blue]{DeferredDamage}[/blue]\n[red](중첩 불가)[/red]"
 }

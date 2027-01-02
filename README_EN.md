@@ -7,27 +7,24 @@
 <img src="https://img.shields.io/badge/-Godot-478CBF?style=for-the-badge&logo=godotengine&logoColor=white" alt="Godot"/>
 <img src="https://img.shields.io/badge/-Slay%20the%20Spire%202-8B0000?style=for-the-badge&logoColor=white" alt="Slay the Spire 2"/>
 <a href="https://github.com/BAKAOLC/STS2-RitsuLib"><img src="https://img.shields.io/badge/-STS2--RitsuLib-5538DD?style=for-the-badge&logo=github&logoColor=white" alt="STS2-RitsuLib"/></a>
-<img src="https://img.shields.io/badge/version-1.3.5.4-ffaf50?style=for-the-badge" alt="Version"/>
+<img src="https://img.shields.io/badge/version-1.3.5.5-ffaf50?style=for-the-badge" alt="Version"/>
 </div>
   <div style="margin-top: 8px;">
     <a href="README.md">简体中文</a> | <b>English</b>
   </div>
 </div>
 
-<br/>
-
 WineFox originates from the Minecraft mod *[Touhou Little Maid](https://modrinth.com/mod/touhou-little-maid)* and arrives in *Slay the Spire 2* as a custom character mod. It features two playable characters with distinct mechanics — **WineFox** and **Magic WineFox** — along with custom events, relics, potions, cookable food, and full localization in 4 languages (Simplified Chinese / English / Japanese / Korean).
-
-<div align="center">
-  <img src="https://images.steamusercontent.com/ugc/12487653452236818601/90911EE916170326B430E3DFBB39BD71D419A9BB/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false" alt="Character Showcase 1" width="48%"/>
-  <img src="https://images.steamusercontent.com/ugc/9908360546731212253/915A1EC63FC59B3F25C6CC502FAC817BBCB9A634/" alt="Character Showcase 2" width="48%"/>
-</div>
 
 ---
 
 ## Characters & Core Playstyle
 
 ### 1. WineFox
+
+<div align="center">
+  <img src="https://images.steamusercontent.com/ugc/12487653452236818601/90911EE916170326B430E3DFBB39BD71D419A9BB/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false" alt="Character Showcase 1" width="100%"/>
+</div>
 
 | Attribute | Value |
 |-----------|-------|
@@ -49,6 +46,10 @@ Built around a **Gather → Stress Doubling → In-Combat Crafting** loop. Forge
 ---
 
 ### 2. Magic WineFox
+
+<div align="center">
+  <img src="https://images.steamusercontent.com/ugc/9908360546731212253/915A1EC63FC59B3F25C6CC502FAC817BBCB9A634/" alt="Character Showcase 2" width="100%"/>
+</div>
 
 | Attribute | Value |
 |-----------|-------|

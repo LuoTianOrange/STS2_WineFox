@@ -7,16 +7,14 @@
 <img src="https://img.shields.io/badge/-Godot-478CBF?style=for-the-badge&logo=godotengine&logoColor=white" alt="Godot"/>
 <img src="https://img.shields.io/badge/-Slay%20the%20Spire%202-8B0000?style=for-the-badge&logoColor=white" alt="Slay the Spire 2"/>
 <a href="https://github.com/BAKAOLC/STS2-RitsuLib"><img src="https://img.shields.io/badge/-STS2--RitsuLib-5538DD?style=for-the-badge&logo=github&logoColor=white" alt="STS2-RitsuLib"/></a>
-<img src="https://img.shields.io/badge/version-1.3.5.4-ffaf50?style=for-the-badge" alt="Version"/>
+<img src="https://img.shields.io/badge/version-1.3.5.5-ffaf50?style=for-the-badge" alt="Version"/>
 </div>
   <div style="margin-top: 8px;">
     <b>简体中文</b> | <a href="README_EN.md">English</a>
   </div>
 </div>
+
 WineFox（酒狐）是一个出自于 Minecraft 模组 [车万女仆](https://modrinth.com/mod/touhou-little-maid) 的角色，现作为《杀戮尖塔 2》的自定义角色模组登场。模组目前包含 **酒狐（WineFox）** 与 **魔法酒狐（MagicWineFox）** 两位玩法截然不同的可玩角色，并附带专属事件、遗物、药水、食物与四语本地化（简体中文 / English / 日本語 / 한국어）。
-
-
-
 
 ---
 
@@ -37,9 +35,9 @@ WineFox（酒狐）是一个出自于 Minecraft 模组 [车万女仆](https://mo
 | 初始牌组 | 打击 ×4、防御 ×4、基础采掘 ×1、基础合成 ×1 |
 
 #### 核心关键词
-- **材料（木板 / 圆石 / 铁锭 / 钻石）**：基础与高级资源，用于合成装备或驱动资源消耗类强力卡牌。
+- **材料**（木板 / 圆石 / 铁锭 / 钻石）：基础与高级资源，用于合成装备或驱动资源消耗类强力卡牌。
 - **合成**：根据当前持有的材料数量，展示可用配方并花费对应材料即时选择生成卡牌（包含剑、镐、护甲、盾牌以及精妙背包升级模块）。
-- **应力 / 蒸汽 / 种植 / 挖掘**：通过卡牌获取材料时自动花费 1 层**应力**使本次材料翻倍；配合**蒸汽**、**种植**与**挖掘**组建稳定的资源产出引擎。
+- **应力 / 蒸汽 / 种植 / 挖掘**：通过卡牌获取材料时自动花费 1 层 **应力** 使本次材料翻倍；配合 **蒸汽**、**种植** 与 **挖掘** 组建稳定的资源产出引擎。
 - **覆甲 / 交换 / 剑牌 / 食物**：提供回合末自动护甲、按卡牌稀有度兑换材料、剑牌联动以及可烹饪/烹饪后食物药水体系。
 
 #### 玩法简述
@@ -60,7 +58,7 @@ WineFox（酒狐）是一个出自于 Minecraft 模组 [车万女仆](https://mo
 | 主题色 | `#b66bff`（紫罗兰） |
 | 初始遗物 | 学徒法杖（`MagicWineFoxWand`）/ 进阶：大师法杖（`MagicWineFoxMasterWand`） |
 | 初始法术槽 | 基础 4 槽（击败 Boss 可永久扩容，与初始遗物解耦） |
-| 初始牌组 | 能量弹 ×4、防御 ×4、魔力引燃 ×1、快速装填 ×1 |
+| 初始牌组 | 能量弹 ×4、防御 ×4、魔力激发 ×1、快速装填 ×1 |
 
 #### 核心关键词
 - **装填**：将法术或法术修正放入法术槽；默认在回合结束时按槽位顺序依次结算。

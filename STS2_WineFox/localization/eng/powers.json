@@ -311,5 +311,8 @@
   "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "Whenever you [gold]Exhaust[/gold] a card, gain [blue]{BlockGain}[/blue] [gold]Block[/gold] and increase the damage of all spells in your spell slots by [blue]{DamageGain}[/blue].",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "Mirror Array",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "The first Spell Modifier you play each turn takes effect an additional time.",
-  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "The first [gold]Spell Modifier[/gold] you play each turn takes effect [blue]{Amount}[/blue] additional time(s)."
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "The first [gold]Spell Modifier[/gold] you play each turn takes effect [blue]{Amount}[/blue] additional time(s).",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.title": "Pain Sealing",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.description": "Whenever you are about to lose HP, defer 50% of it to the end of your next turn. Whenever a spell is Released, clear 2 deferred damage.\n[red](Does not stack)[/red]",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.smartDescription": "Whenever you are about to lose HP, defer [blue]{DeferPercent}[/blue]% of it to the end of your next turn. Whenever a spell is [gold]Released[/gold], clear [blue]{ClearAmount}[/blue] deferred damage.\nDeferred damage: [blue]{DeferredDamage}[/blue]\n[red](Does not stack)[/red]"
 }

@@ -504,5 +504,7 @@
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.title": "Mirror Array",
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.description": "The first [gold]Spell Modifier[/gold] you play each turn takes effect an additional time.",
   "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.title": "Astral Verdict",
-  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "Immediately [gold]Release[/gold] all spells in your spell slots, then deal {Damage:diff()} damage to a random enemy. Deals 1 additional hit for each spell or [gold]Spell Modifier[/gold] activated during that release."
+  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "Immediately [gold]Release[/gold] all spells in your spell slots, then deal {Damage:diff()} damage to a random enemy. Deals 1 additional hit for each spell or [gold]Spell Modifier[/gold] activated during that release.",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.title": "Pain Sealing",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.description": "Whenever you are about to lose HP, defer {DeferPercent:diff()}% of it to the end of your next turn. Whenever a spell is [gold]Released[/gold], clear {ClearAmount:diff()} deferred damage."
 }

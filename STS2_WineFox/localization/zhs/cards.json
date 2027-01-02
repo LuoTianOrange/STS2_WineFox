@@ -504,5 +504,7 @@
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.title": "镜面魔阵",
   "STS2_WINE_FOX_CARD_MIRROR_ARRAY.description": "每回合第一次打出的[gold]法术修正[/gold]额外生效一次。",
   "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.title": "星坠裁决",
-  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "立即[gold]释放[/gold]法术槽内的全部法术，随后对随机敌人造成{Damage:diff()}点伤害；本次释放中每生效1个法术或[gold]法术修正[/gold]，额外攻击1次。"
+  "STS2_WINE_FOX_CARD_ASTRAL_VERDICT.description": "立即[gold]释放[/gold]法术槽内的全部法术，随后对随机敌人造成{Damage:diff()}点伤害；本次释放中每生效1个法术或[gold]法术修正[/gold]，额外攻击1次。",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.title": "痛觉封存",
+  "STS2_WINE_FOX_CARD_PAIN_SEALING.description": "每当你即将失去生命时，将其中{DeferPercent:diff()}%推迟到下回合结束时承受。每次[gold]释放[/gold]法术时，消除{ClearAmount:diff()}点已推迟的伤害。"
 }

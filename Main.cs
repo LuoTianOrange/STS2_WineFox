@@ -154,6 +154,7 @@ namespace STS2_WineFox
             patcher.RegisterPatch<SpellStretchBlockPatch>();
             patcher.RegisterPatch<SpellVambraceBlockPatch>();
             patcher.RegisterPatch<SpellVambraceAfterBlockPatch>();
+            patcher.RegisterPatch<ArcaneStasisAnimationGuardPatch>();
             patcher.RegisterPatch<EnergyIconTextSizePatch>();
             patcher.RegisterPatch<WineFoxStandeeRunStartPublishPatch>();
             WineFoxStandeeWire.ApplyDynamicPatches(patcher);

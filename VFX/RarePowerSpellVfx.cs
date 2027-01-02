@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Nodes.Vfx.Utilities;
+using STS2_WineFox.Nodes;
 using STS2_WineFox.Utils;
 
 namespace STS2_WineFox.VFX
@@ -16,6 +17,8 @@ namespace STS2_WineFox.VFX
         private static readonly Color VoidPurple = new(0.66f, 0.32f, 1f, 1f);
         private static readonly Color VoidCyan = new(0.42f, 0.84f, 1f, 1f);
         private static readonly Color MirrorIce = new(0.56f, 0.88f, 1f, 1f);
+        private static readonly Color SealingRose = new(0.88f, 0.36f, 0.54f, 1f);
+        private static readonly Color SealingGold = new(0.98f, 0.84f, 0.46f, 1f);
 
         public static void PlayElementalCataclysmCast(Creature caster, IReadOnlyList<Creature>? enemies = null)
         {
@@ -781,6 +784,277 @@ namespace STS2_WineFox.VFX
                 var beamEnd = new Vector2(0f, -110f * open - 12f);
                 DrawLine(Vector2.Zero, beamEnd, new Color(0.65f, 0.92f, 1f, 0.72f * alpha), 4.0f * alpha + 1f, true);
                 DrawLine(Vector2.Zero, beamEnd, new Color(1f, 1f, 1f, 0.94f * alpha), 1.6f, true);
+            }
+        }
+
+        public static void PlayPainSealingCast(Creature caster)
+        {
+            var backContainer = NCombatRoom.Instance?.BackCombatVfxContainer;
+            var frontContainer = NCombatRoom.Instance?.CombatVfxContainer;
+            if (backContainer == null || frontContainer == null
+                || !GodotObject.IsInstanceValid(backContainer)
+                || !GodotObject.IsInstanceValid(frontContainer))
+                return;
+
+            var casterNode = caster.GetCreatureNode();
+            if (casterNode == null || !GodotObject.IsInstanceValid(casterNode))
+                return;
+
+            var center = casterNode.VfxSpawnPosition;
+            var haloPos = NPainSealingVfx.ResolveHeartPosition(casterNode);
+            backContainer.AddChildSafely(new PainSealingCastNode(haloPos) { ZIndex = 0 });
+
+            PixelVfxPrimitives.SpawnGroundShockwave(
+                frontContainer,
+                center + new Vector2(0f, 36f),
+                new Color(0.88f, 0.42f, 0.58f, 0.78f),
+                172f,
+                46f,
+                0.42f,
+                3.2f,
+                0.22f);
+
+            PixelVfxPrimitives.SpawnGroundShockwave(
+                frontContainer,
+                center + new Vector2(0f, 36f),
+                new Color(0.58f, 0.89f, 1f, 0.72f),
+                136f,
+                36f,
+                0.36f,
+                2.4f,
+                0.18f);
+
+            for (var i = 0; i < 14; i++)
+            {
+                var ang = Mathf.Tau * i / 14f;
+                var rx = 112f;
+                var ry = 70f;
+                var tilt = -0.38f;
+                var lx = Mathf.Cos(ang) * rx;
+                var ly = Mathf.Sin(ang) * ry;
+                var pos = haloPos + new Vector2(
+                    lx * Mathf.Cos(tilt) - ly * Mathf.Sin(tilt),
+                    lx * Mathf.Sin(tilt) + ly * Mathf.Cos(tilt));
+                var vel = (pos - haloPos).Normalized() * (float)GD.RandRange(45.0, 120.0);
+                var col = i % 3 == 0 ? SealingGold : i % 2 == 0 ? SealingRose : MirrorIce;
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    backContainer,
+                    pos,
+                    vel,
+                    col,
+                    (float)GD.RandRange(0.85, 1.3),
+                    (float)GD.RandRange(0.32, 0.58),
+                    gravity: -16f,
+                    cross: i % 2 == 0,
+                    flicker: true);
+            }
+
+            NGame.Instance?.ScreenShake(ShakeStrength.Weak, ShakeDuration.Short);
+        }
+
+        public static void PlayPainSealingDeferPulse(Creature owner)
+        {
+            var container = NCombatRoom.Instance?.CombatVfxContainer;
+            if (container == null || !GodotObject.IsInstanceValid(container))
+                return;
+
+            var node = owner.GetCreatureNode();
+            if (node == null || !GodotObject.IsInstanceValid(node))
+                return;
+
+            var bodyPos = node.VfxSpawnPosition;
+            var heartPos = NPainSealingVfx.ResolveHeartPosition(node);
+            container.AddChildSafely(new PainSealingTransferNode(bodyPos, heartPos, SealingRose, false) { ZIndex = 1 });
+
+            for (var i = 0; i < 7; i++)
+            {
+                var jitter = new Vector2((float)GD.RandRange(-24.0, 24.0), (float)GD.RandRange(-24.0, 24.0));
+                var start = bodyPos + jitter;
+                var dir = (heartPos - start).Normalized();
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    start,
+                    dir * (float)GD.RandRange(150.0, 260.0),
+                    i % 3 == 0 ? SealingGold : SealingRose,
+                    (float)GD.RandRange(0.85, 1.25),
+                    (float)GD.RandRange(0.22, 0.38),
+                    gravity: 0f,
+                    cross: i % 2 == 0,
+                    flicker: true);
+            }
+        }
+
+        public static void PlayPainSealingClearPulse(Creature owner)
+        {
+            var container = NCombatRoom.Instance?.CombatVfxContainer;
+            if (container == null || !GodotObject.IsInstanceValid(container))
+                return;
+
+            var node = owner.GetCreatureNode();
+            if (node == null || !GodotObject.IsInstanceValid(node))
+                return;
+
+            var heartPos = NPainSealingVfx.ResolveHeartPosition(node);
+            for (var i = 0; i < 6; i++)
+            {
+                var ang = Mathf.Tau * i / 6f + (float)GD.RandRange(-0.25, 0.25);
+                var vel = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (float)GD.RandRange(75.0, 165.0)
+                    + new Vector2(0f, -32f);
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    heartPos,
+                    vel,
+                    i % 2 == 0 ? MirrorIce : new Color(1f, 0.92f, 0.96f, 0.92f),
+                    (float)GD.RandRange(0.8, 1.2),
+                    (float)GD.RandRange(0.22, 0.38),
+                    gravity: -28f,
+                    cross: true,
+                    flicker: true);
+            }
+        }
+
+        public static void PlayPainSealingSettleBurst(Creature owner)
+        {
+            var container = NCombatRoom.Instance?.CombatVfxContainer;
+            if (container == null || !GodotObject.IsInstanceValid(container))
+                return;
+
+            var node = owner.GetCreatureNode();
+            if (node == null || !GodotObject.IsInstanceValid(node))
+                return;
+
+            var bodyPos = node.VfxSpawnPosition;
+            var heartPos = NPainSealingVfx.ResolveHeartPosition(node);
+            container.AddChildSafely(new PainSealingTransferNode(heartPos, bodyPos, SealingRose, true) { ZIndex = 1 });
+
+            for (var i = 0; i < 10; i++)
+            {
+                var ang = Mathf.Tau * i / 10f + (float)GD.RandRange(-0.2, 0.2);
+                var vel = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (float)GD.RandRange(100.0, 210.0);
+                PixelVfxPrimitives.SpawnPixelSpark(
+                    container,
+                    bodyPos,
+                    vel,
+                    i % 3 == 0 ? SealingGold : SealingRose,
+                    (float)GD.RandRange(0.95, 1.4),
+                    (float)GD.RandRange(0.24, 0.42),
+                    gravity: 25f,
+                    cross: i % 2 == 0,
+                    flicker: true);
+            }
+        }
+
+        private sealed partial class PainSealingCastNode : Node2D
+        {
+            private const float Duration = 0.62f;
+            private float _elapsed;
+
+            public PainSealingCastNode(Vector2 haloPos)
+            {
+                GlobalPosition = haloPos;
+            }
+
+            public override void _Process(double delta)
+            {
+                _elapsed += (float)delta;
+                if (_elapsed >= Duration)
+                {
+                    this.QueueFreeSafely();
+                    return;
+                }
+
+                QueueRedraw();
+            }
+
+            public override void _Draw()
+            {
+                var t = Mathf.Clamp(_elapsed / Duration, 0f, 1f);
+                var open = 1f - Mathf.Pow(1f - Mathf.Clamp(t * 2.6f, 0f, 1f), 2.5f);
+                var alpha = 1f - t * t;
+                var rx = Mathf.Lerp(42f, 146f, open);
+                var ry = Mathf.Lerp(26f, 94f, open);
+
+                DrawSetTransform(Vector2.Zero, -0.38f);
+
+                const int segs = 56;
+                Vector2 prev = new(rx, 0f);
+                for (var i = 1; i <= segs; i++)
+                {
+                    var a = Mathf.Tau * i / segs;
+                    var pt = new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
+                    DrawLine(prev, pt, new Color(0.92f, 0.42f, 0.58f, 0.52f * alpha), 4.2f * alpha + 1.2f, true);
+                    DrawLine(prev, pt, new Color(0.62f, 0.92f, 1f, 0.84f * alpha), 1.8f, true);
+                    prev = pt;
+                }
+
+                var knotR = Mathf.Lerp(6f, 24f, open);
+                DrawArc(new Vector2(rx, 0f), knotR, 0f, Mathf.Tau, 24, new Color(1f, 0.88f, 0.56f, 0.80f * alpha), 2.0f, true);
+                DrawArc(new Vector2(-rx, 0f), knotR * 0.85f, 0f, Mathf.Tau, 24, new Color(0.64f, 0.94f, 1f, 0.76f * alpha), 1.8f, true);
+
+                DrawSetTransform(Vector2.Zero, 0f);
+            }
+        }
+
+        private sealed partial class PainSealingTransferNode : Node2D
+        {
+            private const float Duration = 0.34f;
+            private readonly Vector2 _delta;
+            private readonly Color _color;
+            private readonly bool _burstAtEnd;
+            private float _elapsed;
+
+            public PainSealingTransferNode(Vector2 from, Vector2 to, Color color, bool burstAtEnd)
+            {
+                GlobalPosition = from;
+                _delta = to - from;
+                _color = color;
+                _burstAtEnd = burstAtEnd;
+            }
+
+            public override void _Process(double delta)
+            {
+                _elapsed += (float)delta;
+                if (_elapsed >= Duration)
+                {
+                    this.QueueFreeSafely();
+                    return;
+                }
+
+                QueueRedraw();
+            }
+
+            public override void _Draw()
+            {
+                var t = Mathf.Clamp(_elapsed / Duration, 0f, 1f);
+                var alpha = 1f - t * t;
+                var headT = Mathf.Clamp(t * 1.6f, 0f, 1f);
+                var tailT = Mathf.Clamp((t - 0.18f) * 1.4f, 0f, 1f);
+
+                var perp = new Vector2(-_delta.Y, _delta.X).Normalized() * (_burstAtEnd ? -22f : 22f);
+                var control = _delta * 0.5f + perp;
+
+                const int segs = 12;
+                var prev = SampleQuad(Vector2.Zero, control, _delta, tailT);
+                for (var i = 1; i <= segs; i++)
+                {
+                    var u = Mathf.Lerp(tailT, headT, (float)i / segs);
+                    var pt = SampleQuad(Vector2.Zero, control, _delta, u);
+                    DrawLine(prev, pt, new Color(_color.R, _color.G, _color.B, 0.74f * alpha), 4.2f * alpha + 1.2f, true);
+                    DrawLine(prev, pt, new Color(1f, 0.90f, 0.94f, 0.92f * alpha), 1.6f, true);
+                    prev = pt;
+                }
+
+                if (_burstAtEnd)
+                {
+                    var r = Mathf.Lerp(12f, 56f, t);
+                    DrawArc(_delta, r, 0f, Mathf.Tau, 32, new Color(_color.R, _color.G, _color.B, 0.75f * alpha), 3.0f * alpha + 1.0f, true);
+                }
+            }
+
+            private static Vector2 SampleQuad(Vector2 a, Vector2 b, Vector2 c, float t)
+            {
+                var inv = 1f - t;
+                return a * (inv * inv) + b * (2f * inv * t) + c * (t * t);
             }
         }
     }

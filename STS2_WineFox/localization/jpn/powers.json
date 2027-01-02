@@ -311,5 +311,8 @@
   "STS2_WINE_FOX_POWER_VOID_CORE_POWER.smartDescription": "カードを[gold]廃棄[/gold]するたび、[gold]ブロック[/gold][blue]{BlockGain}[/blue]を得て、術スロット内のすべての呪文のダメージ+[blue]{DamageGain}[/blue]。",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.title": "鏡面魔陣",
   "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.description": "毎ターン最初にプレイしたスペル修正が追加で1回発動する。",
-  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "毎ターン最初にプレイした[gold]スペル修正[/gold]が追加で[blue]{Amount}[/blue]回発動する。"
+  "STS2_WINE_FOX_POWER_MIRROR_ARRAY_POWER.smartDescription": "毎ターン最初にプレイした[gold]スペル修正[/gold]が追加で[blue]{Amount}[/blue]回発動する。",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.title": "痛覚封印",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.description": "HPを失うたび、その50%を次のターン終了時に先送りする。呪文を解放するたび、先送り中のダメージを2軽減する。\n[red](重複不可)[/red]",
+  "STS2_WINE_FOX_POWER_PAIN_SEALING_POWER.smartDescription": "HPを失うたび、その[blue]{DeferPercent}[/blue]%を次のターン終了時に先送りする。呪文を[gold]解放[/gold]するたび、先送り中のダメージを[blue]{ClearAmount}[/blue]軽減する。\n先送り中のダメージ：[blue]{DeferredDamage}[/blue]\n[red](重複不可)[/red]"
 }
